@@ -37,17 +37,6 @@
   .title .heart { width: 34px; height: 34px; border-radius: 50%; background: var(--pink); display: grid; place-items: center; }
   .title .heart svg { width: 20px; height: 20px; }
 
-  #hint {
-    position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-    padding: 14px 26px; border-radius: 999px; background: #fff; color: var(--purple);
-    font-size: 21px; box-shadow: 0 8px 24px rgba(122,90,166,0.22);
-    animation: bob 1.6s ease-in-out infinite; transition: opacity .3s;
-    pointer-events: none; white-space: nowrap;
-  }
-  #hint b { color: var(--pink); }
-  #hint.hidden { opacity: 0; }
-  @keyframes bob { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
-
   /* wardrobe panel: side drawer in landscape, bottom sheet in portrait */
   #wardrobe {
     position: fixed; z-index: 5; display: flex; flex-direction: column; gap: 14px;
@@ -74,6 +63,26 @@
     #items { grid-template-columns: repeat(3, 1fr); }
     .item { flex-direction: column; text-align: center; }
     .item .art { width: 100%; height: 110px; }
+  }
+  /* hair mode: colour swatches instead of tabs, styles in a 2x2 / 1x4 grid */
+  #wardrobe.hair #tabs { grid-template-columns: repeat(3, 1fr); }
+  .swatch {
+    border: 0; border-radius: 22px; padding: 10px 4px; background: #f5eefc;
+    display: grid; place-items: center; transition: transform .15s, background .2s;
+  }
+  .swatch .dot {
+    width: 58px; height: 58px; border-radius: 50%; background: var(--c);
+    box-shadow: inset 0 -6px 0 rgba(0,0,0,0.15), inset 0 6px 8px rgba(255,255,255,0.45), 0 3px 6px rgba(80,50,110,0.25);
+  }
+  .swatch.active { background: var(--pink-soft); transform: scale(1.08); box-shadow: 0 0 0 4px var(--pink); }
+  .swatch:active { transform: scale(0.94); }
+  @media (min-aspect-ratio: 105/100) {
+    #wardrobe.hair #items { grid-template-columns: 1fr 1fr; }
+    #wardrobe.hair .item { flex-direction: column; text-align: center; }
+    #wardrobe.hair .item .art { width: 100%; height: 130px; }
+  }
+  @media (max-aspect-ratio: 105/100) {
+    #wardrobe.hair #items { grid-template-columns: repeat(4, 1fr); }
   }
   .panel-head { display: flex; align-items: center; justify-content: space-between; }
   .panel-head h2 { margin: 0; font-size: 26px; color: var(--purple); font-weight: normal; }
@@ -131,11 +140,9 @@
     Mila's Room
   </div>
 
-  <div id="hint">Tap the floor to walk, or the <b>closet</b> to get dressed!</div>
-
   <div id="wardrobe" aria-label="Wardrobe">
     <div class="panel-head">
-      <h2>My Closet</h2>
+      <h2 id="panelTitle">My Closet</h2>
       <button id="done">All done!</button>
     </div>
     <div id="tabs"></div>
