@@ -1,0 +1,11 @@
+{
+  "name": "milas-room",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Mila's Room - a cosy low-poly 3D dress-up game for iPad",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=iife --minify --target=safari15 --outfile=game.js"
+  },
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}
