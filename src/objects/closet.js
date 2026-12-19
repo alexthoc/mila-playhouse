@@ -5,7 +5,6 @@ import { tween } from '../core/tween.js';
 import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
-import { OUTFITS } from '../customize/catalog/clothes.js';
 import { makeBadge, makeGlow } from './props.js';
 
 const closet = new THREE.Group();
@@ -25,11 +24,11 @@ crown.add(crownBase);
   crown.add(s);
 });
 closet.add(cBack, cSideA, cSideB, cTop, cBottom, crown);
-// interior: rail + hanging clothes in the outfit colours
+// interior: rail + a few hanging clothes (just decoration, a fixed set so it never outgrows the closet)
 const railBar = mesh(new THREE.CylinderGeometry(0.018, 0.018, CL_W - 0.12, 10), '#e0b25c');
 railBar.rotation.x = Math.PI / 2; railBar.position.set(-0.02, CL_H - 0.18, 0);
 closet.add(railBar);
-const hangingCols = [...OUTFITS.dresses, ...OUTFITS.shirts].map((o) => o.color);
+const hangingCols = ['#c3a2ff', '#ffc928', '#ff5f78', '#ff8fb8', '#ffd45c', '#6fd6c0'];
 hangingCols.forEach((c, i) => {
   const z = -0.5 + i * 0.2;
   const item = rbox(0.34, i < 3 ? 0.95 : 0.55, 0.06, 0.03, c);
