@@ -6,7 +6,7 @@ import { ui, registerPanel } from '../../ui/panel.js';
 import { HAIR } from '../catalog/hair.js';
 import { look, saveLook } from '../look.js';
 import { applyHair } from '../hair.js';
-import { hairSvg } from '../icons.js';
+import { hairSvg, ribbonSvg } from '../icons.js';
 
 function renderHair() {
   ui.tabs.innerHTML = '';
@@ -20,18 +20,33 @@ function renderHair() {
     ui.tabs.appendChild(b);
   });
   const col = HAIR.colors[look.hairColor].color;
+  const ribbon = (HAIR.ribbons[look.ribbon] || HAIR.ribbons[0]).color;
   ui.grid.innerHTML = '';
+  // ribbon colours: a row of bows above the hairstyles
+  const row = document.createElement('div');
+  row.className = 'ribbons';
+  HAIR.ribbons.forEach((r, i) => {
+    const b = document.createElement('button');
+    b.className = 'swatch ribbon' + (look.ribbon === i ? ' active' : '');
+    b.setAttribute('aria-label', r.name);
+    b.innerHTML = ribbonSvg(r.color);
+    b.addEventListener('click', () => chooseHair('ribbon', i));
+    row.appendChild(b);
+  });
+  ui.grid.appendChild(row);
   HAIR.styles.forEach((st, i) => {
     const b = document.createElement('button');
     b.className = 'item' + (look.hair === i ? ' selected' : '');
     b.style.setProperty('--c', '#ffb3d1');
-    b.innerHTML = `<div class="art">${hairSvg(st.id, col)}</div><div class="name">${st.name}</div><div class="tick">✓</div>`;
+    b.innerHTML = `<div class="art">${hairSvg(st.id, col, ribbon)}</div><div class="name">${st.name}</div><div class="tick">✓</div>`;
     b.addEventListener('click', () => chooseHair('style', i));
     ui.grid.appendChild(b);
   });
 }
 export function chooseHair(kind, i) {
-  if (kind === 'color') look.hairColor = i; else look.hair = i;
+  if (kind === 'color') look.hairColor = i;
+  else if (kind === 'ribbon') look.ribbon = i;
+  else look.hair = i;
   applyHair();
   saveLook();
   renderHair();

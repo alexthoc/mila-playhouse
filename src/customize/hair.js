@@ -41,7 +41,8 @@ function sideLocks() {
   });
   return g;
 }
-const bowMat = mat('#ff74a6', { roughness: 0.45 });
+// own material (not from the cache) so the ribbon colour can change
+const bowMat = new THREE.MeshStandardMaterial({ color: HAIR.ribbons[0].color, roughness: 0.45 });
 function hairBow(x, y, z, s = 1) {
   const g = new THREE.Group();
   const knot = mesh(new THREE.SphereGeometry(0.035, 12, 10), bowMat);
@@ -51,6 +52,14 @@ function hairBow(x, y, z, s = 1) {
   g.position.set(x, y, z);
   g.scale.setScalar(s);
   return g;
+}
+// a little bow clipped above her left ear (short and long hair, which have no ties)
+function hairClip() {
+  const b = onHead(0.15, 0.17, 0.07);
+  const clip = hairBow(0, 0, 0, 0.9);
+  clip.position.copy(b.pos);
+  clip.rotation.set(0.2, Math.PI / 2, -0.35);
+  return clip;
 }
 // swinging bits (pigtails, ponytail, long hair) sway when she moves
 const swingers = [];
@@ -91,6 +100,7 @@ hairStyles.pigtails.add(sideLocks());
   bob.scale.set(1.12, 1.0, 1.08);
   bob.position.set(0, -0.02, -0.02);
   hairStyles.short.add(bob);
+  hairStyles.short.add(hairClip());
 }
 // long: flowing hair down the back, past the shoulders
 {
@@ -109,12 +119,14 @@ hairStyles.pigtails.add(sideLocks());
     flow.add(strand);
   });
   hairStyles.long.add(flow);
+  hairStyles.long.add(hairClip());
   swingers.push({ obj: flow, axis: 'x', base: 0, amp: 0.05, phase: 0 });
 }
 export function applyHair() {
   const style = HAIR.styles[look.hair] || HAIR.styles[0];
   Object.entries(hairStyles).forEach(([id, g]) => { g.visible = id === style.id; });
   hairMat.color.set((HAIR.colors[look.hairColor] || HAIR.colors[1]).color);
+  bowMat.color.set((HAIR.ribbons[look.ribbon] || HAIR.ribbons[0]).color);
 }
 
 // swinging hair
