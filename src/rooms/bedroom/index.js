@@ -5,6 +5,7 @@ import { setRoomBounds } from '../../nav/nav.js';
 import { placeGirl } from '../../girl/girl.js';
 import { placeCloset } from '../../objects/closet.js';
 import { placeVanity } from '../../objects/vanity.js';
+import { placeDoor } from '../../objects/door.js';
 import { ROOM, buildShell } from './shell.js';
 import { buildFurniture } from './furniture.js';
 
@@ -18,6 +19,7 @@ export function buildBedroom() {
   // things she can use (one line each)
   placeCloset(room, -ROOM + 0.31 + 0.02, -1.15);
   placeVanity(room, -ROOM + 0.24 + 0.02, 0.15);
+  placeDoor(room, -ROOM, 1.6, Math.PI / 2, 'living');
 
   placeGirl(new THREE.Vector3(0.45, 0, 0.75), 0.55);
   return room;
