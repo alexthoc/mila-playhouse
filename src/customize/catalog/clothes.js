@@ -6,20 +6,28 @@ export const OUTFITS = {
     { id: 'heart', name: 'Heart Tee', color: '#ff8fb8', color2: '#ffffff', pattern: 'heart' },
     { id: 'star', name: 'Sunny Star Top', color: '#ffd45c', color2: '#ff9f43', pattern: 'star' },
     { id: 'stripe', name: 'Mint Stripes', color: '#6fd6c0', color2: '#ffffff', pattern: 'stripes' },
+    { id: 'rainbow', name: 'Rainbow Tee', color: '#ffffff', color2: '#ffffff', pattern: 'rainbow' },
+    { id: 'daisy', name: 'Daisy Top', color: '#9fd8ff', color2: '#ffffff', pattern: 'flower' },
   ],
   pants: [
     { id: 'jeans', name: 'Blue Jeans', color: '#4f78d1', style: 'long' },
     { id: 'leggings', name: 'Purple Leggings', color: '#a678e6', style: 'slim' },
     { id: 'shorts', name: 'Denim Shorts', color: '#73a9ec', style: 'shorts' },
+    { id: 'tutu', name: 'Pink Tutu', color: '#ff9fc4', color2: '#ffd6e7', style: 'skirt' },
+    { id: 'starry', name: 'Starry Leggings', color: '#3f4a9e', color2: '#ffe066', style: 'slim', pattern: 'stars' },
   ],
   dresses: [
     { id: 'princess', name: 'Princess Gown', color: '#c3a2ff', color2: '#f4e9ff', style: 'gown' },
     { id: 'sunflower', name: 'Sunflower Dress', color: '#ffc928', color2: '#ffffff', style: 'dots' },
     { id: 'party', name: 'Party Dress', color: '#ff5f78', color2: '#ff9db0', style: 'tiered' },
+    { id: 'rainbowdress', name: 'Rainbow Dress', color: '#ff7a9c', color2: '#ffffff', style: 'rainbow' },
+    { id: 'snow', name: 'Snow Princess', color: '#8fd0ff', color2: '#eef8ff', style: 'gown' },
   ],
   shoes: [
     { id: 'sneakers', name: 'Pink Sneakers', color: '#ff74a6', style: 'sneaker' },
     { id: 'ruby', name: 'Ruby Sparkle Shoes', color: '#e3264a', style: 'flat' },
     { id: 'boots', name: 'Rain Boots', color: '#ffd23f', style: 'boot' },
+    { id: 'purple', name: 'Purple Sneakers', color: '#a678e6', style: 'sneaker' },
+    { id: 'gold', name: 'Golden Party Shoes', color: '#f5c13d', style: 'flat' },
   ],
 };
