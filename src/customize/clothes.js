@@ -1,0 +1,184 @@
+// The clothes she wears: sleeves, trousers, shoes, dress skirts, the tiara, and their materials.
+// applyOutfit() shows the pieces that match the current look.
+import * as THREE from 'three';
+import { mat, mesh, rbox, canvasTex, heartPath, starPath } from '../core/helpers.js';
+import { body, head, arms, legs, torso, torsoTopCap } from '../girl/girl.js';
+import { OUTFITS } from './catalog/clothes.js';
+import { look } from './look.js';
+
+// shirt sleeves and dress puffs
+arms.forEach((a) => {
+  const sleeve = mesh(new THREE.CylinderGeometry(0.075, 0.068, 0.15, 20), mat('#ffffff'));
+  sleeve.position.y = -0.055;
+  const puff = mesh(new THREE.SphereGeometry(0.09, 20, 14), mat('#ffffff'));
+  puff.scale.set(1, 0.85, 1);
+  puff.position.y = -0.03;
+  a.pivot.add(sleeve, puff);
+  Object.assign(a, { sleeve, puff });
+});
+
+// trousers and shoes on each leg
+legs.forEach((l) => {
+  const pivot = l.pivot;
+  const long = mesh(new THREE.CylinderGeometry(0.085, 0.077, 0.44, 20), mat('#ffffff'));
+  long.position.y = -0.2;
+  const slim = mesh(new THREE.CylinderGeometry(0.072, 0.066, 0.44, 20), mat('#ffffff'));
+  slim.position.y = -0.2;
+  const shorts = mesh(new THREE.CylinderGeometry(0.092, 0.09, 0.17, 20), mat('#ffffff'));
+  shorts.position.y = -0.065;
+  // shoes
+  const shoe = new THREE.Group();
+  shoe.position.y = -0.44;
+  const sneaker = new THREE.Group();
+  const snUpper = rbox(0.14, 0.09, 0.22, 0.045, mat('#ffffff'));
+  snUpper.position.set(0, 0.0, 0.035);
+  const snSole = rbox(0.15, 0.04, 0.24, 0.018, '#ffffff');
+  snSole.position.set(0, -0.045, 0.035);
+  const snLace = rbox(0.08, 0.02, 0.08, 0.008, '#ffffff');
+  snLace.position.set(0, 0.045, 0.07);
+  sneaker.add(snUpper, snSole, snLace);
+  const flat = new THREE.Group();
+  const flUpper = rbox(0.13, 0.075, 0.21, 0.04, mat('#ffffff', { roughness: 0.25, metalness: 0.3 }));
+  flUpper.position.set(0, -0.01, 0.035);
+  const flStrap = rbox(0.145, 0.02, 0.035, 0.008, mat('#ffffff', { roughness: 0.25, metalness: 0.3 }));
+  flStrap.position.set(0, 0.03, 0.02);
+  const flGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.022), new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffd6e2', emissiveIntensity: 0.6, roughness: 0.1, metalness: 0.4 }));
+  flGem.position.set(0, 0.025, 0.135);
+  flat.add(flUpper, flStrap, flGem);
+  const boot = new THREE.Group();
+  const btLeg = mesh(new THREE.CylinderGeometry(0.088, 0.085, 0.22, 20), mat('#ffffff', { roughness: 0.35 }));
+  btLeg.position.y = 0.09;
+  const btFoot = rbox(0.15, 0.1, 0.23, 0.045, mat('#ffffff', { roughness: 0.35 }));
+  btFoot.position.set(0, -0.005, 0.035);
+  const btRim = mesh(new THREE.TorusGeometry(0.088, 0.014, 8, 20), '#ffffff');
+  btRim.rotation.x = Math.PI / 2; btRim.position.y = 0.2;
+  boot.add(btLeg, btFoot, btRim);
+  shoe.add(sneaker, flat, boot);
+  pivot.add(long, slim, shorts, shoe);
+  Object.assign(l, { long, slim, shorts, sneaker, flat, boot, snUpper, flUpper, flStrap, btLeg, btFoot });
+});
+// hip piece for trousers
+const hips = mesh(new THREE.CylinderGeometry(0.168, 0.165, 0.12, 28), mat('#ffffff'));
+hips.position.y = 0.47;
+body.add(hips);
+
+// skirts for dresses (lathe profiles)
+function lathe(points, material) {
+  const g = new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 48, Math.PI, Math.PI * 2);
+  const m = new THREE.Mesh(g, material);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+const skirts = {};
+const skirtProfiles = {
+  gown: [[0.16, 0.6], [0.2, 0.5], [0.28, 0.35], [0.38, 0.18], [0.44, 0.08], [0.43, 0.05]],
+  dots: [[0.16, 0.6], [0.21, 0.5], [0.29, 0.38], [0.35, 0.29], [0.34, 0.27]],
+  tieredTop: [[0.16, 0.6], [0.22, 0.5], [0.3, 0.41], [0.29, 0.39]],
+  tieredBottom: [[0.25, 0.45], [0.3, 0.38], [0.37, 0.28], [0.36, 0.26]],
+};
+
+// clothing materials built from the catalogue
+function fabricTexture(item, kind) {
+  return canvasTex([256, 256], (g, w, h) => {
+    g.fillStyle = item.color; g.fillRect(0, 0, w, h);
+    if (kind === 'shirt') {
+      if (item.pattern === 'heart') { g.fillStyle = item.color2; heartPath(g, w / 2, h * 0.32, 60); }
+      if (item.pattern === 'star') { g.fillStyle = item.color2; starPath(g, w / 2, h * 0.45, 40); }
+      if (item.pattern === 'stripes') { g.fillStyle = item.color2; for (let y = 0; y < h; y += 42) g.fillRect(0, y, w, 16); }
+    }
+    if (kind === 'dress') {
+      if (item.style === 'dots') {
+        g.fillStyle = item.color2;
+        for (let y = 0; y < 6; y++) for (let x = 0; x < 8; x++) { g.beginPath(); g.arc(x * 32 + (y % 2 ? 16 : 0) + 8, y * 44 + 16, 6, 0, Math.PI * 2); g.fill(); }
+      }
+      if (item.style === 'gown') {
+        const grd = g.createLinearGradient(0, 0, 0, h);
+        grd.addColorStop(0, item.color2); grd.addColorStop(1, item.color);
+        g.fillStyle = grd; g.fillRect(0, 0, w, h);
+        g.fillStyle = 'rgba(255,255,255,0.9)';
+        for (let i = 0; i < 40; i++) starPath(g, (i * 71) % w, (i * 43) % h, 3 + (i % 3));
+      }
+      if (item.style === 'tiered') {
+        g.fillStyle = item.color2;
+        for (let x = 0; x < w; x += 24) { g.beginPath(); g.arc(x + 12, h, 12, Math.PI, 0); g.fill(); }
+      }
+    }
+    if (kind === 'pants' && item.style !== 'slim') {
+      g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 3;
+      g.setLineDash([8, 6]);
+      g.beginPath(); g.moveTo(w * 0.25, 0); g.lineTo(w * 0.25, h); g.moveTo(w * 0.75, 0); g.lineTo(w * 0.75, h); g.stroke();
+    }
+  });
+}
+const shirtMats = OUTFITS.shirts.map((it) => new THREE.MeshStandardMaterial({ map: fabricTexture(it, 'shirt'), roughness: 0.85 }));
+const shirtPlainMats = OUTFITS.shirts.map((it) => mat(it.pattern === 'stripes' ? it.color : it.color, { roughness: 0.85 }));
+const pantsMats = OUTFITS.pants.map((it) => new THREE.MeshStandardMaterial({ map: fabricTexture(it, 'pants'), roughness: 0.8 }));
+const dressMats = OUTFITS.dresses.map((it) => new THREE.MeshStandardMaterial({ map: fabricTexture(it, 'dress'), roughness: 0.7, side: THREE.DoubleSide }));
+const dressBodiceMats = OUTFITS.dresses.map((it) => mat(it.style === 'gown' ? it.color2 : it.color, { roughness: 0.7 }));
+const dressTrimMats = OUTFITS.dresses.map((it) => mat(it.color2, { roughness: 0.7, side: THREE.DoubleSide }));
+
+OUTFITS.dresses.forEach((it, i) => {
+  const grp = new THREE.Group();
+  if (it.style === 'tiered') {
+    grp.add(lathe(skirtProfiles.tieredTop, dressMats[i]));
+    grp.add(lathe(skirtProfiles.tieredBottom, dressTrimMats[i]));
+  } else {
+    grp.add(lathe(skirtProfiles[it.style], dressMats[i]));
+  }
+  // waist sash
+  const sash = mesh(new THREE.TorusGeometry(0.168, 0.022, 10, 32), it.style === 'gown' ? mat('#ffd23f', { metalness: 0.3, roughness: 0.4 }) : mat('#ffffff'));
+  sash.rotation.x = Math.PI / 2;
+  sash.position.y = 0.58;
+  grp.add(sash);
+  grp.visible = false;
+  body.add(grp);
+  skirts[i] = grp;
+});
+// tiara for the princess gown
+const tiara = new THREE.Group();
+const tiaraMat = mat('#ffd23f', { metalness: 0.5, roughness: 0.3 });
+const tBand = mesh(new THREE.TorusGeometry(0.17, 0.014, 8, 32, Math.PI), tiaraMat);
+tBand.rotation.x = -Math.PI / 2 + 0.35;
+tiara.add(tBand);
+[-0.1, 0, 0.1].forEach((x, i) => {
+  const p = mesh(new THREE.ConeGeometry(0.025, i === 1 ? 0.09 : 0.06, 8), tiaraMat);
+  p.position.set(x, 0.045, 0.15 - Math.abs(x) * 0.6);
+  tiara.add(p);
+});
+const tGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.025), new THREE.MeshStandardMaterial({ color: '#ff74a6', emissive: '#ff2a7a', emissiveIntensity: 0.5 }));
+tGem.position.set(0, 0.025, 0.17);
+tiara.add(tGem);
+tiara.position.set(0, 0.255, 0.04); tiara.rotation.x = -0.25;
+tiara.visible = false;
+head.add(tiara);
+
+export function applyOutfit() {
+  const d = look.dress;
+  const wearingDress = d >= 0;
+  const shirtM = shirtMats[look.shirt];
+  torso.material = wearingDress ? dressBodiceMats[d] : shirtM;
+  torsoTopCap.material = wearingDress ? dressBodiceMats[d] : shirtPlainMats[look.shirt];
+  arms.forEach((a) => {
+    a.sleeve.visible = !wearingDress;
+    a.sleeve.material = shirtPlainMats[look.shirt];
+    a.puff.visible = wearingDress;
+    if (wearingDress) a.puff.material = dressBodiceMats[d];
+  });
+  Object.entries(skirts).forEach(([i, g]) => { g.visible = wearingDress && Number(i) === d; });
+  tiara.visible = wearingDress && OUTFITS.dresses[d].style === 'gown';
+  const p = OUTFITS.pants[look.pants];
+  hips.visible = !wearingDress;
+  hips.material = pantsMats[look.pants];
+  const sh = OUTFITS.shoes[look.shoes];
+  legs.forEach((l) => {
+    l.long.visible = !wearingDress && p.style === 'long';
+    l.slim.visible = !wearingDress && p.style === 'slim';
+    l.shorts.visible = !wearingDress && p.style === 'shorts';
+    l.long.material = l.slim.material = l.shorts.material = pantsMats[look.pants];
+    l.sneaker.visible = sh.style === 'sneaker';
+    l.flat.visible = sh.style === 'flat';
+    l.boot.visible = sh.style === 'boot';
+    const sm = mat(sh.color, { roughness: sh.style === 'sneaker' ? 0.7 : 0.3, metalness: sh.style === 'flat' ? 0.25 : 0 });
+    l.snUpper.material = sm; l.flUpper.material = sm; l.flStrap.material = sm; l.btLeg.material = sm; l.btFoot.material = sm;
+  });
+}

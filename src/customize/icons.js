@@ -1,0 +1,62 @@
+// The little pictures on the panel buttons (SVG strings), for clothes and hairstyles.
+import { SKIN } from '../girl/girl.js';
+
+export function svgFor(kind, item) {
+  const c = item ? item.color : '#ffffff';
+  const c2 = item && item.color2 ? item.color2 : '#ffffff';
+  const stroke = 'rgba(60,30,80,0.18)';
+  if (kind === 'shirt') {
+    let deco = '';
+    if (item && item.pattern === 'heart') deco = `<path d="M50 44 C50 38 41 36 41 43 C41 49 50 54 50 58 C50 54 59 49 59 43 C59 36 50 38 50 44Z" fill="${c2}"/>`;
+    if (item && item.pattern === 'star') deco = `<polygon points="50,36 54,46 65,46 56,53 59,64 50,57 41,64 44,53 35,46 46,46" fill="${c2}"/>`;
+    if (item && item.pattern === 'stripes') deco = [40, 54, 68, 82].map((y) => `<rect x="30" y="${y}" width="40" height="6" fill="${c2}"/>`).join('');
+    return `<svg viewBox="0 0 100 100"><path d="M34 14 L42 10 Q50 20 58 10 L66 14 L88 32 L76 46 L70 40 L70 90 L30 90 L30 40 L24 46 L12 32 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>${deco}</svg>`;
+  }
+  if (kind === 'pants') {
+    const st = item ? item.style : 'long';
+    if (st === 'shorts') return `<svg viewBox="0 0 100 100"><path d="M24 22 H76 L84 66 H58 L50 44 L42 66 H16 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="24" y="22" width="52" height="7" fill="rgba(0,0,0,0.12)"/></svg>`;
+    if (st === 'slim') return `<svg viewBox="0 0 100 100"><path d="M32 8 H68 L68 92 H54 L50 36 L46 92 H32 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="32" y="8" width="36" height="6" fill="rgba(0,0,0,0.12)"/></svg>`;
+    return `<svg viewBox="0 0 100 100"><path d="M27 8 H73 L78 92 H56 L50 38 L44 92 H22 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="27" y="8" width="46" height="7" fill="rgba(0,0,0,0.12)"/><path d="M40 15 v14 M60 15 v14" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="3 3"/></svg>`;
+  }
+  if (kind === 'dress') {
+    let deco = '';
+    const st = item ? item.style : 'gown';
+    if (st === 'dots') deco = [[38, 60], [52, 70], [64, 58], [44, 80], [60, 82], [30, 80], [72, 76]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${c2}"/>`).join('');
+    if (st === 'gown') deco = `<rect x="36" y="38" width="28" height="5" rx="2" fill="#ffd23f"/>` + [[40, 60], [58, 66], [48, 78], [30, 84], [68, 84]].map(([x, y]) => `<polygon points="${x},${y - 4} ${x + 1.5},${y - 1} ${x + 4},${y} ${x + 1.5},${y + 1} ${x},${y + 4} ${x - 1.5},${y + 1} ${x - 4},${y} ${x - 1.5},${y - 1}" fill="#fff"/>`).join('');
+    if (st === 'tiered') deco = `<path d="M22 70 Q30 64 38 70 Q46 64 54 70 Q62 64 70 70 Q78 64 82 70 L90 92 H10 Z" fill="${c2}"/>`;
+    const hem = st === 'gown' ? 'H8' : 'H14';
+    const bottom = st === 'gown' ? '94' : '88';
+    return `<svg viewBox="0 0 100 100"><path d="M38 8 L44 8 Q50 16 56 8 L62 8 L64 38 Q72 46 ${st === 'gown' ? 92 : 86} ${bottom} ${hem} Q28 46 36 38 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>${deco}</svg>`;
+  }
+  // shoes
+  const st = item ? item.style : 'sneaker';
+  if (st === 'boot') return `<svg viewBox="0 0 100 100"><path d="M30 12 H60 V54 Q84 56 88 70 V80 H30 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="26" y="80" width="64" height="8" rx="3" fill="#5b4a3a"/><rect x="28" y="10" width="34" height="7" rx="3" fill="rgba(255,255,255,0.6)"/></svg>`;
+  if (st === 'flat') return `<svg viewBox="0 0 100 100"><path d="M12 70 Q14 52 34 54 Q56 60 82 58 Q92 62 90 74 H12 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><path d="M34 56 Q48 40 62 58" stroke="${c}" stroke-width="5" fill="none"/><polygon points="72,58 76,54 80,58 76,62" fill="#fff"/><rect x="10" y="74" width="82" height="5" rx="2" fill="rgba(0,0,0,0.25)"/><g fill="#fff"><circle cx="30" cy="64" r="1.6"/><circle cx="46" cy="66" r="1.6"/><circle cx="60" cy="66" r="1.6"/></g></svg>`;
+  return `<svg viewBox="0 0 100 100"><path d="M12 64 Q14 40 32 40 L48 46 Q62 52 80 54 Q92 56 92 68 L92 72 H12 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="72" width="84" height="10" rx="4" fill="#ffffff" stroke="${stroke}" stroke-width="2"/><path d="M40 46 L50 56 M46 44 L56 54" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+
+export function hairSvg(styleId, color) {
+  const skin = SKIN;
+  const pink = '#ff74a6';
+  const bow = (x, y) => `<g fill="${pink}"><ellipse cx="${x - 6}" cy="${y}" rx="7" ry="5"/><ellipse cx="${x + 6}" cy="${y}" rx="7" ry="5"/><circle cx="${x}" cy="${y}" r="3.5"/></g>`;
+  let back = '';
+  let extra = '';
+  if (styleId === 'pigtails') {
+    back = `<ellipse cx="17" cy="56" rx="11" ry="14" fill="${color}"/><ellipse cx="83" cy="56" rx="11" ry="14" fill="${color}"/><ellipse cx="14" cy="74" rx="7" ry="9" fill="${color}"/><ellipse cx="86" cy="74" rx="7" ry="9" fill="${color}"/>`;
+    extra = bow(23, 42) + bow(77, 42);
+  }
+  if (styleId === 'ponytail') {
+    back = `<path d="M66 24 Q92 22 92 46 Q94 66 84 84 Q80 70 80 56 Q78 40 66 34 Z" fill="${color}"/>`;
+    extra = bow(76, 25);
+  }
+  if (styleId === 'short') back = `<path d="M20 52 Q20 20 50 20 Q80 20 80 52 L82 68 Q74 74 68 66 L32 66 Q26 74 18 68 Z" fill="${color}"/>`;
+  if (styleId === 'long') back = `<path d="M22 50 Q22 18 50 18 Q78 18 78 50 L86 94 Q74 98 66 90 L34 90 Q26 98 14 94 Z" fill="${color}"/>`;
+  return `<svg viewBox="0 0 100 100">${back}
+    <rect x="44" y="70" width="12" height="12" fill="${skin}"/>
+    <path d="M28 96 Q30 80 50 80 Q70 80 72 96 Z" fill="#ffb3d1"/>
+    <circle cx="50" cy="52" r="24" fill="${skin}"/>
+    <path d="M25 50 Q24 24 50 24 Q76 24 75 50 Q68 38 58 40 Q52 33 45 40 Q34 37 25 50 Z" fill="${color}"/>
+    <ellipse cx="41" cy="55" rx="3" ry="3.8" fill="#2a1a22"/><ellipse cx="59" cy="55" rx="3" ry="3.8" fill="#2a1a22"/>
+    <circle cx="35" cy="62" r="4" fill="#ff8fae" opacity="0.6"/><circle cx="65" cy="62" r="4" fill="#ff8fae" opacity="0.6"/>
+    <path d="M44 64 Q50 69 56 64" stroke="#c94a5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>${extra}</svg>`;
+}

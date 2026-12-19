@@ -1,0 +1,77 @@
+# Mila's Room: how to work on it
+
+A cosy low-poly 3D game for a 7-year-old on iPad. three.js, bundled with esbuild into `game.js`.
+
+## Build and test
+
+- `npm install`, then `npm run build` makes `game.js`. Open `index.html` to play.
+- `game.js` is **not** in git. Never commit it. GitHub Actions builds every PR and publishes `main` to GitHub Pages.
+- Only `main` is ever published. Never publish a PR branch. Alex tests PRs locally.
+- `window.__milasRoom` has hooks for automated tests (open/close objects, choose clothes and hair, find paths, position, state). Headless Chromium works with `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`. It runs slowly there, so wait on `__milasRoom.state` rather than fixed delays.
+
+## Where things live
+
+```
+src/main.js              start-up only: imports the parts, builds the room, starts the loop
+src/core/                shared engine. Change it only in its own small PR (see rules)
+  engine.js              renderer, scene, camera, lights, `world` group, camera framing
+  loop.js                main loop. Animate with onTick((dt, elapsed) => ...), never edit the loop
+  tween.js               tween(seconds, k => ...), wait(), angleLerp()
+  helpers.js             mat(), rbox(), mesh(), canvasTex(), heartPath(), starPath()
+  sparkles.js            burst(position, count)
+  state.js               game.state: 'idle' | 'busy' | 'panel'
+  save.js                load(key, defaults) / save(key, value) in localStorage
+  stations.js            things she can use: registerStation(), the walk-over / panel / done flow
+src/nav/nav.js           walking grid + pathfinding. Furniture calls addObstacle() / addFootprint()
+src/girl/girl.js         her body, face, walk/idle/blink animation, walkTo, turnTo, hop, twirl
+src/customize/           everything about how she looks
+  catalog/               data: clothes.js, hair.js (add new items at the END of a list)
+  look.js                the saved look (one object, one save key)
+  clothes.js, hair.js    the 3D pieces, applyOutfit(), applyHair()
+  icons.js               the SVG pictures on panel buttons
+  panels/                one panel per kind: closet.js, hair.js
+  index.js               one import line per customisation kind
+src/objects/             things she can use, one file each: closet.js, vanity.js, props.js (bubble + glow)
+src/rooms/<room>/        one folder per room: index.js places everything, shell.js (walls/floor), furniture.js
+src/ui/panel.js          the shared side panel. Each feature registers its own mode with registerPanel()
+src/ui/input.js          taps: object/bubble opens it, floor walks there
+index.html               page + all CSS
+```
+
+## Working in parallel: who owns what
+
+Work is split into slices. A thread owns its slice and only edits files in it. Reading anything is fine.
+
+| Slice | Owns | Examples |
+|---|---|---|
+| **Customisation** (one background thread) | `src/customize/**` | new clothes, hairstyles, makeup, accessories |
+| **A room** (one thread per room) | `src/rooms/<room>/**` | kitchen, garden, bathroom |
+| **An object** (one thread per object) | `src/objects/<object>.js` (+ its panel if it has one) | bed, toy box, bookshelf, a pet bowl |
+| **Core** (one change at a time) | `src/core/**`, `src/nav/**`, `src/girl/**`, `src/ui/**`, `src/main.js`, `index.html` | room switching, needs, sound |
+
+Rules:
+
+1. **Stay in your slice.** If you need something from a file you don't own, add it in a separate small "core" PR first, get it merged, then build on it. Say so in your PR.
+2. **Add, don't rewrite.** New things are new files. Shared lists get one new line (an import, a `placeX(...)` call). Don't reformat or reorder lines you didn't need to touch.
+3. **The few shared lines:**
+   - An object goes into a room with one `placeX(room, x, z)` line in `src/rooms/<room>/index.js` (the "things she can use" block). The object thread adds that line, the room thread leaves the block alone.
+   - A customisation kind is one import line in `src/customize/index.js`.
+   - New CSS goes at the end of the `<style>` block in `index.html`, under a comment naming the feature.
+4. **Furniture that becomes usable** moves out of the room's `furniture.js` into `src/objects/<name>.js` in the object thread's PR (including its `addObstacle` line).
+5. **Saved data:** clothes and hair are saved by position in their list, so only append to catalogue lists. A new kind of save (makeup, a pet's name...) adds a field with a default to `look.js` or uses its own key via `core/save.js`. Never rename `milas-room-outfit-v1`.
+6. **Branches and PRs:** start from the latest `main`. Name the branch and PR after the change (`add-toy-box`, "Add toy box with toys to play with"), never generic names. Keep PRs small and merge them soon. If `main` moved, merge `main` into your branch before asking for review.
+7. **Never commit `game.js`.**
+
+## Design rules (from Alex)
+
+- For a 7-year-old: big tap targets, no reading-heavy menus, no instruction or hint text. Pictures over words.
+- Things she can use get a floating icon bubble above them and a glow on the floor (`objects/props.js`), registered with `registerStation()`. They open the shared side panel in their own mode.
+- Must run smoothly in iPad Safari: low-poly shapes, cached materials (`mat()`), no heavy post-processing.
+
+## Adding things: quick recipes
+
+**A new piece of clothing:** add an entry at the end of the right list in `customize/catalog/clothes.js`. If it uses a new `style` or `pattern`, draw it in `customize/clothes.js` (3D) and `customize/icons.js` (button picture).
+
+**A new object she can use:** copy `objects/vanity.js` as a model. Build the mesh, give it a `FOOTPRINT`, a bubble icon, and export `placeX(parent, x, z)` that adds it, its footprint, glow and bubble, and calls `registerStation({ id, spot, face, panel, ... })`. If it has a panel, register it with `registerPanel(id, { title, render })`. Then add the `placeX` line to the room.
+
+**A new room:** make `src/rooms/<room>/` like the bedroom, with `buildX()` that calls `setRoomBounds()`, builds the shell and furniture, and places objects. Switching between rooms doesn't exist yet: the first room thread adds it as a core PR first.
