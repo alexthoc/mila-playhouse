@@ -1,7 +1,7 @@
-// The bedroom's furniture you can't use (yet): rug, bed, bedside table, bookshelf, wall art, bean bag, plant, toy box.
+// The bedroom's furniture you can't use (yet): rug, bedside table, bookshelf, wall art, bean bag, plant, toy box.
 // When one of these becomes something she can use, move it to its own file in src/objects/.
 import * as THREE from 'three';
-import { mat, mesh, rbox, canvasTex, heartPath, starPath } from '../../core/helpers.js';
+import { mesh, rbox, canvasTex, starPath } from '../../core/helpers.js';
 import { addObstacle } from '../../nav/nav.js';
 import { ROOM } from './shell.js';
 
@@ -22,52 +22,6 @@ export function buildFurniture(room) {
   rug.position.set(0.35, 0.012, 0.45);
   rug.receiveShadow = true;
   room.add(rug);
-
-  // Bed (head against back wall)
-  const bed = new THREE.Group();
-  const frameCol = '#ffffff';
-  const bedBase = rbox(1.45, 0.32, 2.25, 0.08, frameCol); bedBase.position.set(0, 0.26, 0);
-  const legs = [[-0.62, -1.02], [0.62, -1.02], [-0.62, 1.02], [0.62, 1.02]].map(([x, z]) => {
-    const l = rbox(0.12, 0.14, 0.12, 0.03, '#f1d7b8'); l.position.set(x, 0.07, z); return l;
-  });
-  const mattress = rbox(1.36, 0.2, 2.14, 0.08, '#fdfbff'); mattress.position.set(0, 0.5, 0.02);
-  const duvetTex = canvasTex([256, 256], (g, w, h) => {
-    g.fillStyle = '#ff9fc6'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#ffd1e4';
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) heartPath(g, x * 64 + 32 + (y % 2 ? 16 : -16), y * 64 + 18, 26);
-  }, [2, 2]);
-  const duvet = rbox(1.48, 0.14, 1.5, 0.07, new THREE.MeshStandardMaterial({ map: duvetTex, roughness: 0.9 }));
-  duvet.position.set(0, 0.6, 0.38);
-  const fold = rbox(1.5, 0.12, 0.26, 0.06, '#fff0f6'); fold.position.set(0, 0.64, -0.3);
-  const pillow = rbox(0.95, 0.16, 0.42, 0.08, '#ffffff'); pillow.position.set(0, 0.67, -0.75); pillow.rotation.x = -0.15;
-  const headboard = new THREE.Group();
-  const hbShape = new THREE.Shape();
-  hbShape.moveTo(-0.74, 0);
-  hbShape.lineTo(-0.74, 0.8);
-  hbShape.quadraticCurveTo(-0.74, 1.2, -0.35, 1.2);
-  hbShape.quadraticCurveTo(0, 1.45, 0.35, 1.2);
-  hbShape.quadraticCurveTo(0.74, 1.2, 0.74, 0.8);
-  hbShape.lineTo(0.74, 0);
-  const hb = mesh(new THREE.ExtrudeGeometry(hbShape, { depth: 0.1, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 4 }), '#d9c2ff');
-  hb.position.set(0, 0.1, -1.16);
-  headboard.add(hb);
-  const teddy = new THREE.Group();
-  const fur = mat('#c98f5d');
-  const tBody = mesh(new THREE.SphereGeometry(0.13, 20, 16), fur); tBody.scale.set(1, 1.1, 0.9); tBody.position.y = 0.13;
-  const tHead = mesh(new THREE.SphereGeometry(0.1, 20, 16), fur); tHead.position.y = 0.32;
-  const tEarL = mesh(new THREE.SphereGeometry(0.04, 12, 10), fur); tEarL.position.set(-0.075, 0.4, 0);
-  const tEarR = tEarL.clone(); tEarR.position.x = 0.075;
-  const tSnout = mesh(new THREE.SphereGeometry(0.045, 12, 10), '#f1d3b0'); tSnout.position.set(0, 0.3, 0.085);
-  const tNose = mesh(new THREE.SphereGeometry(0.016, 8, 8), '#3b2a22'); tNose.position.set(0, 0.315, 0.128);
-  const tEyeL = mesh(new THREE.SphereGeometry(0.013, 8, 8), '#2b1d17'); tEyeL.position.set(-0.04, 0.345, 0.085);
-  const tEyeR = tEyeL.clone(); tEyeR.position.x = 0.04;
-  const bow = mesh(new THREE.TorusGeometry(0.035, 0.015, 8, 16), '#5ac8fa'); bow.position.set(0, 0.235, 0.07);
-  teddy.add(tBody, tHead, tEarL, tEarR, tSnout, tNose, tEyeL, tEyeR, bow);
-  teddy.position.set(0.3, 0.68, -0.5);
-  teddy.rotation.y = -0.5;
-  bed.add(bedBase, ...legs, mattress, duvet, fold, pillow, headboard, teddy);
-  bed.position.set(1.85, 0, -1.82);
-  room.add(bed);
 
   // Bedside table + lamp
   const side = new THREE.Group();
@@ -173,7 +127,6 @@ export function buildFurniture(room) {
   room.add(toy);
 
   // floor footprints for walking around things: [minX, maxX, minZ, maxZ]
-  addObstacle([1.1, 2.6, -3.0, -0.68]);      // bed
   addObstacle([0.36, 1.0, -3.0, -2.35]);     // bedside table
   addObstacle([-3.0, -2.55, -2.82, -1.88]);  // bookshelf
   addObstacle([-1.52, -0.18, -2.85, -2.33]); // toy box + toys
