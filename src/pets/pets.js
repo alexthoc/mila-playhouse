@@ -1,8 +1,10 @@
 // The dogs' day: wander to a cosy spot, sit or lie down (or nap) for a while, sometimes come and sit
 // by Mila, and every ten minutes or so trot off to another room.
 //
-// Rooms let the dogs in with placePets(room, id) (one line in the room's index.js). The first call
-// brings the dogs to life in that room; every room that calls it becomes somewhere they can go.
+// Rooms let the dogs in with placePets(room, id) (one line in the room's index.js, id as in
+// registerRoom). The first call brings the dogs to life in that room. They move between rooms through
+// the doors (objects/door.js), into any room that lets them in, or that isn't built yet (rooms are
+// built on Mila's first visit, and pick up the dogs waiting for them when they call placePets).
 // If a room is rebuilt, calling placePets again with the same id moves the dogs over to the new group.
 // The dogs only walk around in the room that's on screen (the walking grid belongs to that room).
 // In a room that isn't showing they just rest, and when it shows again they're found settled somewhere.
@@ -11,6 +13,7 @@ import { onTick } from '../core/loop.js';
 import { angleLerp } from '../core/tween.js';
 import { game } from '../core/state.js';
 import { stations } from '../core/stations.js';
+import { burst } from '../core/sparkles.js';
 import { findPath, cellOf, cellCenter, isFree, NAV } from '../nav/nav.js';
 import { girl, isWalking } from '../girl/girl.js';
 import { buildDog } from './dog.js';
@@ -89,7 +92,7 @@ function faceTowards(dog, p) {
 function okSpot(dog, p, minFromGirl = 1.0) {
   if (!freeAt(p)) return false;
   if (Math.hypot(p.x - girl.position.x, p.z - girl.position.z) < minFromGirl) return false;
-  for (const st of Object.values(stations)) if (st.spot && Math.hypot(p.x - st.spot.x, p.z - st.spot.z) < 0.8) return false;
+  for (const st of Object.values(stations)) if (st.spot && st.room === dog.roomId && Math.hypot(p.x - st.spot.x, p.z - st.spot.z) < 0.8) return false;
   for (const o of dogs) {
     if (o === dog || o.roomId !== dog.roomId || !o.spot) continue;
     if (Math.hypot(p.x - o.spot.x, p.z - o.spot.z) < 0.6) return false;
@@ -114,18 +117,24 @@ function spotByMila(dog) {
   }
   return null;
 }
-// the side of the room open to the camera, where the dogs come and go
-function edgeSpot(dog) {
-  for (let tries = 0; tries < 30; tries++) {
-    const along = rand(-NAV.half + 0.6, NAV.half - 0.6);
-    const p = Math.random() < 0.5
-      ? new THREE.Vector3(NAV.half - 0.35, 0, along)
-      : new THREE.Vector3(along, 0, NAV.half - 0.35);
-    if (okSpot(dog, p, 0.5)) return p;
-  }
-  return null;
+// Doors come from the door stations (objects/door.js): id `door-<from>-<to>`, standing in room <from>.
+// door.spot is in front of the door, door.inside is right up against it.
+function doorsOf(roomId) {
+  return Object.values(stations)
+    .filter((st) => st.room === roomId && st.id.startsWith(`door-${roomId}-`))
+    .map((st) => {
+      const back = new THREE.Vector3(Math.sin(st.face), 0, Math.cos(st.face));
+      return { to: st.id.slice(`door-${roomId}-`.length), spot: st.spot.clone(), inside: st.spot.clone().addScaledVector(back, 0.42) };
+    });
 }
-const outside = (p) => new THREE.Vector3(p.x > p.z ? p.x + 0.9 : p.x, 0, p.x > p.z ? p.z : p.z + 0.9);
+const roomIsBuilt = (id) => Object.values(stations).some((st) => st.room === id);
+/** Rooms a dog can trot to from here: through a door, into a room that lets dogs in (or isn't built yet). */
+function nextRooms(roomId) {
+  const ids = new Set(doorsOf(roomId).map((d) => d.to));
+  for (const st of Object.values(stations)) if (st.id === `door-${st.room}-${roomId}`) ids.add(st.room);
+  return [...ids].filter((id) => id !== roomId && (rooms.has(id) || !roomIsBuilt(id)));
+}
+const doorTo = (roomId, to) => doorsOf(roomId).find((d) => d.to === to) || null;
 
 function settle(dog, pose) {
   dog.setPose(pose || pick(['sit', 'lie', 'lie', 'sleep', 'sleep']));
@@ -173,24 +182,30 @@ async function live(dog) {
   }
 }
 
-/** Go to another room. Returns false if there's nowhere else to go. */
+/** Go to another room through a door. Returns false if there's nowhere else to go. */
 async function changeRoom(dog) {
   dog.nextRoomAt = dog.clock + rand(...ROOM_MOVE);
-  const others = [...rooms.keys()].filter((id) => id !== dog.roomId);
-  if (!others.length) return false;
-  if (onScreen(roomOf(dog)) && !dog.needsSpot) {
-    // trot off out of the room
-    const exit = edgeSpot(dog);
-    if (exit) {
-      dog.spot = exit;
-      await rest(dog, 0.5);
-      if (await walkTo(dog, exit)) await follow(dog, [outside(exit)]);
-    }
+  const options = nextRooms(dog.roomId);
+  if (!options.length) return false;
+  const from = dog.roomId;
+  const to = pick(options);
+  const door = doorTo(from, to);
+  if (door && onScreen(roomOf(dog)) && !dog.needsSpot) {
+    // trot over to the door and through it
+    dog.spot = door.spot;
+    dog.setPose('stand');
+    await rest(dog, 0.5);
+    if (!(await walkTo(dog, door.spot))) return false;
+    if (!(await follow(dog, [door.inside]))) return false;
+    burst(door.inside.clone().setY(0.35), 12);
   }
-  dog.roomId = pick(others);
+  dog.roomId = to;
+  dog.cameFrom = from;
   dog.spot = null;
   dog.root.visible = false;
-  roomOf(dog).add(dog.root);
+  // a room that isn't built yet picks the dog up when it calls placePets()
+  if (roomOf(dog)) roomOf(dog).add(dog.root);
+  else dog.root.removeFromParent();
   dog.needsSpot = true;
   dog.movedAt = dog.clock;
   return true;
@@ -204,15 +219,14 @@ function appear(dog) {
   dog.movedAt = null;
   const spot = randomSpot(dog, 0) || cellCenter(...cellOf(new THREE.Vector3()));
   dog.spot = spot;
-  if (justMoved) {
-    // only just moved here (Mila followed it in): walk in from the open side of the room
-    const door = edgeSpot(dog);
-    if (door) {
-      dog.root.position.copy(toLocal(dog, outside(door)));
-      dog.entering = { door, spot };
-      if (dog.rest) dog.rest.t = 0;
-      return;
-    }
+  const door = justMoved && doorTo(dog.roomId, dog.cameFrom);
+  if (door) {
+    // only just went through (Mila followed it): come in through the door
+    dog.root.position.copy(toLocal(dog, door.inside));
+    dog.root.rotation.y = Math.atan2(door.spot.x - door.inside.x, door.spot.z - door.inside.z);
+    dog.entering = { door: door.spot, spot };
+    if (dog.rest) dog.rest.t = 0;
+    return;
   }
   dog.root.position.copy(toLocal(dog, spot));
   dog.root.rotation.y = rand(-Math.PI, Math.PI);

@@ -10,15 +10,21 @@
 import * as THREE from 'three';
 import { startLoop } from './core/loop.js';
 import { game } from './core/state.js';
-import { openStation, closeStation } from './core/stations.js';
+import { openStation, closeStation, leaveStay, stayingStation } from './core/stations.js';
+import { registerRoom, startRoom, goToRoom, currentRoom } from './core/rooms.js';
 import { findPath } from './nav/nav.js';
 import { girl } from './girl/girl.js';
 import { look, choose, chooseHair } from './customize/index.js';
 import { renderPanel } from './ui/panel.js';
 import './ui/input.js';
 import { buildBedroom } from './rooms/bedroom/index.js';
+import { buildLivingRoom } from './rooms/living/index.js';
 
-buildBedroom();
+// rooms (one line each; the first one is where she starts)
+registerRoom('bedroom', buildBedroom);
+registerRoom('living', buildLivingRoom);
+
+startRoom('bedroom');
 renderPanel('closet');
 document.getElementById('loading').classList.add('gone');
 startLoop();
@@ -29,6 +35,9 @@ const openVanity = () => openStation('vanity');
 window.__milasRoom = {
   openStation, closeStation, openCloset, openVanity, closeCloset: closeStation,
   choose, chooseHair, outfit: look,
+  goToRoom, leaveStay,
+  get room() { return currentRoom(); },
+  get staying() { const s = stayingStation(); return s ? s.id : null; },
   findPath: (a, b) => findPath(new THREE.Vector3(a[0], 0, a[1]), new THREE.Vector3(b[0], 0, b[1])).map((v) => [+v.x.toFixed(2), +v.z.toFixed(2)]),
   get pos() { return [girl.position.x, girl.position.z]; },
   get state() { return game.state; },

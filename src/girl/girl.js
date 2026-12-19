@@ -1,4 +1,4 @@
-// The girl: her body, face, idle/walk/blink animation, walking with pathfinding, turning, hopping, twirling.
+// The girl: her body, face, idle/walk/blink animation, walking with pathfinding, turning, hopping, twirling, sitting.
 // Clothes and hair are added on top of this by src/customize/.
 import * as THREE from 'three';
 import { world } from '../core/engine.js';
@@ -174,9 +174,40 @@ export async function twirl() {
 }
 
 // ---------------------------------------------------------------------------
+// Sitting: legs stretched out in front like a doll, hands in her lap
+// ---------------------------------------------------------------------------
+const HIP_Y = 0.5 * 1.08; // hip height when standing (leg pivot y x her scale)
+let sitAmt = 0; // 0 standing .. 1 sitting
+export const isSitting = () => sitAmt > 0.5;
+/** Shuffle back onto a seat. seat: world point where her hips go (seat surface). */
+export async function sitDown(seat, dur = 0.6) {
+  const from = girl.position.clone();
+  const to = new THREE.Vector3(seat.x, seat.y + 0.06 - HIP_Y, seat.z);
+  await tween(dur, (k) => {
+    girl.position.lerpVectors(from, to, k);
+    girl.position.y += Math.sin(k * Math.PI) * 0.12;
+    sitAmt = k;
+  });
+}
+/** Get up from a seat and stand on the floor at p. */
+export async function standUp(p, dur = 0.5) {
+  const from = girl.position.clone();
+  const to = new THREE.Vector3(p.x, 0, p.z);
+  await tween(dur, (k) => {
+    girl.position.lerpVectors(from, to, k);
+    girl.position.y += Math.sin(k * Math.PI) * 0.12;
+    sitAmt = 1 - k;
+  });
+  girl.position.y = 0;
+}
+
+// ---------------------------------------------------------------------------
 // Idle / walk animation, blinking
 // ---------------------------------------------------------------------------
 let blinkTimer = 2.5;
+let eyesClosed = false;
+/** Keep her eyes shut (sleeping) or let her blink again. */
+export function setEyesClosed(closed) { eyesClosed = closed; }
 onTick((dt, elapsed) => {
   updateWalk(dt);
   // walking / idle animation
@@ -189,9 +220,10 @@ onTick((dt, elapsed) => {
     arms[1].pivot.rotation.x = sw * 0.5;
     body.position.y = Math.abs(Math.cos(walkPhase)) * 0.04;
   } else {
-    legs.forEach((l) => { l.pivot.rotation.x *= 0.8; });
+    const legGoal = -Math.PI / 2 * sitAmt, armGoal = -0.55 * sitAmt;
+    legs.forEach((l) => { l.pivot.rotation.x = legGoal + (l.pivot.rotation.x - legGoal) * 0.8; });
     arms.forEach((a, i) => {
-      a.pivot.rotation.x *= 0.85;
+      a.pivot.rotation.x = armGoal + (a.pivot.rotation.x - armGoal) * 0.85;
       a.pivot.rotation.z = a.side * (0.18 + Math.sin(elapsed * 1.6 + i) * 0.03);
     });
     torso.scale.set(1 + Math.sin(elapsed * 2.2) * 0.012, 1, 1 + Math.sin(elapsed * 2.2) * 0.012);
@@ -200,7 +232,7 @@ onTick((dt, elapsed) => {
   }
   // blinking
   blinkTimer -= dt;
-  const blink = blinkTimer < 0.12 ? 0.12 : 1;
+  const blink = eyesClosed || blinkTimer < 0.12 ? 0.12 : 1;
   eyes.forEach((e) => { e.scale.y = blink; });
   if (blinkTimer < 0) blinkTimer = 2 + Math.random() * 3;
 

@@ -1,0 +1,136 @@
+// A door to another room. Tap it (or its bubble, which shows a picture of the room it leads to):
+// she walks over, the door swings open, and the game fades into the other room, where she
+// appears at that room's door back. Doors stand flat against a wall.
+import * as THREE from 'three';
+import { mesh, rbox, canvasTex, heartPath } from '../core/helpers.js';
+import { tween, wait } from '../core/tween.js';
+import { burst } from '../core/sparkles.js';
+import { registerStation } from '../core/stations.js';
+import { goToRoom, arrivalFrom, currentRoom } from '../core/rooms.js';
+import { addFootprint } from '../nav/nav.js';
+import { girl, hop } from '../girl/girl.js';
+import { makeBadge, makeGlow } from './props.js';
+
+const DOOR_W = 0.86, DOOR_H = 1.95;
+
+// rounded rectangle path (canvas roundRect isn't in older iPad Safari)
+function rr(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+// bubble pictures: what's through the door
+const ICONS = {
+  bedroom(g) {
+    // a little bed with a heart blanket
+    g.fillStyle = '#c9b2ff';
+    rr(g, -62, -44, 26, 92, 10); g.fill(); // headboard
+    g.fillStyle = '#ffffff';
+    rr(g, -40, -6, 104, 34, 10); g.fill(); // mattress
+    g.fillStyle = '#fff'; g.strokeStyle = '#e6dcf5'; g.lineWidth = 4;
+    rr(g, -38, -26, 34, 22, 9); g.fill(); g.stroke(); // pillow
+    g.fillStyle = '#ff9fc6';
+    rr(g, -6, -14, 72, 30, 10); g.fill(); // blanket
+    g.fillStyle = '#ffd1e4'; heartPath(g, 30, -8, 18);
+    g.fillStyle = '#e8c9a8';
+    g.fillRect(-58, 28, 10, 22); g.fillRect(52, 28, 10, 22); // legs
+  },
+  living(g) {
+    // a TV over a sofa
+    g.fillStyle = '#6b5b95';
+    rr(g, -46, -72, 92, 58, 10); g.fill();
+    g.fillStyle = '#8fd3ff';
+    rr(g, -38, -65, 76, 44, 6); g.fill();
+    g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(18, -50, 9, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#7ccf70'; g.beginPath(); g.ellipse(-12, -22, 34, 12, 0, Math.PI, 0); g.fill();
+    g.fillStyle = '#ff9ec4';
+    rr(g, -62, 0, 124, 34, 14); g.fill(); // back
+    g.fillStyle = '#ff7ab0';
+    rr(g, -70, 14, 24, 40, 10); g.fill(); // arms
+    rr(g, 46, 14, 24, 40, 10); g.fill();
+    g.fillStyle = '#ffc2dc';
+    rr(g, -48, 26, 96, 22, 8); g.fill(); // seat
+    g.fillStyle = '#c98f5d'; g.fillRect(-60, 52, 8, 12); g.fillRect(52, 52, 8, 12);
+  },
+};
+
+// soft warm light behind the door when it opens
+const glimpseTex = canvasTex([64, 128], (g, w, h) => {
+  const grd = g.createLinearGradient(0, 0, 0, h);
+  grd.addColorStop(0, '#fff6d8'); grd.addColorStop(1, '#ffd9ec');
+  g.fillStyle = grd; g.fillRect(0, 0, w, h);
+});
+
+/**
+ * Put a door on a wall at (x, z). rotY is the way it faces into the room:
+ * 0 = on the back wall facing +z, Math.PI / 2 = on the left wall facing +x.
+ * to: the room it leads to. color: the door's colour.
+ */
+export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff') {
+  const door = new THREE.Group();
+  const frameCol = '#ffffff';
+  const top = rbox(DOOR_W + 0.24, 0.14, 0.1, 0.04, frameCol); top.position.set(0, DOOR_H + 0.07, 0.05);
+  const sideL = rbox(0.12, DOOR_H + 0.07, 0.1, 0.04, frameCol); sideL.position.set(-DOOR_W / 2 - 0.06, DOOR_H / 2, 0.05);
+  const sideR = sideL.clone(); sideR.position.x = DOOR_W / 2 + 0.06;
+  const glimpse = new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W, DOOR_H), new THREE.MeshBasicMaterial({ map: glimpseTex, toneMapped: false }));
+  glimpse.position.set(0, DOOR_H / 2, 0.004);
+  door.add(top, sideL, sideR, glimpse);
+  // the door itself swings on a hinge on its left edge
+  const hinge = new THREE.Group();
+  hinge.position.set(-DOOR_W / 2, 0, 0.02);
+  const doorMat = new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
+  const leaf = rbox(DOOR_W - 0.02, DOOR_H - 0.02, 0.05, 0.03, doorMat); leaf.position.set(DOOR_W / 2, DOOR_H / 2, 0.025);
+  const panelTop = rbox(DOOR_W - 0.26, 0.62, 0.02, 0.04, '#ffffff'); panelTop.position.set(DOOR_W / 2, DOOR_H - 0.5, 0.055);
+  const panelBot = rbox(DOOR_W - 0.26, 0.7, 0.02, 0.04, '#ffffff'); panelBot.position.set(DOOR_W / 2, 0.52, 0.055);
+  const heartShape = new THREE.Shape();
+  heartShape.moveTo(0, -0.07);
+  heartShape.bezierCurveTo(-0.11, 0, -0.08, 0.08, 0, 0.04);
+  heartShape.bezierCurveTo(0.08, 0.08, 0.11, 0, 0, -0.07);
+  const heart = mesh(new THREE.ExtrudeGeometry(heartShape, { depth: 0.02, bevelEnabled: false }), '#ff74a6');
+  heart.position.set(DOOR_W / 2, DOOR_H - 0.5, 0.06);
+  const knob = mesh(new THREE.SphereGeometry(0.04, 14, 10), '#ffd23f'); knob.position.set(DOOR_W - 0.12, 0.98, 0.09);
+  hinge.add(leaf, panelTop, panelBot, heart, knob);
+  door.add(hinge);
+  const mat = new THREE.Mesh(new THREE.CircleGeometry(0.42, 32), new THREE.MeshStandardMaterial({ color: '#ffd1e4', roughness: 1 }));
+  mat.rotation.x = -Math.PI / 2; mat.scale.set(1.2, 0.7, 1); mat.position.set(0, 0.012, 0.42);
+  door.add(mat);
+  door.position.set(x, 0, z);
+  door.rotation.y = rotY;
+  parent.add(door);
+
+  const fwd = new THREE.Vector3(Math.sin(rotY), 0, Math.cos(rotY));
+  const spot = door.position.clone().addScaledVector(fwd, 0.62);
+  // a thin footprint so nothing walks through the frame
+  addFootprint(door.position, { x: [-Math.abs(fwd.z) * 0.55 - 0.02, Math.abs(fwd.z) * 0.55 + 0.02], z: [-Math.abs(fwd.x) * 0.55 - 0.02, Math.abs(fwd.x) * 0.55 + 0.02] });
+  const glow = makeGlow(parent, spot.x, spot.z);
+  const badge = makeBadge(ICONS[to] || ICONS.bedroom);
+  const badgeY = DOOR_H + 0.62;
+  const bp = door.position.clone().addScaledVector(fwd, 0.25);
+  badge.position.set(bp.x, badgeY, bp.z);
+  parent.add(badge);
+  // when she comes back from `to`, she appears here facing into the room
+  arrivalFrom(to, spot, rotY);
+
+  const from = currentRoom();
+  registerStation({
+    id: `door-${from}-${to}`,
+    spot,
+    face: rotY + Math.PI,
+    targets: [door],
+    badge, glow, badgeY, phase: 2.1, pulseMat: doorMat,
+    async arrive() {
+      await tween(0.5, (k) => { hinge.rotation.y = -1.35 * k; });
+      burst(door.position.clone().addScaledVector(fwd, 0.3).setY(1.2), 24);
+      const start = girl.position.clone();
+      const into = door.position.clone().addScaledVector(fwd, 0.15);
+      tween(0.45, (k) => { girl.position.lerpVectors(start, into, k); girl.position.y = 0; });
+      await hop();
+      await goToRoom(to);
+      hinge.rotation.y = 0;
+      await wait(0.1);
+    },
+  });
+}
