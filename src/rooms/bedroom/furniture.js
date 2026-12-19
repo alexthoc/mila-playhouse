@@ -1,4 +1,4 @@
-// The bedroom's furniture you can't use (yet): rug, bedside table, bookshelf, wall art, bean bag, plant, toy box.
+// The bedroom's furniture you can't use (yet): rug, bedside table, wall art, bean bag, plant, toy box.
 // When one of these becomes something she can use, move it to its own file in src/objects/.
 import * as THREE from 'three';
 import { mesh, rbox, canvasTex, starPath } from '../../core/helpers.js';
@@ -38,28 +38,6 @@ export function buildFurniture(room) {
   const lampLight = new THREE.PointLight('#ffc978', 1.6, 4.5, 1.6);
   lampLight.position.set(0.68, 0.95, -2.5);
   room.add(lampLight);
-
-  // Bookshelf against back wall left of window? keep it in the back-left corner on the left wall
-  const shelf = new THREE.Group();
-  const shBody = rbox(0.42, 1.3, 0.9, 0.05, '#fff6e8'); shBody.position.y = 0.65;
-  shelf.add(shBody);
-  const bookCols = ['#ff7aa8', '#5ac8fa', '#ffd23f', '#9b7bff', '#5ed39a', '#ff9f43'];
-  for (let row = 0; row < 3; row++) {
-    const board = rbox(0.44, 0.04, 0.86, 0.015, '#f2dcc0'); board.position.set(0.02, 0.18 + row * 0.4, 0); shelf.add(board);
-    let z = -0.36;
-    let k = row * 2;
-    while (z < 0.3) {
-      const w = 0.06 + ((k * 7) % 4) * 0.015;
-      const h = 0.24 + ((k * 5) % 3) * 0.04;
-      const b = rbox(0.28, h, w, 0.012, bookCols[k % bookCols.length]);
-      b.position.set(0.06, 0.2 + row * 0.4 + h / 2, z + w / 2);
-      if (k % 5 === 4) b.rotation.x = 0.18;
-      shelf.add(b);
-      z += w + 0.012; k++;
-    }
-  }
-  shelf.position.set(-2.78, 0, -2.35);
-  room.add(shelf);
 
   // Wall art above the bed: rainbow & star frames
   function framedArt(draw) {
@@ -128,7 +106,6 @@ export function buildFurniture(room) {
 
   // floor footprints for walking around things: [minX, maxX, minZ, maxZ]
   addObstacle([0.36, 1.0, -3.0, -2.35]);     // bedside table
-  addObstacle([-3.0, -2.55, -2.82, -1.88]);  // bookshelf
   addObstacle([-1.52, -0.18, -2.85, -2.33]); // toy box + toys
   addObstacle([-2.82, -2.38, 2.33, 2.77]);   // plant
   addObstacle([1.72, 2.58, 1.42, 2.28]);     // bean bag
