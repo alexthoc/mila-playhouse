@@ -44,6 +44,7 @@ export function svgFor(kind, item) {
   }
   // shoes
   const st = item ? item.style : 'sneaker';
+  if (st === 'barefoot') return `<svg viewBox="0 0 100 100"><path d="M18 70 Q16 52 34 52 Q58 54 80 60 Q92 64 90 74 Q88 80 20 80 Q16 78 18 70Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>${[[84, 58, 5], [74, 53, 4.2], [65, 50, 3.8], [57, 48, 3.4], [50, 47, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${stroke}" stroke-width="2"/>`).join('')}</svg>`;
   if (st === 'boot') return `<svg viewBox="0 0 100 100"><path d="M30 12 H60 V54 Q84 56 88 70 V80 H30 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="26" y="80" width="64" height="8" rx="3" fill="#5b4a3a"/><rect x="28" y="10" width="34" height="7" rx="3" fill="rgba(255,255,255,0.6)"/></svg>`;
   if (st === 'flat') return `<svg viewBox="0 0 100 100"><path d="M12 70 Q14 52 34 54 Q56 60 82 58 Q92 62 90 74 H12 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><path d="M34 56 Q48 40 62 58" stroke="${c}" stroke-width="5" fill="none"/><polygon points="72,58 76,54 80,58 76,62" fill="#fff"/><rect x="10" y="74" width="82" height="5" rx="2" fill="rgba(0,0,0,0.25)"/><g fill="#fff"><circle cx="30" cy="64" r="1.6"/><circle cx="46" cy="66" r="1.6"/><circle cx="60" cy="66" r="1.6"/></g></svg>`;
   return `<svg viewBox="0 0 100 100"><path d="M12 64 Q14 40 32 40 L48 46 Q62 52 80 54 Q92 56 92 68 L92 72 H12 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="72" width="84" height="10" rx="4" fill="#ffffff" stroke="${stroke}" stroke-width="2"/><path d="M40 46 L50 56 M46 44 L56 54" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
@@ -52,13 +53,15 @@ export function svgFor(kind, item) {
 /** A ribbon bow on its own (the ribbon colour buttons). */
 export function ribbonSvg(color) {
   const s = 'rgba(60,30,80,0.18)';
+  // no ribbon: a faded bow crossed out
+  if (!color) return ribbonSvg('#e4d8f0').replace('</svg>', '<circle cx="50" cy="55" r="38" fill="none" stroke="#b9a6d3" stroke-width="7"/><path d="M23 82 L77 28" stroke="#b9a6d3" stroke-width="7" stroke-linecap="round"/></svg>');
   return `<svg viewBox="0 0 100 100"><path d="M46 54 L34 86 L44 82 L50 92 L52 56 Z M54 54 L66 86 L56 82 L50 92 L48 56 Z" fill="${color}" stroke="${s}" stroke-width="2" stroke-linejoin="round"/><path d="M50 50 Q30 20 14 30 Q6 50 20 64 Q34 70 50 50 Z M50 50 Q70 20 86 30 Q94 50 80 64 Q66 70 50 50 Z" fill="${color}" stroke="${s}" stroke-width="2" stroke-linejoin="round"/><path d="M24 38 Q30 34 38 42 M76 38 Q70 34 62 42" stroke="rgba(255,255,255,0.55)" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="50" cy="50" r="10" fill="${color}" stroke="${s}" stroke-width="2"/></svg>`;
 }
 
 export function hairSvg(styleId, color, ribbon = '#ff74a6') {
   const skin = SKIN;
   const pink = ribbon;
-  const bow = (x, y) => `<g fill="${pink}"><ellipse cx="${x - 6}" cy="${y}" rx="7" ry="5"/><ellipse cx="${x + 6}" cy="${y}" rx="7" ry="5"/><circle cx="${x}" cy="${y}" r="3.5"/></g>`;
+  const bow = (x, y) => (!ribbon ? '' : `<g fill="${pink}"><ellipse cx="${x - 6}" cy="${y}" rx="7" ry="5"/><ellipse cx="${x + 6}" cy="${y}" rx="7" ry="5"/><circle cx="${x}" cy="${y}" r="3.5"/></g>`);
   let back = '';
   let extra = '';
   if (styleId === 'pigtails') {

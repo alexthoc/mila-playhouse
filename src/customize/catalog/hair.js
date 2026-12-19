@@ -20,6 +20,7 @@ export const HAIR = {
     { id: 'purple', name: 'Purple', color: '#9b6dff' },
     { id: 'blue', name: 'Blue', color: '#3fa9f5' },
     { id: 'yellow', name: 'Yellow', color: '#ffc81f' },
+    { id: 'none', name: 'No ribbon', color: null },
   ],
 };
 
