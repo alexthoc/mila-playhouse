@@ -24,7 +24,8 @@ import { openPanel, closePanel, onDone } from '../ui/panel.js';
  *   badgeY: resting height of the bubble, phase: offset so bubbles don't bob in sync,
  *   pulseMat: optional material that gently glows pink while inviting,
  *   arrive(): async, plays when she gets there (open doors...), leave(): async, when she's done.
- *   No panel: stay: true keeps her there until the next tap; view: { pos, target } optional camera while she stays.
+ *   No panel: stay: true keeps her there until the next tap; view: { pos, target } (or a function
+ *   returning one, worked out when she gets there) is an optional camera while she stays.
  * }
  */
 export const stations = {};
@@ -68,7 +69,8 @@ export async function openStation(name) {
     await turnTo(st.face);
     if (st.stay) {
       stayingAt = st;
-      if (st.view) flyCamera(st.view.pos.clone(), st.view.target.clone(), 1.4, false);
+      const v = typeof st.view === 'function' ? st.view() : st.view;
+      if (v) flyCamera(v.pos.clone(), v.target.clone(), 1.4, false);
     }
     if (st.arrive) await st.arrive();
     if (!st.stay) controls.enabled = true;
