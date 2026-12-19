@@ -148,7 +148,8 @@ export function buildDog(look) {
     setPose(name) { dog.pose = name; target = POSES[name]; },
     /** Jump straight to a pose (when a dog appears already settled). */
     snapPose(name) { dog.setPose(name); Object.assign(cur, POSES[name]); },
-    update(dt, elapsed, walking) {
+    /** happy: being petted (eyes shut, chin up, tail going). */
+    update(dt, elapsed, walking, happy = false) {
       const k = Math.min(1, dt * 4);
       for (const key of KEYS) cur[key] += (target[key] - cur[key]) * k;
       body.position.set(0, cur.hipY, -0.15);
@@ -175,8 +176,9 @@ export function buildDog(look) {
           l.pivot.rotation.z = l.side * cur.splay * (l.front ? 0.4 : 1);
         });
         const awake = dog.pose !== 'sleep';
-        tail.rotation.z = awake ? Math.sin(elapsed * 7 + walkPhase) * 0.35 : 0;
+        tail.rotation.z = happy ? Math.sin(elapsed * 22) * 0.6 : awake ? Math.sin(elapsed * 7 + walkPhase) * 0.35 : 0;
         // look around a little now and then
+        if (happy) { head.rotation.set(-0.3, 0, Math.sin(elapsed * 3) * 0.12); blinkTimer = 1; eyes.forEach((e) => { e.scale.y = 0.15; }); return; }
         head.rotation.y = awake ? Math.sin(elapsed * 0.45 + walkPhase) * 0.45 * Math.max(0, Math.sin(elapsed * 0.17 + walkPhase)) : 0;
         head.rotation.x = awake ? Math.sin(elapsed * 0.7 + walkPhase) * 0.06 : 0;
         head.rotation.z = awake ? Math.sin(elapsed * 0.5) * 0.08 : 0.15;
