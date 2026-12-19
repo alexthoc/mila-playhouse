@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mila's Room">
+<meta name="theme-color" content="#ffd6ea">
+<title>Mila's Room</title>
+<style>
+  :root {
+    --pink: #ff74a6;
+    --pink-soft: #ffe1ee;
+    --purple: #7a5aa6;
+    --ink: #4a3560;
+    --font: "Arial Rounded MT Bold", "SF Pro Rounded", ui-rounded, "Nunito", "Varela Round", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    font-family: var(--font); color: var(--ink);
+    background: radial-gradient(120% 90% at 30% 10%, #fff4fa 0%, #ffd6ea 45%, #c9dcff 100%);
+  }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .title {
+    position: fixed; top: calc(16px + env(safe-area-inset-top)); left: calc(18px + env(safe-area-inset-left));
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 20px 10px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(122,90,166,0.18);
+    font-size: 22px; letter-spacing: 0.3px; color: var(--purple);
+  }
+  .title .heart { width: 34px; height: 34px; border-radius: 50%; background: var(--pink); display: grid; place-items: center; }
+  .title .heart svg { width: 20px; height: 20px; }
+
+  /* wardrobe panel: side drawer in landscape, bottom sheet in portrait */
+  #wardrobe {
+    position: fixed; z-index: 5; display: flex; flex-direction: column; gap: 14px;
+    background: rgba(255,255,255,0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 40px rgba(90,60,130,0.28);
+    padding: 20px; transition: transform .55s cubic-bezier(.2,.9,.25,1.15);
+  }
+  @media (min-aspect-ratio: 105/100) {
+    #wardrobe {
+      top: calc(14px + env(safe-area-inset-top)); bottom: calc(14px + env(safe-area-inset-bottom)); right: 14px;
+      width: min(410px, 42vw); border-radius: 30px; transform: translateX(calc(100% + 40px));
+    }
+    #wardrobe.open { transform: translateX(0); }
+    #items { grid-template-columns: 1fr; }
+    .item { flex-direction: row; text-align: left; }
+    .item .art { width: 92px; height: 92px; }
+  }
+  @media (max-aspect-ratio: 105/100) {
+    #wardrobe {
+      left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+      height: min(46vh, 470px); border-radius: 30px; transform: translateY(calc(100% + 40px));
+    }
+    #wardrobe.open { transform: translateY(0); }
+    #items { grid-template-columns: repeat(3, 1fr); }
+    .item { flex-direction: column; text-align: center; }
+    .item .art { width: 100%; height: 110px; }
+  }
+  /* hair mode: colour swatches instead of tabs, styles in a 2x2 / 1x4 grid */
+  #wardrobe.hair #tabs { grid-template-columns: repeat(3, 1fr); }
+  .swatch {
+    border: 0; border-radius: 22px; padding: 10px 4px; background: #f5eefc;
+    display: grid; place-items: center; transition: transform .15s, background .2s;
+  }
+  .swatch .dot {
+    width: 58px; height: 58px; border-radius: 50%; background: var(--c);
+    box-shadow: inset 0 -6px 0 rgba(0,0,0,0.15), inset 0 6px 8px rgba(255,255,255,0.45), 0 3px 6px rgba(80,50,110,0.25);
+  }
+  .swatch.active { background: var(--pink-soft); transform: scale(1.08); box-shadow: 0 0 0 4px var(--pink); }
+  .swatch:active { transform: scale(0.94); }
+  @media (min-aspect-ratio: 105/100) {
+    #wardrobe.hair #items { grid-template-columns: 1fr 1fr; }
+    #wardrobe.hair .item { flex-direction: column; text-align: center; }
+    #wardrobe.hair .item .art { width: 100%; height: 130px; }
+  }
+  @media (max-aspect-ratio: 105/100) {
+    #wardrobe.hair #items { grid-template-columns: repeat(4, 1fr); }
+  }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; }
+  .panel-head h2 { margin: 0; font-size: 26px; color: var(--purple); font-weight: normal; }
+  #done {
+    border: 0; border-radius: 999px; padding: 14px 26px; font: inherit; font-size: 21px;
+    color: #fff; background: linear-gradient(180deg, #ff8fbb, #ff5f98);
+    box-shadow: 0 6px 0 #e04a83, 0 10px 18px rgba(255,95,152,0.35);
+  }
+  #done:active { transform: translateY(4px); box-shadow: 0 2px 0 #e04a83; }
+
+  #tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tab {
+    border: 0; border-radius: 20px; padding: 8px 4px 10px; font: inherit; font-size: 15px; color: var(--ink);
+    background: #f5eefc; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    transition: transform .15s, background .2s;
+  }
+  .tab .tab-icon svg { width: 42px; height: 42px; }
+  .tab .tab-icon path, .tab .tab-icon rect, .tab .tab-icon polygon, .tab .tab-icon circle { fill: #cbb7ea; }
+  .tab.active { background: var(--pink-soft); transform: scale(1.05); color: #d93b78; }
+  .tab.active .tab-icon path:first-child { fill: var(--pink); }
+
+  #items { display: grid; gap: 12px; overflow-y: auto; padding: 4px; flex: 1; align-content: start; }
+  .item {
+    position: relative; border: 4px solid transparent; border-radius: 24px; padding: 12px; font: inherit;
+    background: #fbf8ff; display: flex; align-items: center; gap: 14px; color: var(--ink); font-size: 19px;
+    box-shadow: 0 3px 0 #ece2f7; transition: transform .15s, border-color .2s;
+  }
+  .item:active { transform: scale(0.96); }
+  .item .art {
+    border-radius: 18px; display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 40%, #fff 0%, color-mix(in srgb, var(--c) 18%, #fff) 100%);
+  }
+  .item .art svg { width: 78%; height: 78%; filter: drop-shadow(0 4px 4px rgba(80,50,110,0.18)); }
+  .item.selected { border-color: var(--pink); background: #fff3f8; }
+  .item .tick {
+    position: absolute; top: -10px; right: -10px; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--pink); color: #fff; font-size: 20px; display: none; place-items: center;
+    box-shadow: 0 3px 8px rgba(255,95,152,0.5);
+  }
+  .item.selected .tick { display: grid; }
+
+  #loading {
+    position: fixed; inset: 0; display: grid; place-items: center; z-index: 20;
+    background: radial-gradient(circle, #fff4fa, #ffd6ea); color: var(--purple); font-size: 26px;
+    transition: opacity .6s;
+  }
+  #loading.gone { opacity: 0; pointer-events: none; }
+  /* hair panel: ribbon colour bows (customisation) */
+  .ribbons { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .swatch.ribbon { padding: 6px 2px; }
+  .swatch.ribbon.active { transform: scale(1.04); }
+  .swatch.ribbon svg { width: 46px; height: 46px; filter: drop-shadow(0 3px 3px rgba(80,50,110,0.2)); }
+
+  /* moving between rooms: a soft fade over everything */
+  #fade {
+    position: fixed; inset: 0; z-index: 15; pointer-events: none; opacity: 0; display: none;
+    background: radial-gradient(circle, #fff4fa, #ffd6ea);
+  }
+  #fade.on { display: block; pointer-events: auto; }
+</style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="title">
+    <span class="heart"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></span>
+    Mila's Room
+  </div>
+
+  <div id="wardrobe" aria-label="Wardrobe">
+    <div class="panel-head">
+      <h2 id="panelTitle">My Closet</h2>
+      <button id="done">All done!</button>
+    </div>
+    <div id="tabs"></div>
+    <div id="items"></div>
+  </div>
+
+  <div id="fade"></div>
+  <div id="loading">Getting the room ready…</div>
+
+  <script src="game.js"></script>
+</body>
+</html>
