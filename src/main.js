@@ -1,5 +1,5 @@
-// Mila's Room — prototype v0.2
-// One bedroom, one girl, one magic closet with outfits.
+// Mila's Room — prototype v0.3
+// One bedroom, one girl, a magic closet with outfits and a dressing table with hairstyles.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -30,8 +30,22 @@ export const OUTFITS = {
   ],
 };
 
+export const HAIR = {
+  styles: [
+    { id: 'pigtails', name: 'Pigtails' },
+    { id: 'ponytail', name: 'Ponytail' },
+    { id: 'short', name: 'Short' },
+    { id: 'long', name: 'Long' },
+  ],
+  colors: [
+    { id: 'blond', name: 'Blond', color: '#f2c463' },
+    { id: 'brown', name: 'Brown', color: '#6b3a22' },
+    { id: 'black', name: 'Black', color: '#2b2226' },
+  ],
+};
+
 const SAVE_KEY = 'milas-room-outfit-v1';
-const outfit = { shirt: 0, pants: 0, dress: -1, shoes: 0 };
+const outfit = { shirt: 0, pants: 0, dress: -1, shoes: 0, hair: 0, hairColor: 1 };
 try {
   const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
   if (saved && typeof saved === 'object') Object.assign(outfit, saved);
@@ -528,7 +542,7 @@ function makeDoor(sign) {
 const doorL = makeDoor(1);   // hinge at -z, extends to +z
 const doorR = makeDoor(-1);  // hinge at +z, extends to -z
 closet.add(doorL, doorR);
-closet.position.set(-ROOM + CL_D / 2 + 0.02, 0, 0.05);
+closet.position.set(-ROOM + CL_D / 2 + 0.02, 0, -1.15);
 room.add(closet);
 const CLOSET_FRONT_X = closet.position.x + CL_D / 2;
 
@@ -540,20 +554,33 @@ const glowTex = canvasTex([128, 128], (g, w) => {
   grd.addColorStop(1, 'rgba(255,150,210,0)');
   g.fillStyle = grd; g.fillRect(0, 0, w, w);
 });
-const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false }));
-glow.rotation.x = -Math.PI / 2;
-glow.position.set(CLOSET_FRONT_X + 0.35, 0.02, closet.position.z);
-room.add(glow);
+const glow = makeGlow(CLOSET_FRONT_X + 0.35, closet.position.z);
 
-// floating "tap me" badge
-const badgeTex = canvasTex([256, 256], (g, w) => {
-  g.fillStyle = 'rgba(255,255,255,0.97)';
-  g.beginPath(); g.arc(w / 2, w / 2 - 10, 100, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.moveTo(w / 2 - 30, w / 2 + 80); g.lineTo(w / 2, w / 2 + 120); g.lineTo(w / 2 + 30, w / 2 + 80); g.fill();
-  g.strokeStyle = '#ff74a6'; g.lineWidth = 12;
-  g.beginPath(); g.arc(w / 2, w / 2 - 10, 92, 0, Math.PI * 2); g.stroke();
+// floating "tap me" bubbles above things you can use
+function makeBadge(drawIcon) {
+  const tex = canvasTex([256, 256], (g, w) => {
+    g.fillStyle = 'rgba(255,255,255,0.97)';
+    g.beginPath(); g.arc(w / 2, w / 2 - 10, 100, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(w / 2 - 30, w / 2 + 80); g.lineTo(w / 2, w / 2 + 120); g.lineTo(w / 2 + 30, w / 2 + 80); g.fill();
+    g.strokeStyle = '#ff74a6'; g.lineWidth = 12;
+    g.beginPath(); g.arc(w / 2, w / 2 - 10, 92, 0, Math.PI * 2); g.stroke();
+    g.translate(w / 2, w / 2 - 10);
+    drawIcon(g);
+  });
+  const b = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  b.scale.set(0.75, 0.75, 1);
+  b.renderOrder = 10;
+  return b;
+}
+function makeGlow(x, z) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.8), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(x, 0.02, z);
+  room.add(m);
+  return m;
+}
+const badge = makeBadge((g) => {
   // hanger + dress icon
-  g.translate(w / 2, w / 2 - 10);
   g.strokeStyle = '#7a5aa6'; g.lineWidth = 8; g.lineCap = 'round';
   g.beginPath(); g.arc(0, -52, 12, Math.PI, Math.PI * 2.4); g.stroke();
   g.beginPath(); g.moveTo(0, -36); g.lineTo(-48, -10); g.moveTo(0, -36); g.lineTo(48, -10); g.stroke();
@@ -563,22 +590,128 @@ const badgeTex = canvasTex([256, 256], (g, w) => {
   g.fillStyle = '#ffd23f';
   starPath(g, 0, 26, 14);
 });
-const badge = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTex, depthTest: false, transparent: true }));
-badge.scale.set(0.75, 0.75, 1);
-badge.renderOrder = 10;
 badge.position.set(closet.position.x + 0.4, CL_H + 0.95, closet.position.z);
 room.add(badge);
+
+// ---------------------------------------------------------------------------
+// The dressing table (left wall between the closet and the toy box, facing +x)
+// ---------------------------------------------------------------------------
+const vanity = new THREE.Group();
+const VT_W = 1.0, VT_D = 0.48, VT_H = 0.72;
+const vanityWood = '#ffffff';
+const vTop = rbox(VT_D + 0.02, 0.06, VT_W, 0.03, vanityWood); vTop.position.set(0, VT_H, 0);
+const vApron = rbox(VT_D - 0.04, 0.2, VT_W - 0.06, 0.03, '#fff3f9'); vApron.position.set(-0.01, VT_H - 0.13, 0);
+const vDrawer = rbox(0.03, 0.13, 0.46, 0.02, '#ffc2dc'); vDrawer.position.set(VT_D / 2 - 0.02, VT_H - 0.13, 0);
+const vKnob = mesh(new THREE.SphereGeometry(0.03, 12, 10), '#ffd23f'); vKnob.position.set(VT_D / 2 + 0.01, VT_H - 0.13, 0);
+vanity.add(vTop, vApron, vDrawer, vKnob);
+[[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([sx, sz]) => {
+  const leg = mesh(new THREE.CylinderGeometry(0.035, 0.022, VT_H - 0.2, 12), vanityWood);
+  leg.position.set(sx * (VT_D / 2 - 0.05), (VT_H - 0.2) / 2, sz * (VT_W / 2 - 0.06));
+  vanity.add(leg);
+});
+// little pouf tucked under the table
+const pouf = mesh(new THREE.CylinderGeometry(0.17, 0.16, 0.3, 28), '#c9b2ff'); pouf.position.set(0.06, 0.15, 0);
+const poufTop = mesh(new THREE.SphereGeometry(0.17, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#d9c7ff');
+poufTop.scale.y = 0.35; poufTop.position.set(0.06, 0.3, 0);
+vanity.add(pouf, poufTop);
+// oval mirror with light bulbs and a heart on top
+const mirror = new THREE.Group();
+const MR_X = 0.32, MR_Y = 0.4; // half-width / half-height
+const glassTex = canvasTex([128, 160], (g, w, h) => {
+  const grd = g.createLinearGradient(0, 0, w, h);
+  grd.addColorStop(0, '#f4fbff'); grd.addColorStop(0.5, '#cfe8fb'); grd.addColorStop(1, '#b7d3f2');
+  g.fillStyle = grd; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(255,255,255,0.75)';
+  g.save(); g.translate(w * 0.32, h * 0.32); g.rotate(-0.6);
+  g.fillRect(-40, -6, 80, 9); g.fillRect(-30, 10, 60, 5);
+  g.restore();
+});
+const mGlass = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshStandardMaterial({ map: glassTex, roughness: 0.15, metalness: 0.1, emissive: '#ffffff', emissiveIntensity: 0.15 }));
+mGlass.scale.set(MR_X, MR_Y, 1);
+mGlass.position.z = 0.012;
+const mirrorFrameMat = new THREE.MeshStandardMaterial({ color: '#ffb3d1', roughness: 0.5 });
+const mFrameGeo = new THREE.TorusGeometry(1, 0.11, 12, 64);
+const mFrame = shade(new THREE.Mesh(mFrameGeo, mirrorFrameMat));
+mFrame.scale.set(MR_X, MR_Y, 0.3);
+const mBack = mesh(new THREE.CircleGeometry(1, 48), '#f7d0e2');
+mBack.scale.set(MR_X + 0.02, MR_Y + 0.02, 1);
+mirror.add(mBack, mGlass, mFrame);
+const bulbMats = [];
+for (let i = 0; i < 10; i++) {
+  const a = (i / 10) * Math.PI * 2 + Math.PI / 10;
+  const bm = new THREE.MeshStandardMaterial({ color: '#fff6d8', emissive: '#ffd98a', emissiveIntensity: 0.7 });
+  bulbMats.push(bm);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), bm);
+  bulb.position.set(Math.cos(a) * (MR_X + 0.06), Math.sin(a) * (MR_Y + 0.06), 0.03);
+  mirror.add(bulb);
+}
+const mHeartShape = new THREE.Shape();
+mHeartShape.moveTo(0, -0.08);
+mHeartShape.bezierCurveTo(-0.12, -0.01, -0.09, 0.09, 0, 0.045);
+mHeartShape.bezierCurveTo(0.09, 0.09, 0.12, -0.01, 0, -0.08);
+const mHeart = mesh(new THREE.ExtrudeGeometry(mHeartShape, { depth: 0.03, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 2 }), '#ff74a6');
+mHeart.position.set(0, MR_Y + 0.12, 0);
+mirror.add(mHeart);
+mirror.rotation.y = Math.PI / 2; // face +x
+mirror.position.set(-VT_D / 2 + 0.03, VT_H + 0.52, 0);
+vanity.add(mirror);
+// things on the table: hairbrush, perfume bottle, jewellery box
+const brush = new THREE.Group();
+const brHandle = rbox(0.04, 0.025, 0.16, 0.012, '#c9b2ff'); brHandle.position.z = 0.09;
+const brHead = rbox(0.09, 0.03, 0.11, 0.03, '#c9b2ff'); brHead.position.z = -0.03;
+const brPad = rbox(0.075, 0.012, 0.09, 0.006, '#ffe1ee'); brPad.position.set(0, 0.02, -0.03);
+brush.add(brHandle, brHead, brPad);
+brush.position.set(0.08, VT_H + 0.045, 0.28); brush.rotation.y = 0.5;
+const perfume = new THREE.Group();
+const pfBottle = mesh(new THREE.SphereGeometry(0.055, 18, 14), new THREE.MeshStandardMaterial({ color: '#ff9ec4', roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.85 }));
+pfBottle.scale.set(1, 1.15, 1); pfBottle.position.y = 0.06;
+const pfCap = mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.05, 10), '#ffd23f'); pfCap.position.y = 0.14;
+perfume.add(pfBottle, pfCap);
+perfume.position.set(-0.08, VT_H + 0.03, -0.3);
+const jbox = new THREE.Group();
+const jbBody = rbox(0.14, 0.08, 0.18, 0.02, '#ffffff'); jbBody.position.y = 0.04;
+const jbLid = rbox(0.15, 0.03, 0.19, 0.015, '#ff74a6'); jbLid.position.y = 0.095;
+const jbGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.02), new THREE.MeshStandardMaterial({ color: '#b8f0ff', emissive: '#7fdcff', emissiveIntensity: 0.4 }));
+jbGem.position.y = 0.125;
+jbox.add(jbBody, jbLid, jbGem);
+jbox.position.set(-0.06, VT_H + 0.03, -0.1); jbox.rotation.y = 0.2;
+vanity.add(brush, perfume, jbox);
+vanity.position.set(-ROOM + VT_D / 2 + 0.02, 0, 0.15);
+room.add(vanity);
+const VANITY_FRONT_X = vanity.position.x + VT_D / 2;
+
+const vanityGlow = makeGlow(VANITY_FRONT_X + 0.35, vanity.position.z);
+const VANITY_BADGE_Y = VT_H + 1.45;
+const vanityBadge = makeBadge((g) => {
+  // hand mirror icon
+  g.save();
+  g.rotate(-0.35);
+  g.fillStyle = '#b48be8';
+  g.fillRect(-11, 18, 22, 52);
+  g.beginPath(); g.arc(0, 70, 11, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#ff74a6';
+  g.beginPath(); g.ellipse(0, -16, 44, 50, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#d7efff';
+  g.beginPath(); g.ellipse(0, -16, 32, 38, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.95)';
+  g.beginPath(); g.ellipse(-11, -28, 7, 16, 0.5, 0, Math.PI * 2); g.fill();
+  g.restore();
+  g.fillStyle = '#ffd23f';
+  starPath(g, 46, -50, 16);
+});
+vanityBadge.position.set(vanity.position.x + 0.35, VANITY_BADGE_Y, vanity.position.z);
+room.add(vanityBadge);
 
 // ---------------------------------------------------------------------------
 // The girl
 // ---------------------------------------------------------------------------
 const SKIN = '#f6c9a6';
-const HAIR = '#6b3a22';
 const girl = new THREE.Group();
 const body = new THREE.Group(); // bobbing/twirl container
 girl.add(body);
 const skinMat = mat(SKIN, { roughness: 0.6 });
-const hairMat = mat(HAIR, { roughness: 0.55 });
+// own material (not from the cache) so its colour can change
+const hairMat = new THREE.MeshStandardMaterial({ color: HAIR.colors[1].color, roughness: 0.55, side: THREE.DoubleSide });
 
 // head
 const HEAD_Y = 1.13, HEAD_R = 0.27;
@@ -633,7 +766,7 @@ const nz = onHead(0, -0.05, 0.0);
 const nose = mesh(new THREE.SphereGeometry(0.018, 10, 8), mat('#f0b48f'));
 nose.position.copy(nz.pos);
 head.add(nose);
-// hair: cap tilted back, bangs, back volume, pigtails with bows
+// hair: cap tilted back, bangs and back volume are always there; each style adds its own pieces
 const cap = mesh(new THREE.SphereGeometry(HEAD_R + 0.025, 40, 24, 0, Math.PI * 2, 0, 1.35), hairMat);
 cap.rotation.x = -0.3;
 cap.position.set(0, 0.01, -0.01);
@@ -651,27 +784,95 @@ head.add(backHair);
   bang.rotateZ((i - 2.5) * 0.28);
   head.add(bang);
 });
-[-1, 1].forEach((s) => {
-  const b = onHead(s * 0.235, -0.02, -0.01);
-  const lock = mesh(new THREE.SphereGeometry(0.07, 16, 12), hairMat);
-  lock.scale.set(0.55, 1.5, 0.6);
-  lock.position.copy(b.pos);
-  head.add(lock);
-});
+const hairStyles = { pigtails: new THREE.Group(), ponytail: new THREE.Group(), short: new THREE.Group(), long: new THREE.Group() };
+Object.values(hairStyles).forEach((g) => head.add(g));
+// short side locks over the ears (pigtails, short, long)
+function sideLocks() {
+  const g = new THREE.Group();
+  [-1, 1].forEach((s) => {
+    const b = onHead(s * 0.235, -0.02, -0.01);
+    const lock = mesh(new THREE.SphereGeometry(0.07, 16, 12), hairMat);
+    lock.scale.set(0.55, 1.5, 0.6);
+    lock.position.copy(b.pos);
+    g.add(lock);
+  });
+  return g;
+}
 const bowMat = mat('#ff74a6', { roughness: 0.45 });
+function hairBow(x, y, z, s = 1) {
+  const g = new THREE.Group();
+  const knot = mesh(new THREE.SphereGeometry(0.035, 12, 10), bowMat);
+  const loopA = mesh(new THREE.SphereGeometry(0.055, 14, 10), bowMat); loopA.scale.set(0.5, 1, 1.2); loopA.position.z = 0.06;
+  const loopB = loopA.clone(); loopB.position.z = -0.06;
+  g.add(knot, loopA, loopB);
+  g.position.set(x, y, z);
+  g.scale.setScalar(s);
+  return g;
+}
+// swinging bits (pigtails, ponytail, long hair) sway when she moves
+const swingers = [];
+// pigtails
+hairStyles.pigtails.add(sideLocks());
 [-1, 1].forEach((s) => {
   const tail = new THREE.Group();
   const t1 = mesh(new THREE.SphereGeometry(0.1, 20, 16), hairMat); t1.scale.set(0.9, 1.15, 0.9);
   const t2 = mesh(new THREE.SphereGeometry(0.075, 16, 12), hairMat); t2.position.set(s * 0.02, -0.15, 0); t2.scale.set(0.9, 1.2, 0.9);
   const t3 = mesh(new THREE.SphereGeometry(0.05, 14, 10), hairMat); t3.position.set(s * 0.035, -0.26, 0);
-  const knot = mesh(new THREE.SphereGeometry(0.035, 12, 10), bowMat); knot.position.set(-s * 0.06, 0.06, 0);
-  const loopA = mesh(new THREE.SphereGeometry(0.055, 14, 10), bowMat); loopA.scale.set(0.5, 1, 1.2); loopA.position.set(-s * 0.06, 0.06, 0.06);
-  const loopB = loopA.clone(); loopB.position.z = -0.06;
-  tail.add(t1, t2, t3, knot, loopA, loopB);
+  tail.add(t1, t2, t3, hairBow(-s * 0.06, 0.06, 0));
   tail.position.set(s * 0.31, 0.02, -0.06);
   tail.rotation.z = s * 0.25;
-  head.add(tail);
+  hairStyles.pigtails.add(tail);
+  swingers.push({ obj: tail, axis: 'z', base: s * 0.25, amp: 0.12, phase: s });
 });
+// ponytail: tied high on the crown and flipping out to one side, so you can see it from the front
+{
+  const pony = new THREE.Group();
+  const scrunchie = mesh(new THREE.TorusGeometry(0.055, 0.028, 10, 20), bowMat);
+  scrunchie.rotation.x = Math.PI / 2;
+  const p1 = mesh(new THREE.SphereGeometry(0.1, 18, 14), hairMat); p1.position.set(0.03, -0.06, 0); p1.scale.set(1, 1.15, 1);
+  const p2 = mesh(new THREE.SphereGeometry(0.09, 18, 14), hairMat); p2.position.set(0.07, -0.2, 0); p2.scale.set(0.95, 1.3, 0.95);
+  const p3 = mesh(new THREE.SphereGeometry(0.07, 16, 12), hairMat); p3.position.set(0.08, -0.35, 0); p3.scale.set(0.9, 1.3, 0.9);
+  const p4 = mesh(new THREE.SphereGeometry(0.045, 14, 10), hairMat); p4.position.set(0.06, -0.47, 0);
+  const pBow = hairBow(0, 0.05, 0, 1.1);
+  pBow.rotation.y = Math.PI / 2;
+  pony.add(scrunchie, p1, p2, p3, p4, pBow);
+  pony.position.set(0.16, 0.22, -0.14);
+  pony.rotation.set(-0.25, 0, 0.55);
+  hairStyles.ponytail.add(pony);
+  swingers.push({ obj: pony, axis: 'z', base: 0.55, amp: 0.15, phase: 0 });
+}
+// short: a rounded bob that flares a little at the chin
+{
+  hairStyles.short.add(sideLocks());
+  const bob = mesh(new THREE.SphereGeometry(HEAD_R + 0.04, 40, 20, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9, 0.75, 1.35), hairMat);
+  bob.scale.set(1.12, 1.0, 1.08);
+  bob.position.set(0, -0.02, -0.02);
+  hairStyles.short.add(bob);
+}
+// long: flowing hair down the back, past the shoulders
+{
+  hairStyles.long.add(sideLocks());
+  const flow = new THREE.Group();
+  const backFall = mesh(new THREE.CapsuleGeometry(0.2, 0.32, 8, 20), hairMat);
+  backFall.scale.set(1.35, 1, 0.5);
+  backFall.position.set(0, -0.3, -0.17);
+  flow.add(backFall);
+  [-1, 1].forEach((s) => {
+    // strands draped over the shoulders, in front
+    const strand = mesh(new THREE.CapsuleGeometry(0.065, 0.36, 6, 14), hairMat);
+    strand.scale.set(1, 1, 0.8);
+    strand.position.set(s * 0.215, -0.28, 0.02);
+    strand.rotation.set(-0.15, 0, s * 0.1);
+    flow.add(strand);
+  });
+  hairStyles.long.add(flow);
+  swingers.push({ obj: flow, axis: 'x', base: 0, amp: 0.05, phase: 0 });
+}
+function applyHair() {
+  const style = HAIR.styles[outfit.hair] || HAIR.styles[0];
+  Object.entries(hairStyles).forEach(([id, g]) => { g.visible = id === style.id; });
+  hairMat.color.set((HAIR.colors[outfit.hairColor] || HAIR.colors[1]).color);
+}
 
 // neck
 const neck = mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.08, 16), skinMat);
@@ -880,6 +1081,7 @@ function applyOutfit() {
 
 const START_POS = new THREE.Vector3(0.45, 0, 0.75);
 const CLOSET_SPOT = new THREE.Vector3(CLOSET_FRONT_X + 0.62, 0, closet.position.z);
+const VANITY_SPOT = new THREE.Vector3(VANITY_FRONT_X + 0.55, 0, vanity.position.z);
 girl.position.copy(START_POS);
 girl.rotation.y = 0.55;
 girl.scale.setScalar(1.08);
@@ -890,6 +1092,7 @@ blob.rotation.x = -Math.PI / 2;
 blob.position.y = 0.015;
 room.add(blob);
 applyOutfit();
+applyHair();
 
 // ---------------------------------------------------------------------------
 // Sparkles
@@ -1007,7 +1210,8 @@ const OBSTACLES = [
   [1.1, 2.6, -3.0, -0.68],      // bed
   [0.36, 1.0, -3.0, -2.35],     // bedside table
   [-3.0, -2.55, -2.82, -1.88],  // bookshelf
-  [-3.0, -2.34, -0.65, 0.75],   // closet
+  [-3.0, -2.34, -1.85, -0.45],  // closet
+  [-3.0, -2.48, -0.37, 0.67],   // dressing table
   [-2.72, -2.05, 0.88, 2.22],   // toy box + toys
   [-2.82, -2.38, 2.33, 2.77],   // plant
   [1.72, 2.58, 1.42, 2.28],     // bean bag
@@ -1161,9 +1365,9 @@ const ui = {
   tabs: document.getElementById('tabs'),
   grid: document.getElementById('items'),
   done: document.getElementById('done'),
-  hint: document.getElementById('hint'),
-  title: document.getElementById('itemTitle'),
+  title: document.getElementById('panelTitle'),
 };
+let panelMode = 'closet'; // 'closet' | 'hair'
 const TABS = [
   { key: 'shirts', label: 'Tops', icon: 'shirt' },
   { key: 'pants', label: 'Pants', icon: 'pants' },
@@ -1204,6 +1408,67 @@ function svgFor(kind, item) {
   if (st === 'boot') return `<svg viewBox="0 0 100 100"><path d="M30 12 H60 V54 Q84 56 88 70 V80 H30 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="26" y="80" width="64" height="8" rx="3" fill="#5b4a3a"/><rect x="28" y="10" width="34" height="7" rx="3" fill="rgba(255,255,255,0.6)"/></svg>`;
   if (st === 'flat') return `<svg viewBox="0 0 100 100"><path d="M12 70 Q14 52 34 54 Q56 60 82 58 Q92 62 90 74 H12 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><path d="M34 56 Q48 40 62 58" stroke="${c}" stroke-width="5" fill="none"/><polygon points="72,58 76,54 80,58 76,62" fill="#fff"/><rect x="10" y="74" width="82" height="5" rx="2" fill="rgba(0,0,0,0.25)"/><g fill="#fff"><circle cx="30" cy="64" r="1.6"/><circle cx="46" cy="66" r="1.6"/><circle cx="60" cy="66" r="1.6"/></g></svg>`;
   return `<svg viewBox="0 0 100 100"><path d="M12 64 Q14 40 32 40 L48 46 Q62 52 80 54 Q92 56 92 68 L92 72 H12 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="72" width="84" height="10" rx="4" fill="#ffffff" stroke="${stroke}" stroke-width="2"/><path d="M40 46 L50 56 M46 44 L56 54" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+
+function hairSvg(styleId, color) {
+  const skin = '#f6c9a6';
+  const pink = '#ff74a6';
+  const bow = (x, y) => `<g fill="${pink}"><ellipse cx="${x - 6}" cy="${y}" rx="7" ry="5"/><ellipse cx="${x + 6}" cy="${y}" rx="7" ry="5"/><circle cx="${x}" cy="${y}" r="3.5"/></g>`;
+  let back = '';
+  let extra = '';
+  if (styleId === 'pigtails') {
+    back = `<ellipse cx="17" cy="56" rx="11" ry="14" fill="${color}"/><ellipse cx="83" cy="56" rx="11" ry="14" fill="${color}"/><ellipse cx="14" cy="74" rx="7" ry="9" fill="${color}"/><ellipse cx="86" cy="74" rx="7" ry="9" fill="${color}"/>`;
+    extra = bow(23, 42) + bow(77, 42);
+  }
+  if (styleId === 'ponytail') {
+    back = `<path d="M66 24 Q92 22 92 46 Q94 66 84 84 Q80 70 80 56 Q78 40 66 34 Z" fill="${color}"/>`;
+    extra = bow(76, 25);
+  }
+  if (styleId === 'short') back = `<path d="M20 52 Q20 20 50 20 Q80 20 80 52 L82 68 Q74 74 68 66 L32 66 Q26 74 18 68 Z" fill="${color}"/>`;
+  if (styleId === 'long') back = `<path d="M22 50 Q22 18 50 18 Q78 18 78 50 L86 94 Q74 98 66 90 L34 90 Q26 98 14 94 Z" fill="${color}"/>`;
+  return `<svg viewBox="0 0 100 100">${back}
+    <rect x="44" y="70" width="12" height="12" fill="${skin}"/>
+    <path d="M28 96 Q30 80 50 80 Q70 80 72 96 Z" fill="#ffb3d1"/>
+    <circle cx="50" cy="52" r="24" fill="${skin}"/>
+    <path d="M25 50 Q24 24 50 24 Q76 24 75 50 Q68 38 58 40 Q52 33 45 40 Q34 37 25 50 Z" fill="${color}"/>
+    <ellipse cx="41" cy="55" rx="3" ry="3.8" fill="#2a1a22"/><ellipse cx="59" cy="55" rx="3" ry="3.8" fill="#2a1a22"/>
+    <circle cx="35" cy="62" r="4" fill="#ff8fae" opacity="0.6"/><circle cx="65" cy="62" r="4" fill="#ff8fae" opacity="0.6"/>
+    <path d="M44 64 Q50 69 56 64" stroke="#c94a5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>${extra}</svg>`;
+}
+function renderHair() {
+  ui.tabs.innerHTML = '';
+  HAIR.colors.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'swatch' + (outfit.hairColor === i ? ' active' : '');
+    b.style.setProperty('--c', c.color);
+    b.setAttribute('aria-label', c.name);
+    b.innerHTML = '<span class="dot"></span>';
+    b.addEventListener('click', () => chooseHair('color', i));
+    ui.tabs.appendChild(b);
+  });
+  const col = HAIR.colors[outfit.hairColor].color;
+  ui.grid.innerHTML = '';
+  HAIR.styles.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.className = 'item' + (outfit.hair === i ? ' selected' : '');
+    b.style.setProperty('--c', '#ffb3d1');
+    b.innerHTML = `<div class="art">${hairSvg(st.id, col)}</div><div class="name">${st.name}</div><div class="tick">✓</div>`;
+    b.addEventListener('click', () => chooseHair('style', i));
+    ui.grid.appendChild(b);
+  });
+}
+function chooseHair(kind, i) {
+  if (kind === 'color') outfit.hairColor = i; else outfit.hair = i;
+  applyHair();
+  saveOutfit();
+  renderHair();
+  burst(girl.position.clone().add(new THREE.Vector3(0, 1.1, 0)), 16);
+  hop();
+}
+function renderPanel() {
+  ui.panel.classList.toggle('hair', panelMode === 'hair');
+  ui.title.textContent = panelMode === 'hair' ? 'My Hair' : 'My Closet';
+  if (panelMode === 'hair') renderHair(); else { renderTabs(); renderItems(); }
 }
 
 function isSelected(tab, i) {
@@ -1256,53 +1521,77 @@ function setDoors(k) {
   doorL.rotation.y = k * 1.85;
   doorR.rotation.y = -k * 1.85;
 }
-async function openCloset() {
+// Each place you can use: where she stands, which way she faces, how the camera frames her
+const STATIONS = {
+  closet: {
+    spot: CLOSET_SPOT, face: -Math.PI / 2, mode: 'closet', frameH: 2.05, targetY: 0.74,
+    async arrive() {
+      await tween(0.7, (k) => setDoors(k));
+      burst(new THREE.Vector3(CLOSET_FRONT_X + 0.1, 1.2, closet.position.z), 30);
+    },
+    leave() { tween(0.6, (k) => setDoors(1 - k)); },
+  },
+  vanity: {
+    spot: VANITY_SPOT, face: -Math.PI / 2, mode: 'hair', frameH: 1.75, targetY: 0.9,
+    async arrive() {
+      await tween(0.5, (k) => { bulbMats.forEach((m) => { m.emissiveIntensity = 0.7 + k * 1.3; }); });
+      burst(new THREE.Vector3(VANITY_FRONT_X - 0.1, VT_H + 0.6, vanity.position.z), 30);
+    },
+    leave() { tween(0.6, (k) => { bulbMats.forEach((m) => { m.emissiveIntensity = 2 - k * 1.3; }); }); },
+  },
+};
+let activeStation = null;
+async function openStation(name) {
   if (state !== 'idle') return;
+  const st = STATIONS[name];
+  activeStation = st;
   state = 'busy';
-  ui.hint.classList.add('hidden');
   controls.enabled = false;
-  const camGoal = CLOSET_SPOT.clone().add(new THREE.Vector3(3.3, 1.75, 2.6));
-  const camTarget = CLOSET_SPOT.clone().add(new THREE.Vector3(-0.35, 0.85, 0));
+  const camGoal = st.spot.clone().add(new THREE.Vector3(3.3, 1.75, 2.6));
+  const camTarget = st.spot.clone().add(new THREE.Vector3(-0.35, 0.85, 0));
   flyCamera(camGoal, camTarget, 1.6, false);
-  await walkTo(CLOSET_SPOT);
-  await turnTo(-Math.PI / 2);
-  await tween(0.7, (k) => setDoors(k));
-  burst(new THREE.Vector3(CLOSET_FRONT_X + 0.1, 1.2, closet.position.z), 30);
+  await walkTo(st.spot);
+  await turnTo(st.face);
+  await st.arrive();
   await wait(0.25);
-  // turn to face the camera and show the wardrobe panel
+  // turn to face the camera and show the panel
   const faceCam = Math.atan2(camera.position.x - girl.position.x, camera.position.z - girl.position.z);
   turnTo(faceCam, 0.45);
   const ps = panelSize();
   const freeH = (H - ps.y) / H;
   const freeW = ((W - ps.x) / W) * camera.aspect;
   const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const dist = Math.max(2.05 / (2 * halfTan * freeH), 1.25 / (2 * halfTan * freeW));
-  const dressTarget = CLOSET_SPOT.clone().add(new THREE.Vector3(-0.1, 0.74, 0));
-  const dressPos = dressTarget.clone().addScaledVector(new THREE.Vector3(2.2, 0.75, 2.1).normalize(), dist);
+  const dist = Math.max(st.frameH / (2 * halfTan * freeH), 1.25 / (2 * halfTan * freeW));
+  const lookTarget = st.spot.clone().add(new THREE.Vector3(-0.1, st.targetY, 0));
+  const lookPos = lookTarget.clone().addScaledVector(new THREE.Vector3(2.2, 0.75, 2.1).normalize(), dist);
+  panelMode = st.mode;
+  if (st.mode === 'closet') activeTab = outfit.dress >= 0 ? 'dresses' : 'shirts';
+  renderPanel();
   ui.panel.classList.add('open');
-  activeTab = outfit.dress >= 0 ? 'dresses' : 'shirts';
-  renderTabs(); renderItems();
-  await flyCamera(dressPos, dressTarget, 0.9, true);
+  await flyCamera(lookPos, lookTarget, 0.9, true);
   const faceCam2 = Math.atan2(camera.position.x - girl.position.x, camera.position.z - girl.position.z);
   await turnTo(faceCam2, 0.2);
-  state = 'dressing';
+  state = 'panel';
 }
-async function closeCloset() {
-  if (state !== 'dressing') return;
+async function closeStation() {
+  if (state !== 'panel') return;
   state = 'busy';
   ui.panel.classList.remove('open');
   const homePos = HOME_TARGET.clone().addScaledVector(HOME_DIR, homeDistance);
   flyCamera(homePos, HOME_TARGET.clone(), 1.4, false);
-  tween(0.6, (k) => setDoors(1 - k));
+  if (activeStation) activeStation.leave();
   await twirl();
   burst(girl.position.clone().add(new THREE.Vector3(0, 0.3, 0)), 36);
   const faceHome = Math.atan2(homePos.x - girl.position.x, homePos.z - girl.position.z);
   await turnTo(faceHome, 0.4);
   controls.enabled = true;
+  activeStation = null;
   state = 'idle';
-  ui.hint.classList.remove('hidden');
 }
-ui.done.addEventListener('click', closeCloset);
+const openCloset = () => openStation('closet');
+const openVanity = () => openStation('vanity');
+const closeCloset = closeStation;
+ui.done.addEventListener('click', closeStation);
 
 // tap detection (ignore drags used for rotating the camera)
 const raycaster = new THREE.Raycaster();
@@ -1320,9 +1609,13 @@ canvas.addEventListener('pointerup', (e) => {
   pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
   if (state !== 'idle') return;
-  const hits = raycaster.intersectObjects([room], true).filter((h) => h.object !== marker && h.object.visible);
-  const isCloset = (o) => { for (; o; o = o.parent) if (o === closet || o === badge || o === glow) return true; return false; };
-  if (hits.length && isCloset(hits[0].object)) { openCloset(); return; }
+  // bubbles float on top of everything, so they win even when something is in front of them
+  const badgeHit = raycaster.intersectObjects([badge, vanityBadge], false)[0];
+  if (badgeHit) { if (badgeHit.object === badge) openCloset(); else openVanity(); return; }
+  const hits = raycaster.intersectObjects([room], true).filter((h) => h.object !== marker && h.object.visible && !h.object.isLine);
+  const isIn = (o, things) => { for (; o; o = o.parent) if (things.includes(o)) return true; return false; };
+  if (hits.length && isIn(hits[0].object, [closet, badge, glow])) { openCloset(); return; }
+  if (hits.length && isIn(hits[0].object, [vanity, vanityBadge, vanityGlow])) { openVanity(); return; }
   // otherwise walk to where the tap meets the floor
   const p = new THREE.Vector3();
   if (!raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p)) return;
@@ -1385,6 +1678,19 @@ function tick() {
   closetPulseMat.emissive = closetPulseMat.emissive || new THREE.Color();
   closetPulseMat.emissive.set('#ff7ab8');
   closetPulseMat.emissiveIntensity = inviting ? 0.12 + Math.sin(elapsed * 2.4) * 0.1 : 0;
+  vanityBadge.visible = inviting;
+  vanityGlow.visible = inviting;
+  vanityBadge.position.y = VANITY_BADGE_Y + Math.sin(elapsed * 2.4 + 1.2) * 0.08;
+  vanityGlow.material.opacity = 0.55 + Math.sin(elapsed * 2.4 + 1.2) * 0.35;
+  mirrorFrameMat.emissive.set('#ff7ab8');
+  mirrorFrameMat.emissiveIntensity = inviting ? 0.12 + Math.sin(elapsed * 2.4 + 1.2) * 0.1 : 0;
+
+  // swinging hair
+  const swingSpeed = walking ? 9 : 1.6;
+  swingers.forEach((sw) => {
+    const amp = walking ? sw.amp : sw.amp * 0.25;
+    sw.obj.rotation[sw.axis] = sw.base + Math.sin(elapsed * swingSpeed + sw.phase) * amp;
+  });
 
   // twinkling fairy lights
   fairy.children.forEach((b, i) => { if (b.isMesh) b.scale.setScalar(0.85 + Math.sin(elapsed * 3 + i * 1.7) * 0.25); });
@@ -1400,4 +1706,4 @@ document.getElementById('loading').classList.add('gone');
 tick();
 
 // expose a tiny hook for automated testing
-window.__milasRoom = { openCloset, closeCloset, choose, outfit, findPath: (a, b) => findPath(new THREE.Vector3(a[0], 0, a[1]), new THREE.Vector3(b[0], 0, b[1])).map((v) => [+v.x.toFixed(2), +v.z.toFixed(2)]), get pos() { return [girl.position.x, girl.position.z]; }, get state() { return state; } };
+window.__milasRoom = { openCloset, closeCloset, openVanity, closeStation, choose, chooseHair, outfit, findPath: (a, b) => findPath(new THREE.Vector3(a[0], 0, a[1]), new THREE.Vector3(b[0], 0, b[1])).map((v) => [+v.x.toFixed(2), +v.z.toFixed(2)]), get pos() { return [girl.position.x, girl.position.z]; }, get state() { return state; } };

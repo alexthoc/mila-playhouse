@@ -1,13 +1,15 @@
-# Mila's Room (prototype v0.2)
+# Mila's Room (prototype v0.3)
 
 A cosy, low-poly 3D bedroom for Mila. Tap the closet and she walks over, opens it and picks an outfit.
 
 **What's in this version**
 - One bedroom (bed, closet, bookshelf, window, fairy lights, toys, bean bag)
 - The main character, a girl with pigtails, who idles, blinks, walks and twirls
+- Little bubbles float above the things you can use. Tap a bubble (or the thing itself) and she walks over.
 - The closet: 3 tops, 3 pants, 3 dresses and 3 pairs of shoes. A dress replaces the top and pants. Picking a top or pants takes the dress off.
+- The dressing table: 4 hairstyles (pigtails, ponytail, short, long) in 3 colours (blond, brown, black)
 - Tap anywhere on the floor and she walks there, finding her way around the furniture (a little pink ring shows where you tapped)
-- Her outfit is remembered on the device
+- Her outfit and hair are remembered on the device
 - Drag to turn the room a little. Everything else is a tap.
 
 ## Play it
@@ -31,5 +33,5 @@ npm run build
 ## Ideas for next iterations
 - More rooms and furniture you can move
 - Needs (sleepy, hungry, bored) and actions like the bed or toy box
-- Hairstyles and colours, a pet
+- A pet
 - Hosting on GitHub Pages, then a Claude Project to add features in parallel
