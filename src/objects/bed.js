@@ -5,7 +5,7 @@ import { mat, mesh, rbox, canvasTex, heartPath } from '../core/helpers.js';
 import { tween, wait } from '../core/tween.js';
 import { onTick } from '../core/loop.js';
 import { burst } from '../core/sparkles.js';
-import { registerStation } from '../core/stations.js';
+import { registerStation, leaveStay } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, setEyesClosed } from '../girl/girl.js';
 import { makeBadge, makeGlow } from './props.js';
@@ -91,12 +91,15 @@ const zzz = [0, 1, 2].map(() => {
   s.visible = false; s.renderOrder = 9;
   return s;
 });
+const NAP_SECONDS = 30; // she wakes up by herself after this long
 let sleeping = false;
+let asleepAt = 0; // wall-clock time she fell asleep (ms)
 let zStart = 0;
 let zOrigin = new THREE.Vector3();
 onTick((dt, elapsed) => {
   if (!sleeping) { zzz.forEach((s) => { s.visible = false; }); return; }
   if (!zStart) zStart = elapsed;
+  if (asleepAt && performance.now() - asleepAt > NAP_SECONDS * 1000) { asleepAt = 0; leaveStay(); }
   zzz.forEach((s, i) => {
     const t = ((elapsed - zStart) * 0.45 + i / 3) % 1;
     s.visible = true;
@@ -166,7 +169,7 @@ export function placeBed(parent, x, z) {
       });
       await blendTo(POSES.tucked, 0.55);
       setEyesClosed(true);
-      sleeping = true; zStart = 0;
+      sleeping = true; zStart = 0; asleepAt = performance.now();
       burst(new THREE.Vector3(lie.x, 1.2, lie.z - 0.8), 18);
     },
     async leave() {
