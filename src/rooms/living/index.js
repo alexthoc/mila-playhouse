@@ -6,6 +6,7 @@ import { placeGirl } from '../../girl/girl.js';
 import { placeCouch } from '../../objects/couch.js';
 import { placeTV } from '../../objects/tv.js';
 import { placeDoor } from '../../objects/door.js';
+import { placePets } from '../../pets/index.js';
 import { ROOM, buildShell } from './shell.js';
 import { buildFurniture } from './furniture.js';
 
@@ -20,6 +21,9 @@ export function buildLivingRoom() {
   placeTV(room, -ROOM + 0.01, 1.6, 0.45, Math.PI / 2);
   placeCouch(room, 1.15, -0.55, -1.25);
   placeDoor(room, 1.9, -ROOM, 0, 'bedroom', '#ffb3d1');
+
+  // the dogs can come in here
+  placePets(room, 'living');
 
   placeGirl(new THREE.Vector3(0.3, 0, 1.2), 0.3);
   return room;
