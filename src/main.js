@@ -18,9 +18,11 @@ import { look, choose, chooseHair } from './customize/index.js';
 import { renderPanel } from './ui/panel.js';
 import './ui/input.js';
 import { buildBedroom } from './rooms/bedroom/index.js';
+import { buildLivingRoom } from './rooms/living/index.js';
 
 // rooms (one line each; the first one is where she starts)
 registerRoom('bedroom', buildBedroom);
+registerRoom('living', buildLivingRoom);
 
 startRoom('bedroom');
 renderPanel('closet');

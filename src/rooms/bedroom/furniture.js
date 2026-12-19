@@ -115,7 +115,7 @@ export function buildFurniture(room) {
   plant.position.set(-2.6, 0, 2.55);
   room.add(plant);
 
-  // Toy box near the front-left
+  // Toy box under the window
   const toy = new THREE.Group();
   const tb = rbox(0.75, 0.42, 0.5, 0.06, '#ffd23f'); tb.position.y = 0.21;
   const tbLid = rbox(0.8, 0.08, 0.55, 0.04, '#ffb800'); tbLid.position.y = 0.45;
@@ -123,14 +123,13 @@ export function buildFurniture(room) {
   const block1 = rbox(0.16, 0.16, 0.16, 0.03, '#5ac8fa'); block1.position.set(-0.55, 0.08, 0.15); block1.rotation.y = 0.4;
   const block2 = rbox(0.16, 0.16, 0.16, 0.03, '#9b7bff'); block2.position.set(-0.5, 0.24, 0.12); block2.rotation.y = -0.3;
   toy.add(tb, tbLid, ball, block1, block2);
-  toy.position.set(-2.4, 0, 1.55);
-  toy.rotation.y = Math.PI / 2;
+  toy.position.set(-0.85, 0, -2.6);
   room.add(toy);
 
   // floor footprints for walking around things: [minX, maxX, minZ, maxZ]
   addObstacle([0.36, 1.0, -3.0, -2.35]);     // bedside table
   addObstacle([-3.0, -2.55, -2.82, -1.88]);  // bookshelf
-  addObstacle([-2.72, -2.05, 0.88, 2.22]);   // toy box + toys
+  addObstacle([-1.52, -0.18, -2.85, -2.33]); // toy box + toys
   addObstacle([-2.82, -2.38, 2.33, 2.77]);   // plant
   addObstacle([1.72, 2.58, 1.42, 2.28]);     // bean bag
 }
