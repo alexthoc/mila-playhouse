@@ -135,6 +135,13 @@
   .swatch.ribbon { padding: 6px 2px; }
   .swatch.ribbon.active { transform: scale(1.04); }
   .swatch.ribbon svg { width: 54px; height: 54px; filter: drop-shadow(0 3px 3px rgba(80,50,110,0.2)); }
+
+  /* moving between rooms: a soft fade over everything */
+  #fade {
+    position: fixed; inset: 0; z-index: 15; pointer-events: none; opacity: 0; display: none;
+    background: radial-gradient(circle, #fff4fa, #ffd6ea);
+  }
+  #fade.on { display: block; pointer-events: auto; }
 </style>
 </head>
 <body>
@@ -154,6 +161,7 @@
     <div id="items"></div>
   </div>
 
+  <div id="fade"></div>
   <div id="loading">Getting the room ready…</div>
 
   <script src="game.js"></script>
