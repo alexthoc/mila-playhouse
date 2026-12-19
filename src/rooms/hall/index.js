@@ -1,0 +1,23 @@
+// The entry hall: a corridor with the front door at the far end and two doors on each side.
+// The front left door goes to the living room; the others don't lead anywhere yet (furniture.js).
+import * as THREE from 'three';
+import { world } from '../../core/engine.js';
+import { setRoomBounds } from '../../nav/nav.js';
+import { placeGirl } from '../../girl/girl.js';
+import { placeDoor } from '../../objects/door.js';
+import { ROOM, HALF_W, buildShell } from './shell.js';
+import { buildFurniture } from './furniture.js';
+
+export function buildHall() {
+  const room = new THREE.Group();
+  world.add(room);
+  setRoomBounds(ROOM);
+  buildShell(room);
+  buildFurniture(room);
+
+  // things she can use (one line each)
+  placeDoor(room, -HALF_W, 1.4, Math.PI / 2, 'living', '#ffd36e');
+
+  placeGirl(new THREE.Vector3(0, 0, 1.6), Math.PI);
+  return room;
+}

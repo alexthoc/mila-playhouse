@@ -55,6 +55,20 @@ const ICONS = {
     rr(g, -48, 26, 96, 22, 8); g.fill(); // seat
     g.fillStyle = '#c98f5d'; g.fillRect(-60, 52, 8, 12); g.fillRect(52, 52, 8, 12);
   },
+  hall(g) {
+    // the front door: red with a round window, a heart knocker and a welcome mat
+    g.fillStyle = '#ffe9a8';
+    g.beginPath(); g.arc(0, -52, 34, Math.PI, 0); g.fill(); // fanlight
+    g.fillStyle = '#ffffff';
+    rr(g, -46, -56, 92, 120, 8); g.fill(); // frame
+    g.fillStyle = '#ff8a8a';
+    rr(g, -38, -48, 76, 112, 6); g.fill(); // door
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, -22, 16, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#bfe6ff'; g.beginPath(); g.arc(0, -22, 11, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffd23f'; heartPath(g, 0, 2, 18);
+    g.beginPath(); g.arc(24, 20, 5, 0, Math.PI * 2); g.fill(); // handle
+    g.fillStyle = '#c98f5d'; rr(g, -50, 62, 100, 12, 5); g.fill(); // mat
+  },
 };
 
 // soft warm light behind the door when it opens
