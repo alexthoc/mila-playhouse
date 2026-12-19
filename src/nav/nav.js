@@ -1,18 +1,30 @@
 // Navigation: a 10 cm grid over the floor with furniture blocked out, A* + path smoothing.
 // Rooms call setRoomBounds(); every piece of furniture calls addObstacle() with its footprint.
 // The grid is (re)built the first time a path is needed after something changed.
+// Each room keeps its own bounds and obstacles: core/rooms.js calls useNavRoom(id) when she changes room.
 import * as THREE from 'three';
 
 const CELL = 0.1;
 const GIRL_PAD = 0.22;
 export const NAV = { cell: CELL, n: 60, origin: -3, half: 3 };
 let navBlocked = new Uint8Array(NAV.n * NAV.n);
-// furniture footprints in world x/z: [minX, maxX, minZ, maxZ]
-const OBSTACLES = [];
+// furniture footprints in world x/z: [minX, maxX, minZ, maxZ], one list per room
+const navRooms = { main: { half: 3, obstacles: [] } };
+let navRoom = navRooms.main;
+let OBSTACLES = navRoom.obstacles;
 let dirty = true;
+
+/** Switch to a room's walking area (empty the first time). Bounds and obstacles added after this go into that room. */
+export function useNavRoom(id) {
+  if (!navRooms[id]) navRooms[id] = { half: 3, obstacles: [] };
+  navRoom = navRooms[id];
+  OBSTACLES = navRoom.obstacles;
+  setRoomBounds(navRoom.half);
+}
 
 /** Square room from -half to +half on x and z. */
 export function setRoomBounds(half) {
+  navRoom.half = half;
   NAV.half = half;
   NAV.origin = -half;
   NAV.n = Math.round((half * 2) / CELL);

@@ -1,6 +1,9 @@
 // Stations are the things she can use (closet, dressing table, ...). Each object file calls
 // registerStation() once; this file handles the shared flow: walk over, do the object's little
 // animation, frame the camera, open its panel, and go back when "All done!" is tapped.
+// A station without a panel just plays arrive() (a door, say). With `stay: true` she stays there
+// (sitting on the couch...) until the next tap anywhere, which plays leave() first.
+// Stations belong to the room that was being built when they registered; only that room's show.
 import * as THREE from 'three';
 import { camera, controls, screen, panelSize, flyCamera, homePosition, HOME_TARGET } from './engine.js';
 import { tween, wait } from './tween.js';
@@ -20,20 +23,59 @@ import { openPanel, closePanel, onDone } from '../ui/panel.js';
  *   badge, glow: the floating bubble and the floor glow (from objects/props.js),
  *   badgeY: resting height of the bubble, phase: offset so bubbles don't bob in sync,
  *   pulseMat: optional material that gently glows pink while inviting,
- *   arrive(): async, plays when she gets there (open doors...), leave(): when she's done.
+ *   arrive(): async, plays when she gets there (open doors...), leave(): async, when she's done.
+ *   No panel: stay: true keeps her there until the next tap; view: { pos, target } optional camera while she stays.
  * }
  */
 export const stations = {};
+let roomNow = null;
+/** core/rooms.js says which room is showing (and being built). */
+export function setStationRoom(id) { roomNow = id; }
+const here = () => Object.values(stations).filter((s) => s.room === roomNow);
 export function registerStation(def) {
-  stations[def.id] = { phase: 0, targets: [], ...def };
+  stations[def.id] = { phase: 0, targets: [], room: roomNow, ...def };
 }
 
 let activeStation = null;
+let stayingAt = null;
+/** The station she's staying at (sitting on the couch...), if any. */
+export const stayingStation = () => stayingAt;
+async function getUp() {
+  const st = stayingAt;
+  if (!st) return;
+  stayingAt = null;
+  flyCamera(homePosition(), HOME_TARGET.clone(), 1.2, false);
+  if (st.leave) await st.leave();
+  controls.enabled = true;
+}
+/** If she's staying somewhere (sitting...), she gets up. Taps call this before she walks off. */
+export async function leaveStay() {
+  if (!stayingAt || game.state !== 'idle') return;
+  game.state = 'busy';
+  await getUp();
+  game.state = 'idle';
+}
+
 export async function openStation(name) {
   if (game.state !== 'idle') return;
   const st = stations[name];
-  activeStation = st;
+  if (!st || st === stayingAt) return;
   game.state = 'busy';
+  await getUp();
+  if (!st.panel) {
+    controls.enabled = false;
+    await walkTo(st.spot);
+    await turnTo(st.face);
+    if (st.stay) {
+      stayingAt = st;
+      if (st.view) flyCamera(st.view.pos.clone(), st.view.target.clone(), 1.4, false);
+    }
+    if (st.arrive) await st.arrive();
+    if (!st.stay) controls.enabled = true;
+    game.state = 'idle';
+    return;
+  }
+  activeStation = st;
   controls.enabled = false;
   const camGoal = st.spot.clone().add(new THREE.Vector3(3.3, 1.75, 2.6));
   const camTarget = st.spot.clone().add(new THREE.Vector3(-0.35, 0.85, 0));
@@ -78,7 +120,7 @@ onDone(closeStation);
 
 /** Which station a tap hit, if any. Bubbles win even when something is in front of them. */
 export function stationForTap(raycaster, worldHits) {
-  const list = Object.values(stations);
+  const list = here();
   const badgeHit = raycaster.intersectObjects(list.map((s) => s.badge).filter(Boolean), false)[0];
   if (badgeHit) return list.find((s) => s.badge === badgeHit.object);
   if (!worldHits.length) return null;
@@ -90,19 +132,20 @@ export function stationForTap(raycaster, worldHits) {
 const PULSE = new THREE.Color('#ff7ab8');
 onTick((dt, elapsed) => {
   const inviting = game.state === 'idle';
-  for (const st of Object.values(stations)) {
+  for (const st of here()) {
     const wave = Math.sin(elapsed * 2.4 + st.phase);
+    const show = inviting && st !== stayingAt;
     if (st.badge) {
-      st.badge.visible = inviting;
+      st.badge.visible = show;
       st.badge.position.y = st.badgeY + wave * 0.08;
     }
     if (st.glow) {
-      st.glow.visible = inviting;
+      st.glow.visible = show;
       st.glow.material.opacity = 0.55 + wave * 0.35;
     }
     if (st.pulseMat) {
       st.pulseMat.emissive.copy(PULSE);
-      st.pulseMat.emissiveIntensity = inviting ? 0.12 + wave * 0.1 : 0;
+      st.pulseMat.emissiveIntensity = show ? 0.12 + wave * 0.1 : 0;
     }
   }
 });

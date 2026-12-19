@@ -1,10 +1,11 @@
-// Taps on the 3D scene: a tap on an object (or its bubble) opens it, a tap on the floor walks there.
+// Taps on the 3D scene: a tap on an object (or its bubble) opens it, a tap on the floor walks there
+// (getting up first if she's sitting somewhere).
 // Drags are left to the orbit controls for turning the room.
 import * as THREE from 'three';
 import { canvas, camera, world } from '../core/engine.js';
 import { tween } from '../core/tween.js';
 import { game } from '../core/state.js';
-import { stationForTap, openStation } from '../core/stations.js';
+import { stationForTap, openStation, leaveStay } from '../core/stations.js';
 import { NAV, walkableNear } from '../nav/nav.js';
 import { walkTo } from '../girl/girl.js';
 
@@ -25,7 +26,7 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let downAt = null;
 canvas.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; });
-canvas.addEventListener('pointerup', (e) => {
+canvas.addEventListener('pointerup', async (e) => {
   if (!downAt) return;
   const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
   const quick = performance.now() - downAt.t < 600;
@@ -46,5 +47,6 @@ canvas.addEventListener('pointerup', (e) => {
   p.z = Math.max(-NAV.half, Math.min(NAV.half, p.z));
   const dest = walkableNear(p);
   showMarker(dest);
-  walkTo(dest);
+  await leaveStay(); // if she's sitting somewhere, she gets up first
+  if (game.state === 'idle') walkTo(dest);
 });

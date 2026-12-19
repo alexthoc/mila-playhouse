@@ -130,6 +130,13 @@
     transition: opacity .6s;
   }
   #loading.gone { opacity: 0; pointer-events: none; }
+
+  /* moving between rooms: a soft fade over everything */
+  #fade {
+    position: fixed; inset: 0; z-index: 15; pointer-events: none; opacity: 0; display: none;
+    background: radial-gradient(circle, #fff4fa, #ffd6ea);
+  }
+  #fade.on { display: block; pointer-events: auto; }
 </style>
 </head>
 <body>
@@ -149,6 +156,7 @@
     <div id="items"></div>
   </div>
 
+  <div id="fade"></div>
   <div id="loading">Getting the room ready…</div>
 
   <script src="game.js"></script>
