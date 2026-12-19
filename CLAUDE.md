@@ -32,6 +32,7 @@ src/customize/           everything about how she looks
   panels/                one panel per kind: closet.js, hair.js
   index.js               one import line per customisation kind
 src/objects/             things she can use, one file each: closet.js, vanity.js, props.js (bubble + glow)
+src/pets/                the dogs: dog.js (model + poses), pets.js (what they do all day), index.js (the two dogs)
 src/rooms/<room>/        one folder per room: index.js places everything, shell.js (walls/floor), furniture.js
 src/ui/panel.js          the shared side panel. Each feature registers its own mode with registerPanel()
 src/ui/input.js          taps: object/bubble opens it, floor walks there
@@ -47,6 +48,7 @@ Work is split into slices. A thread owns its slice and only edits files in it. R
 | **Customisation** (one background thread) | `src/customize/**` | new clothes, hairstyles, makeup, accessories |
 | **A room** (one thread per room) | `src/rooms/<room>/**` | kitchen, garden, bathroom |
 | **An object** (one thread per object) | `src/objects/<object>.js` (+ its panel if it has one) | bed, toy box, bookshelf, a pet bowl |
+| **Pets** (one thread) | `src/pets/**` | the two schnauzers, new tricks, a pet bed |
 | **Core** (one change at a time) | `src/core/**`, `src/nav/**`, `src/girl/**`, `src/ui/**`, `src/main.js`, `index.html` | room switching, needs, sound |
 
 Rules:
@@ -55,6 +57,7 @@ Rules:
 2. **Add, don't rewrite.** New things are new files. Shared lists get one new line (an import, a `placeX(...)` call). Don't reformat or reorder lines you didn't need to touch.
 3. **The few shared lines:**
    - An object goes into a room with one `placeX(room, x, z)` line in `src/rooms/<room>/index.js` (the "things she can use" block). The object thread adds that line, the room thread leaves the block alone.
+   - A room lets the dogs in with one `placePets(room, '<room>')` line in its `index.js`. The pets thread adds it once the room is on `main`.
    - A customisation kind is one import line in `src/customize/index.js`.
    - New CSS goes at the end of the `<style>` block in `index.html`, under a comment naming the feature.
 4. **Furniture that becomes usable** moves out of the room's `furniture.js` into `src/objects/<name>.js` in the object thread's PR (including its `addObstacle` line).

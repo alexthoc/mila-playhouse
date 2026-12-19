@@ -1,0 +1,285 @@
+// The dogs' day: wander to a cosy spot, sit or lie down (or nap) for a while, sometimes come and sit
+// by Mila, and every ten minutes or so trot off to another room.
+//
+// Rooms let the dogs in with placePets(room, id) (one line in the room's index.js). The first call
+// brings the dogs to life in that room; every room that calls it becomes somewhere they can go.
+// If a room is rebuilt, calling placePets again with the same id moves the dogs over to the new group.
+// The dogs only walk around in the room that's on screen (the walking grid belongs to that room).
+// In a room that isn't showing they just rest, and when it shows again they're found settled somewhere.
+import * as THREE from 'three';
+import { onTick } from '../core/loop.js';
+import { angleLerp } from '../core/tween.js';
+import { game } from '../core/state.js';
+import { stations } from '../core/stations.js';
+import { findPath, cellOf, cellCenter, isFree, NAV } from '../nav/nav.js';
+import { girl, isWalking } from '../girl/girl.js';
+import { buildDog } from './dog.js';
+
+const ROOM_MOVE = [8 * 60, 12 * 60];   // seconds between moving to another room
+const REST = [50, 150];                 // seconds settled in one spot
+const WALK_SPEED = 0.85;
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+const rooms = new Map(); // id -> room group
+const dogs = [];
+const clock = { speed: 1 }; // tests can speed time up
+
+function onScreen(group) {
+  let o = group;
+  for (; o; o = o.parent) {
+    if (!o.visible) return false;
+    if (o.isScene) return true;
+  }
+  return false;
+}
+const roomOf = (dog) => rooms.get(dog.roomId);
+const worldPos = (dog) => roomOf(dog).localToWorld(dog.root.position.clone());
+const toLocal = (dog, p) => roomOf(dog).worldToLocal(p.clone());
+const freeAt = (p) => isFree(...cellOf(p)) && Math.abs(p.x) < NAV.half && Math.abs(p.z) < NAV.half;
+
+/** Let the dogs into a room. The first room to call this is where they start. */
+export function placePets(room, id, looks) {
+  rooms.set(id, room);
+  if (!dogs.length) looks.forEach((look) => makeDog(look, id));
+  // a rebuilt room: carry the dogs that live there over to the new group
+  dogs.filter((d) => d.roomId === id && d.root.parent !== room).forEach((d) => { room.add(d.root); d.checkSpot = true; });
+}
+
+function makeDog(look, roomId) {
+  const dog = buildDog(look);
+  Object.assign(dog, {
+    id: look.id, roomId, clock: 0, nextRoomAt: rand(...ROOM_MOVE),
+    path: null, done: null, rest: null, needsSpot: true, checkSpot: false, spot: null,
+  });
+  dog.root.visible = false;
+  rooms.get(roomId).add(dog.root);
+  dogs.push(dog);
+  live(dog);
+}
+
+// ---------------------------------------------------------------------------
+// small actions, each a promise
+// ---------------------------------------------------------------------------
+/** Stay put for s seconds (cut short when Mila walks right up to a dog). */
+function rest(dog, s) {
+  if (dog.rest) dog.rest.resolve();
+  return new Promise((resolve) => { dog.rest = { t: s, resolve }; });
+}
+/** Walk along world-space points, then stop. */
+function follow(dog, points) {
+  if (dog.done) dog.done(false);
+  dog.setPose('stand');
+  return new Promise((resolve) => {
+    if (!points.length) { resolve(true); return; }
+    dog.path = points.map((p) => toLocal(dog, p));
+    dog.done = resolve;
+  });
+}
+const walkTo = (dog, to) => follow(dog, findPath(worldPos(dog), to));
+
+function faceTowards(dog, p) {
+  const here = worldPos(dog);
+  dog.faceTo = Math.atan2(p.x - here.x, p.z - here.z);
+}
+
+// ---------------------------------------------------------------------------
+// choosing where to go
+// ---------------------------------------------------------------------------
+function okSpot(dog, p, minFromGirl = 1.0) {
+  if (!freeAt(p)) return false;
+  if (Math.hypot(p.x - girl.position.x, p.z - girl.position.z) < minFromGirl) return false;
+  for (const st of Object.values(stations)) if (st.spot && Math.hypot(p.x - st.spot.x, p.z - st.spot.z) < 0.8) return false;
+  for (const o of dogs) {
+    if (o === dog || o.roomId !== dog.roomId || !o.spot) continue;
+    if (Math.hypot(p.x - o.spot.x, p.z - o.spot.z) < 0.6) return false;
+  }
+  return true;
+}
+function randomSpot(dog, far = 0.8) {
+  const here = dog.needsSpot ? null : worldPos(dog);
+  for (let tries = 0; tries < 60; tries++) {
+    const p = cellCenter(Math.floor(Math.random() * NAV.n), Math.floor(Math.random() * NAV.n));
+    if (!okSpot(dog, p)) continue;
+    if (here && Math.hypot(p.x - here.x, p.z - here.z) < far) continue;
+    return p;
+  }
+  return null;
+}
+function spotByMila(dog) {
+  for (let tries = 0; tries < 12; tries++) {
+    const a = Math.random() * Math.PI * 2;
+    const p = new THREE.Vector3(girl.position.x + Math.sin(a) * 0.75, 0, girl.position.z + Math.cos(a) * 0.75);
+    if (okSpot(dog, p, 0.6)) return p;
+  }
+  return null;
+}
+// the side of the room open to the camera, where the dogs come and go
+function edgeSpot(dog) {
+  for (let tries = 0; tries < 30; tries++) {
+    const along = rand(-NAV.half + 0.6, NAV.half - 0.6);
+    const p = Math.random() < 0.5
+      ? new THREE.Vector3(NAV.half - 0.35, 0, along)
+      : new THREE.Vector3(along, 0, NAV.half - 0.35);
+    if (okSpot(dog, p, 0.5)) return p;
+  }
+  return null;
+}
+const outside = (p) => new THREE.Vector3(p.x > p.z ? p.x + 0.9 : p.x, 0, p.x > p.z ? p.z : p.z + 0.9);
+
+function settle(dog, pose) {
+  dog.setPose(pose || pick(['sit', 'lie', 'lie', 'sleep', 'sleep']));
+}
+
+// ---------------------------------------------------------------------------
+// the dog's day
+// ---------------------------------------------------------------------------
+async function live(dog) {
+  await rest(dog, rand(4, 10));
+  for (;;) {
+    if (!onScreen(roomOf(dog)) || dog.needsSpot) {
+      await rest(dog, 3);
+      if (dog.clock >= dog.nextRoomAt) await changeRoom(dog);
+      continue;
+    }
+    if (dog.entering) {
+      // just arrived: walk in from the edge of the room to its spot
+      const { door, spot } = dog.entering;
+      dog.entering = null;
+      if (await follow(dog, [door, ...findPath(door, spot)])) settle(dog);
+      await rest(dog, rand(...REST));
+      continue;
+    }
+    if (dog.clock >= dog.nextRoomAt && await changeRoom(dog)) continue;
+
+    const byMila = Math.random() < 0.2 && game.state === 'idle' && !isWalking();
+    const spot = byMila ? spotByMila(dog) : randomSpot(dog);
+    if (spot) {
+      dog.spot = spot;
+      dog.setPose('stand');
+      await rest(dog, 0.7);
+      if (!(await walkTo(dog, spot))) continue;
+      if (byMila) faceTowards(dog, girl.position);
+      else dog.faceTo = dog.root.rotation.y + rand(-1.2, 1.2);
+    }
+    settle(dog, byMila ? 'sit' : null);
+    await rest(dog, rand(...REST));
+    // sometimes just get comfier without moving
+    if (!dog.interrupted && Math.random() < 0.5) {
+      settle(dog, dog.pose === 'sit' ? pick(['lie', 'sleep']) : dog.pose === 'lie' ? 'sleep' : null);
+      await rest(dog, rand(...REST));
+    }
+    dog.interrupted = false;
+  }
+}
+
+/** Go to another room. Returns false if there's nowhere else to go. */
+async function changeRoom(dog) {
+  dog.nextRoomAt = dog.clock + rand(...ROOM_MOVE);
+  const others = [...rooms.keys()].filter((id) => id !== dog.roomId);
+  if (!others.length) return false;
+  if (onScreen(roomOf(dog)) && !dog.needsSpot) {
+    // trot off out of the room
+    const exit = edgeSpot(dog);
+    if (exit) {
+      dog.spot = exit;
+      await rest(dog, 0.5);
+      if (await walkTo(dog, exit)) await follow(dog, [outside(exit)]);
+    }
+  }
+  dog.roomId = pick(others);
+  dog.spot = null;
+  dog.root.visible = false;
+  roomOf(dog).add(dog.root);
+  dog.needsSpot = true;
+  dog.movedAt = dog.clock;
+  return true;
+}
+
+/** A dog in a room that's just come on screen: find it somewhere to be. */
+function appear(dog) {
+  dog.needsSpot = false;
+  dog.root.visible = true;
+  const justMoved = dog.movedAt != null && dog.clock - dog.movedAt < 40;
+  dog.movedAt = null;
+  const spot = randomSpot(dog, 0) || cellCenter(...cellOf(new THREE.Vector3()));
+  dog.spot = spot;
+  if (justMoved) {
+    // only just moved here (Mila followed it in): walk in from the open side of the room
+    const door = edgeSpot(dog);
+    if (door) {
+      dog.root.position.copy(toLocal(dog, outside(door)));
+      dog.entering = { door, spot };
+      if (dog.rest) dog.rest.t = 0;
+      return;
+    }
+  }
+  dog.root.position.copy(toLocal(dog, spot));
+  dog.root.rotation.y = rand(-Math.PI, Math.PI);
+  dog.faceTo = null;
+  dog.snapPose(pick(['sit', 'lie', 'sleep', 'sleep']));
+}
+
+// ---------------------------------------------------------------------------
+// every frame
+// ---------------------------------------------------------------------------
+onTick((realDt, elapsed) => {
+  const dt = realDt * clock.speed;
+  for (const dog of dogs) {
+    dog.clock += dt;
+    const shown = onScreen(roomOf(dog));
+    if (shown && dog.checkSpot) {
+      dog.checkSpot = false;
+      if (!freeAt(worldPos(dog))) dog.needsSpot = true;
+    }
+    if (shown && dog.needsSpot) appear(dog);
+
+    // walking
+    const walking = !!dog.path;
+    if (dog.path) {
+      const wp = dog.path[0];
+      const pos = dog.root.position;
+      const dx = wp.x - pos.x, dz = wp.z - pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 0.001) dog.root.rotation.y = angleLerp(dog.root.rotation.y, Math.atan2(dx, dz), Math.min(1, realDt * 8));
+      const step = WALK_SPEED * dt;
+      if (d <= step) {
+        pos.x = wp.x; pos.z = wp.z;
+        dog.path.shift();
+        if (!dog.path.length) { const r = dog.done; dog.path = null; dog.done = null; r(true); }
+      } else {
+        pos.x += (dx / d) * step;
+        pos.z += (dz / d) * step;
+      }
+    } else if (dog.faceTo != null) {
+      dog.root.rotation.y = angleLerp(dog.root.rotation.y, dog.faceTo, Math.min(1, realDt * 4));
+      if (Math.abs(angleLerp(dog.root.rotation.y, dog.faceTo, 1) - dog.root.rotation.y) < 0.01) dog.faceTo = null;
+    }
+
+    // resting: count down, or get up and move if Mila walks right up
+    if (dog.rest) {
+      dog.rest.t -= dt;
+      const near = shown && !walking && dog.pose !== 'stand' && isWalking()
+        && dog.root.visible && worldPos(dog).distanceTo(new THREE.Vector3(girl.position.x, 0, girl.position.z)) < 0.6;
+      if (near) dog.interrupted = true;
+      if (dog.rest.t <= 0 || near) { const r = dog.rest; dog.rest = null; r.resolve(); }
+    }
+
+    if (shown) dog.update(realDt, elapsed, walking);
+  }
+});
+
+// hooks for automated tests
+window.__milasPets = {
+  get dogs() {
+    return dogs.map((d) => ({
+      id: d.id, room: d.roomId, pose: d.pose, walking: !!d.path, visible: d.root.visible,
+      pos: [+d.root.position.x.toFixed(2), +d.root.position.z.toFixed(2)],
+    }));
+  },
+  get rooms() { return [...rooms.keys()]; },
+  get speed() { return clock.speed; },
+  set speed(v) { clock.speed = v; },
+  /** Make every dog head for another room now (if there is one). */
+  moveRooms() { dogs.forEach((d) => { d.nextRoomAt = d.clock; if (d.rest) d.rest.t = 0; }); },
+};
