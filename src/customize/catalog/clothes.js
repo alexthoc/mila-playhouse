@@ -29,5 +29,6 @@ export const OUTFITS = {
     { id: 'boots', name: 'Rain Boots', color: '#ffd23f', style: 'boot' },
     { id: 'purple', name: 'Purple Sneakers', color: '#a678e6', style: 'sneaker' },
     { id: 'gold', name: 'Golden Party Shoes', color: '#f5c13d', style: 'flat' },
+    { id: 'barefoot', name: 'Barefoot', color: '#f6c9a6', style: 'barefoot' },
   ],
 };

@@ -43,8 +43,10 @@ function sideLocks() {
 }
 // own material (not from the cache) so the ribbon colour can change
 const bowMat = new THREE.MeshStandardMaterial({ color: HAIR.ribbons[0].color, roughness: 0.45 });
+const bows = []; // every bow, hidden when she picks 'no ribbon'
 function hairBow(x, y, z, s = 1) {
   const g = new THREE.Group();
+  bows.push(g);
   const knot = mesh(new THREE.SphereGeometry(0.035, 12, 10), bowMat);
   const loopA = mesh(new THREE.SphereGeometry(0.055, 14, 10), bowMat); loopA.scale.set(0.5, 1, 1.2); loopA.position.z = 0.06;
   const loopB = loopA.clone(); loopB.position.z = -0.06;
@@ -76,10 +78,11 @@ hairStyles.pigtails.add(sideLocks());
   hairStyles.pigtails.add(tail);
   swingers.push({ obj: tail, axis: 'z', base: s * 0.25, amp: 0.12, phase: s });
 });
+let scrunchie;
 // ponytail: tied high on the crown and flipping out to one side, so you can see it from the front
 {
   const pony = new THREE.Group();
-  const scrunchie = mesh(new THREE.TorusGeometry(0.055, 0.028, 10, 20), bowMat);
+  scrunchie = mesh(new THREE.TorusGeometry(0.055, 0.028, 10, 20), bowMat);
   scrunchie.rotation.x = Math.PI / 2;
   const p1 = mesh(new THREE.SphereGeometry(0.1, 18, 14), hairMat); p1.position.set(0.03, -0.06, 0); p1.scale.set(1, 1.15, 1);
   const p2 = mesh(new THREE.SphereGeometry(0.09, 18, 14), hairMat); p2.position.set(0.07, -0.2, 0); p2.scale.set(0.95, 1.3, 0.95);
@@ -126,7 +129,10 @@ export function applyHair() {
   const style = HAIR.styles[look.hair] || HAIR.styles[0];
   Object.entries(hairStyles).forEach(([id, g]) => { g.visible = id === style.id; });
   hairMat.color.set((HAIR.colors[look.hairColor] || HAIR.colors[1]).color);
-  bowMat.color.set((HAIR.ribbons[look.ribbon] || HAIR.ribbons[0]).color);
+  const ribbon = (HAIR.ribbons[look.ribbon] || HAIR.ribbons[0]).color;
+  bows.forEach((b) => { b.visible = !!ribbon; });
+  scrunchie.material = ribbon ? bowMat : hairMat; // no ribbon: a hair tie the colour of her hair
+  if (ribbon) bowMat.color.set(ribbon);
 }
 
 // swinging hair

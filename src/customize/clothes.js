@@ -2,7 +2,7 @@
 // applyOutfit() shows the pieces that match the current look.
 import * as THREE from 'three';
 import { mat, mesh, rbox, canvasTex, heartPath, starPath } from '../core/helpers.js';
-import { body, head, arms, legs, torso, torsoTopCap } from '../girl/girl.js';
+import { body, head, arms, legs, torso, torsoTopCap, SKIN } from '../girl/girl.js';
 import { OUTFITS } from './catalog/clothes.js';
 import { look } from './look.js';
 
@@ -53,9 +53,12 @@ legs.forEach((l) => {
   const btRim = mesh(new THREE.TorusGeometry(0.088, 0.014, 8, 20), '#ffffff');
   btRim.rotation.x = Math.PI / 2; btRim.position.y = 0.2;
   boot.add(btLeg, btFoot, btRim);
-  shoe.add(sneaker, flat, boot);
+  // barefoot: a little skin-coloured foot so she doesn't stand on the round ends of her legs
+  const foot = rbox(0.12, 0.07, 0.19, 0.035, mat(SKIN, { roughness: 0.6 }));
+  foot.position.set(0, -0.01, 0.03);
+  shoe.add(sneaker, flat, boot, foot);
   pivot.add(long, slim, shorts, shoe);
-  Object.assign(l, { long, slim, shorts, sneaker, flat, boot, snUpper, flUpper, flStrap, btLeg, btFoot });
+  Object.assign(l, { long, slim, shorts, sneaker, flat, boot, foot, snUpper, flUpper, flStrap, btLeg, btFoot });
 });
 // hip piece for trousers
 const hips = mesh(new THREE.CylinderGeometry(0.168, 0.165, 0.12, 28), mat('#ffffff'));
@@ -220,6 +223,7 @@ export function applyOutfit() {
     l.sneaker.visible = sh.style === 'sneaker';
     l.flat.visible = sh.style === 'flat';
     l.boot.visible = sh.style === 'boot';
+    l.foot.visible = sh.style === 'barefoot';
     const sm = mat(sh.color, { roughness: sh.style === 'sneaker' ? 0.7 : 0.3, metalness: sh.style === 'flat' ? 0.25 : 0 });
     l.snUpper.material = sm; l.flUpper.material = sm; l.flStrap.material = sm; l.btLeg.material = sm; l.btFoot.material = sm;
   });
