@@ -13,5 +13,13 @@ export const HAIR = {
     { id: 'brown', name: 'Brown', color: '#6b3a22' },
     { id: 'black', name: 'Black', color: '#2b2226' },
   ],
+  // ribbon and bow colours (bows on pigtails and ponytail, a hair clip on short and long hair)
+  ribbons: [
+    { id: 'pink', name: 'Pink', color: '#ff74a6' },
+    { id: 'red', name: 'Red', color: '#e8364f' },
+    { id: 'purple', name: 'Purple', color: '#9b6dff' },
+    { id: 'blue', name: 'Blue', color: '#3fa9f5' },
+    { id: 'yellow', name: 'Yellow', color: '#ffc81f' },
+  ],
 };
 
