@@ -12,11 +12,13 @@ import * as THREE from 'three';
 import { onTick } from '../core/loop.js';
 import { angleLerp } from '../core/tween.js';
 import { game } from '../core/state.js';
-import { stations } from '../core/stations.js';
+import { stations, registerStation, openStation } from '../core/stations.js';
 import { burst } from '../core/sparkles.js';
-import { findPath, cellOf, cellCenter, isFree, NAV } from '../nav/nav.js';
-import { girl, isWalking } from '../girl/girl.js';
+import { findPath, cellOf, cellCenter, isFree, walkableNear, NAV } from '../nav/nav.js';
+import { girl, body as girlBody, arms as girlArms, head as girlHead, isWalking } from '../girl/girl.js';
+import { tween, wait } from '../core/tween.js';
 import { buildDog } from './dog.js';
+import { floatHearts } from './hearts.js';
 
 const ROOM_MOVE = [8 * 60, 12 * 60];   // seconds between moving to another room
 const REST = [50, 150];                 // seconds settled in one spot
@@ -58,6 +60,7 @@ function makeDog(look, roomId) {
   dog.root.visible = false;
   rooms.get(roomId).add(dog.root);
   dogs.push(dog);
+  makePettable(dog);
   live(dog);
 }
 
@@ -92,7 +95,7 @@ function faceTowards(dog, p) {
 function okSpot(dog, p, minFromGirl = 1.0) {
   if (!freeAt(p)) return false;
   if (Math.hypot(p.x - girl.position.x, p.z - girl.position.z) < minFromGirl) return false;
-  for (const st of Object.values(stations)) if (st.spot && st.room === dog.roomId && Math.hypot(p.x - st.spot.x, p.z - st.spot.z) < 0.8) return false;
+  for (const st of Object.values(stations)) if (!st.pet && st.spot && st.room === dog.roomId && Math.hypot(p.x - st.spot.x, p.z - st.spot.z) < 0.8) return false;
   for (const o of dogs) {
     if (o === dog || o.roomId !== dog.roomId || !o.spot) continue;
     if (Math.hypot(p.x - o.spot.x, p.z - o.spot.z) < 0.6) return false;
@@ -127,7 +130,7 @@ function doorsOf(roomId) {
       return { to: st.id.slice(`door-${roomId}-`.length), spot: st.spot.clone(), inside: st.spot.clone().addScaledVector(back, 0.42) };
     });
 }
-const roomIsBuilt = (id) => Object.values(stations).some((st) => st.room === id);
+const roomIsBuilt = (id) => Object.values(stations).some((st) => !st.pet && st.room === id);
 /** Rooms a dog can trot to from here: through a door, into a room that lets dogs in (or isn't built yet). */
 function nextRooms(roomId) {
   const ids = new Set(doorsOf(roomId).map((d) => d.to));
@@ -146,6 +149,12 @@ function settle(dog, pose) {
 async function live(dog) {
   await rest(dog, rand(4, 10));
   for (;;) {
+    if (dog.petting) {
+      // Mila is coming over or petting: stay sitting, then enjoy it for a bit afterwards
+      while (dog.petting) await rest(dog, 0.3);
+      await rest(dog, rand(12, 25));
+      continue;
+    }
     if (!onScreen(roomOf(dog)) || dog.needsSpot) {
       await rest(dog, 3);
       if (dog.clock >= dog.nextRoomAt) await changeRoom(dog);
@@ -235,6 +244,52 @@ function appear(dog) {
 }
 
 // ---------------------------------------------------------------------------
+// petting: tap a dog and Mila walks over and pets it (no bubble, the dog itself is the target)
+// ---------------------------------------------------------------------------
+// Each dog is a station with no panel. The dog moves, so its spot is worked out when the station
+// opens: core/stations.js reads `spot` once, right as Mila sets off, and that's when the dog stops
+// and sits to wait for her.
+function makePettable(dog) {
+  const id = `pet-${dog.id}`;
+  registerStation({ id, pet: true, targets: [dog.root], face: 0, arrive: () => pet(dog) });
+  const st = stations[id];
+  Object.defineProperty(st, 'room', { get: () => dog.roomId, configurable: true });
+  Object.defineProperty(st, 'spot', { get: () => comeHere(dog, st), configurable: true });
+}
+function comeHere(dog, st) {
+  const at = worldPos(dog);
+  let dx = girl.position.x - at.x, dz = girl.position.z - at.z;
+  const d = Math.hypot(dx, dz) || 1;
+  dx /= d; dz /= d;
+  if (game.state === 'busy' && !dog.petting) {
+    // she's on her way: stop, sit and wait
+    dog.petting = true;
+    if (dog.done) { const r = dog.done; dog.path = null; dog.done = null; r(false); }
+    dog.setPose('sit');
+    dog.spot = at;
+  }
+  const reach = 0.72 * (dog.root.scale.x || 1);
+  const spot = walkableNear(new THREE.Vector3(at.x + dx * reach, 0, at.z + dz * reach));
+  st.face = Math.atan2(at.x - spot.x, at.z - spot.z);
+  return spot;
+}
+// her petting arm and lean (written after girl.js's own animation each frame)
+const petPose = { k: 0, stroke: 0 };
+async function pet(dog) {
+  dog.happy = true;
+  await tween(0.35, (k) => { petPose.k = k; });
+  const at = worldPos(dog);
+  floatHearts(new THREE.Vector3(at.x, 0.78 * (dog.root.scale.x || 1), at.z), 5);
+  await tween(1.8, (k) => { petPose.stroke = k * 3; }, (t) => t);
+  await tween(0.35, (k) => { petPose.k = 1 - k; });
+  girlBody.rotation.x = 0;
+  girlHead.rotation.x = 0;
+  dog.happy = false;
+  dog.petting = false;
+  await wait(0.1);
+}
+
+// ---------------------------------------------------------------------------
 // every frame
 // ---------------------------------------------------------------------------
 onTick((realDt, elapsed) => {
@@ -247,6 +302,8 @@ onTick((realDt, elapsed) => {
       if (!freeAt(worldPos(dog))) dog.needsSpot = true;
     }
     if (shown && dog.needsSpot) appear(dog);
+
+    if (dog.petting) dog.faceTo = Math.atan2(girl.position.x - worldPos(dog).x, girl.position.z - worldPos(dog).z);
 
     // walking
     const walking = !!dog.path;
@@ -273,13 +330,22 @@ onTick((realDt, elapsed) => {
     // resting: count down, or get up and move if Mila walks right up
     if (dog.rest) {
       dog.rest.t -= dt;
-      const near = shown && !walking && dog.pose !== 'stand' && isWalking()
+      const near = shown && !walking && !dog.petting && dog.pose !== 'stand' && isWalking()
         && dog.root.visible && worldPos(dog).distanceTo(new THREE.Vector3(girl.position.x, 0, girl.position.z)) < 0.6;
       if (near) dog.interrupted = true;
       if (dog.rest.t <= 0 || near) { const r = dog.rest; dog.rest = null; r.resolve(); }
     }
 
-    if (shown) dog.update(realDt, elapsed, walking);
+    if (shown) dog.update(realDt, elapsed, walking, dog.happy);
+  }
+  if (petPose.k > 0) {
+    const k = petPose.k;
+    const stroke = Math.sin(petPose.stroke * Math.PI * 2) * 0.18;
+    girlBody.rotation.x = 0.28 * k;
+    girlHead.rotation.x = 0.25 * k;
+    const arm = girlArms[0].pivot;
+    arm.rotation.x = (-0.95 + stroke) * k + arm.rotation.x * (1 - k);
+    arm.rotation.z = -0.05 * k + arm.rotation.z * (1 - k);
   }
 });
 
@@ -294,6 +360,8 @@ window.__milasPets = {
   get rooms() { return [...rooms.keys()]; },
   get speed() { return clock.speed; },
   set speed(v) { clock.speed = v; },
+  /** What tapping a dog does (tests). */
+  pet(id) { return openStation(`pet-${id}`); },
   /** Make every dog head for another room now (if there is one). */
   moveRooms() { dogs.forEach((d) => { d.nextRoomAt = d.clock; if (d.rest) d.rest.t = 0; }); },
 };
