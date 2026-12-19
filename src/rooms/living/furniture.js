@@ -1,8 +1,9 @@
-// The living room's furniture you can't use (yet): rug, coffee table, TV cabinet, floor lamp, plants, pictures.
+// The living room's furniture you can't use (yet): rug, coffee table, TV cabinet, floor lamp, plants, pictures, Christmas tree.
 // When one of these becomes something she can use, move it to its own file in src/objects/.
 import * as THREE from 'three';
 import { mat, mesh, rbox, canvasTex, heartPath, starPath } from '../../core/helpers.js';
 import { addObstacle } from '../../nav/nav.js';
+import { onTick } from '../../core/loop.js';
 import { ROOM } from './shell.js';
 
 function plant(room, x, z, scale = 1) {
@@ -20,6 +21,72 @@ function plant(room, x, z, scale = 1) {
   p.position.set(x, 0, z);
   p.scale.setScalar(scale);
   room.add(p);
+}
+
+// A Christmas tree: three green tiers on a trunk in a red pot, a glowing star on top,
+// shiny baubles, twinkly fairy lights and presents underneath.
+function christmasTree(room, x, z) {
+  const t = new THREE.Group();
+  const pot = mesh(new THREE.CylinderGeometry(0.24, 0.19, 0.3, 16), '#d93a3a'); pot.position.y = 0.15;
+  const potRim = mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.05, 16), '#ffd23f'); potRim.position.y = 0.3;
+  const trunk = mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.25, 10), '#8a5a3b'); trunk.position.y = 0.4;
+  t.add(pot, potRim, trunk);
+  const green = mat('#2f9e5b');
+  const tiers = [[0.62, 0.62, 0.78], [0.5, 0.55, 1.13], [0.36, 0.48, 1.45]]; // [radius, height, centre y]
+  tiers.forEach(([r, h, y]) => { const c = mesh(new THREE.ConeGeometry(r, h, 9), green); c.position.y = y; t.add(c); });
+
+  // star on top
+  const sShape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const a = Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 ? 0.065 : 0.15;
+    if (i === 0) sShape.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else sShape.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  const star = mesh(new THREE.ExtrudeGeometry(sShape, { depth: 0.04, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 2 }),
+    mat('#ffd23f', { emissive: '#ffb800', emissiveIntensity: 0.8 }));
+  star.position.set(0, 1.83, -0.02);
+  t.add(star);
+
+  // baubles and fairy lights spiral round the tiers
+  const baubleCols = ['#e0312f', '#ffd23f', '#5ac8fa', '#ff74a6', '#b28dff'];
+  const lightMats = ['#fff3a0', '#ff9fc6', '#9fe8ff'].map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1 }));
+  const point = (k, out) => { // k: 0 bottom .. 1 top, on the cone surface
+    const y = 0.5 + k * 1.15;
+    const r = (1 - k) * 0.6 + 0.05;
+    const a = k * Math.PI * 7;
+    return [Math.cos(a) * (r + out), y, Math.sin(a) * (r + out)];
+  };
+  for (let i = 0; i < 14; i++) {
+    const k = (i + 0.5) / 14;
+    const b = mesh(new THREE.SphereGeometry(0.05, 12, 10), mat(baubleCols[i % baubleCols.length], { roughness: 0.25, metalness: 0.3 }));
+    const [bx, by, bz] = point(k, 0.03); const off = Math.PI * 0.55;
+    b.position.set(bx * Math.cos(off) - bz * Math.sin(off), by - 0.04, bx * Math.sin(off) + bz * Math.cos(off));
+    t.add(b);
+  }
+  for (let i = 0; i < 30; i++) {
+    const l = mesh(new THREE.SphereGeometry(0.026, 8, 6), lightMats[i % 3]);
+    l.castShadow = false;
+    l.position.set(...point(i / 30, 0.0));
+    t.add(l);
+  }
+  onTick((dt, elapsed) => {
+    lightMats.forEach((m, i) => { m.emissiveIntensity = 0.35 + 0.75 * (0.5 + 0.5 * Math.sin(elapsed * 2.6 + i * 2.1)); });
+  });
+
+  // presents
+  [[0.42, 0.28, '#e0312f', '#ffd23f', 0.24], [-0.05, 0.48, '#5ac8fa', '#ffffff', 0.2], [0.38, -0.2, '#ff9fc6', '#e0312f', 0.18]].forEach(([px, pz, box, ribbon, s]) => {
+    const g = new THREE.Group();
+    const b = rbox(s, s * 0.85, s, 0.02, box); b.position.y = s * 0.425;
+    const r1 = rbox(s + 0.01, s * 0.85 + 0.01, s * 0.22, 0.01, ribbon); r1.position.y = s * 0.425;
+    const r2 = rbox(s * 0.22, s * 0.85 + 0.01, s + 0.01, 0.01, ribbon); r2.position.y = s * 0.425;
+    const knot = mesh(new THREE.TorusGeometry(s * 0.16, s * 0.06, 6, 12), ribbon); knot.position.y = s * 0.88;
+    g.add(b, r1, r2, knot);
+    g.position.set(px, 0, pz); g.rotation.y = px * 2;
+    t.add(g);
+  });
+
+  t.position.set(x, 0, z);
+  room.add(t);
 }
 
 export function buildFurniture(room) {
@@ -81,6 +148,7 @@ export function buildFurniture(room) {
   room.add(lampLight);
 
   plant(room, -2.55, 2.5, 1.1);
+  christmasTree(room, -2.3, -1.45);
   plant(room, 0.6, -2.6, 0.9);
 
   // pictures on the back wall: a heart and a star
@@ -102,4 +170,5 @@ export function buildFurniture(room) {
   addObstacle([-2.75, -2.35, -2.75, -2.35]); // floor lamp
   addObstacle([-2.75, -2.35, 2.3, 2.7]);     // plant (front)
   addObstacle([0.42, 0.78, -2.8, -2.42]);    // plant (back)
+  addObstacle([-2.95, -1.7, -2.05, -0.8]);   // Christmas tree and presents
 }
