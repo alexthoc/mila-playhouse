@@ -2,6 +2,17 @@
 cd /d "%~dp0"
 title Mila's Room - iPad server
 echo.
+where npm >nul 2>nul && (
+  echo  Building the game...
+  if not exist node_modules call npm install --no-audit --no-fund
+  call npm run build
+)
+if not exist game.js (
+  echo  game.js is missing. Install Node.js, then run this again so it can build the game.
+  pause
+  goto :eof
+)
+echo.
 echo  Mila's Room is being served on port 8080.
 echo  On the iPad (same Wi-Fi), open Safari and go to one of these:
 echo.

@@ -1,1 +1,3 @@
 node_modules/
+# built by `npm run build` (and by GitHub Actions for the live site); never commit it
+game.js

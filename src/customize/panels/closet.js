@@ -1,0 +1,63 @@
+// The closet panel: tabs for tops, pants, dresses and shoes, and a grid of items to pick.
+import * as THREE from 'three';
+import { burst } from '../../core/sparkles.js';
+import { girl, hop } from '../../girl/girl.js';
+import { ui, registerPanel } from '../../ui/panel.js';
+import { OUTFITS } from '../catalog/clothes.js';
+import { look, saveLook } from '../look.js';
+import { applyOutfit } from '../clothes.js';
+import { svgFor } from '../icons.js';
+
+const TABS = [
+  { key: 'shirts', label: 'Tops', icon: 'shirt' },
+  { key: 'pants', label: 'Pants', icon: 'pants' },
+  { key: 'dresses', label: 'Dresses', icon: 'dress' },
+  { key: 'shoes', label: 'Shoes', icon: 'shoe' },
+];
+let activeTab = 'shirts';
+
+function isSelected(tab, i) {
+  if (tab === 'dresses') return look.dress === i;
+  if (tab === 'shirts') return look.dress < 0 && look.shirt === i;
+  if (tab === 'pants') return look.dress < 0 && look.pants === i;
+  return look.shoes === i;
+}
+function renderTabs() {
+  ui.tabs.innerHTML = '';
+  TABS.forEach((t) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (t.key === activeTab ? ' active' : '');
+    b.innerHTML = `<span class="tab-icon">${svgFor(t.icon, null)}</span><span>${t.label}</span>`;
+    b.addEventListener('click', () => { activeTab = t.key; renderTabs(); renderItems(); });
+    ui.tabs.appendChild(b);
+  });
+}
+function renderItems() {
+  const kind = TABS.find((t) => t.key === activeTab).icon;
+  ui.grid.innerHTML = '';
+  OUTFITS[activeTab].forEach((item, i) => {
+    const b = document.createElement('button');
+    b.className = 'item' + (isSelected(activeTab, i) ? ' selected' : '');
+    b.style.setProperty('--c', item.color);
+    b.innerHTML = `<div class="art">${svgFor(kind, item)}</div><div class="name">${item.name}</div><div class="tick">✓</div>`;
+    b.addEventListener('click', () => choose(activeTab, i));
+    ui.grid.appendChild(b);
+  });
+}
+export function choose(tab, i) {
+  if (tab === 'dresses') look.dress = i;
+  if (tab === 'shirts') { look.shirt = i; look.dress = -1; }
+  if (tab === 'pants') { look.pants = i; look.dress = -1; }
+  if (tab === 'shoes') look.shoes = i;
+  applyOutfit();
+  saveLook();
+  renderItems();
+  burst(girl.position.clone().add(new THREE.Vector3(0, 0.05, 0)), 16);
+  hop();
+}
+
+registerPanel('closet', {
+  title: 'My Closet',
+  onOpen() { activeTab = look.dress >= 0 ? 'dresses' : 'shirts'; },
+  render() { renderTabs(); renderItems(); },
+});
