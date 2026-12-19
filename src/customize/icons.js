@@ -35,9 +35,15 @@ export function svgFor(kind, item) {
   return `<svg viewBox="0 0 100 100"><path d="M12 64 Q14 40 32 40 L48 46 Q62 52 80 54 Q92 56 92 68 L92 72 H12 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="72" width="84" height="10" rx="4" fill="#ffffff" stroke="${stroke}" stroke-width="2"/><path d="M40 46 L50 56 M46 44 L56 54" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
 }
 
-export function hairSvg(styleId, color) {
+/** A ribbon bow on its own (the ribbon colour buttons). */
+export function ribbonSvg(color) {
+  const s = 'rgba(60,30,80,0.18)';
+  return `<svg viewBox="0 0 100 100"><path d="M46 54 L34 86 L44 82 L50 92 L52 56 Z M54 54 L66 86 L56 82 L50 92 L48 56 Z" fill="${color}" stroke="${s}" stroke-width="2" stroke-linejoin="round"/><path d="M50 50 Q30 20 14 30 Q6 50 20 64 Q34 70 50 50 Z M50 50 Q70 20 86 30 Q94 50 80 64 Q66 70 50 50 Z" fill="${color}" stroke="${s}" stroke-width="2" stroke-linejoin="round"/><path d="M24 38 Q30 34 38 42 M76 38 Q70 34 62 42" stroke="rgba(255,255,255,0.55)" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="50" cy="50" r="10" fill="${color}" stroke="${s}" stroke-width="2"/></svg>`;
+}
+
+export function hairSvg(styleId, color, ribbon = '#ff74a6') {
   const skin = SKIN;
-  const pink = '#ff74a6';
+  const pink = ribbon;
   const bow = (x, y) => `<g fill="${pink}"><ellipse cx="${x - 6}" cy="${y}" rx="7" ry="5"/><ellipse cx="${x + 6}" cy="${y}" rx="7" ry="5"/><circle cx="${x}" cy="${y}" r="3.5"/></g>`;
   let back = '';
   let extra = '';
@@ -51,6 +57,7 @@ export function hairSvg(styleId, color) {
   }
   if (styleId === 'short') back = `<path d="M20 52 Q20 20 50 20 Q80 20 80 52 L82 68 Q74 74 68 66 L32 66 Q26 74 18 68 Z" fill="${color}"/>`;
   if (styleId === 'long') back = `<path d="M22 50 Q22 18 50 18 Q78 18 78 50 L86 94 Q74 98 66 90 L34 90 Q26 98 14 94 Z" fill="${color}"/>`;
+  if (styleId === 'short' || styleId === 'long') extra = bow(68, 30);
   return `<svg viewBox="0 0 100 100">${back}
     <rect x="44" y="70" width="12" height="12" fill="${skin}"/>
     <path d="M28 96 Q30 80 50 80 Q70 80 72 96 Z" fill="#ffb3d1"/>
