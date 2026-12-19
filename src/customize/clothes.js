@@ -75,7 +75,24 @@ const skirtProfiles = {
   dots: [[0.16, 0.6], [0.21, 0.5], [0.29, 0.38], [0.35, 0.29], [0.34, 0.27]],
   tieredTop: [[0.16, 0.6], [0.22, 0.5], [0.3, 0.41], [0.29, 0.39]],
   tieredBottom: [[0.25, 0.45], [0.3, 0.38], [0.37, 0.28], [0.36, 0.26]],
+  rainbow: [[0.16, 0.6], [0.21, 0.5], [0.3, 0.37], [0.37, 0.27], [0.36, 0.25]],
+  tutuTop: [[0.16, 0.54], [0.25, 0.49], [0.31, 0.44], [0.3, 0.42]],
+  tutuBottom: [[0.18, 0.5], [0.28, 0.44], [0.35, 0.38], [0.34, 0.36]],
 };
+const RAINBOW = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#b197fc'];
+// flip: skirts map the texture upside down compared with tops, so red still ends up on top
+function rainbowBands(g, w, h, flip = false) {
+  const bands = flip ? [...RAINBOW].reverse() : RAINBOW;
+  bands.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, (h / bands.length) * i, w, h / bands.length + 1); });
+}
+function daisy(g, x, y, r, petal, centre) {
+  g.fillStyle = petal;
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2;
+    g.beginPath(); g.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.75, 0, Math.PI * 2); g.fill();
+  }
+  g.fillStyle = centre; g.beginPath(); g.arc(x, y, r * 0.7, 0, Math.PI * 2); g.fill();
+}
 
 // clothing materials built from the catalogue
 function fabricTexture(item, kind) {
@@ -85,6 +102,11 @@ function fabricTexture(item, kind) {
       if (item.pattern === 'heart') { g.fillStyle = item.color2; heartPath(g, w / 2, h * 0.32, 60); }
       if (item.pattern === 'star') { g.fillStyle = item.color2; starPath(g, w / 2, h * 0.45, 40); }
       if (item.pattern === 'stripes') { g.fillStyle = item.color2; for (let y = 0; y < h; y += 42) g.fillRect(0, y, w, 16); }
+      if (item.pattern === 'rainbow') rainbowBands(g, w, h);
+      if (item.pattern === 'flower') {
+        daisy(g, w / 2, h * 0.42, 22, item.color2, '#ffd23f');
+        [[30, 40], [220, 60], [60, 200], [200, 210], [128, 236]].forEach(([x, y]) => daisy(g, x, y, 9, item.color2, '#ffd23f'));
+      }
     }
     if (kind === 'dress') {
       if (item.style === 'dots') {
@@ -98,12 +120,17 @@ function fabricTexture(item, kind) {
         g.fillStyle = 'rgba(255,255,255,0.9)';
         for (let i = 0; i < 40; i++) starPath(g, (i * 71) % w, (i * 43) % h, 3 + (i % 3));
       }
+      if (item.style === 'rainbow') rainbowBands(g, w, h, true);
       if (item.style === 'tiered') {
         g.fillStyle = item.color2;
         for (let x = 0; x < w; x += 24) { g.beginPath(); g.arc(x + 12, h, 12, Math.PI, 0); g.fill(); }
       }
     }
-    if (kind === 'pants' && item.style !== 'slim') {
+    if (kind === 'pants' && item.pattern === 'stars') {
+      g.fillStyle = item.color2;
+      for (let i = 0; i < 18; i++) starPath(g, (i * 67) % w, (i * 97) % h, 7 + (i % 3) * 2);
+    }
+    if (kind === 'pants' && item.style !== 'slim' && item.style !== 'skirt') {
       g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 3;
       g.setLineDash([8, 6]);
       g.beginPath(); g.moveTo(w * 0.25, 0); g.lineTo(w * 0.25, h); g.moveTo(w * 0.75, 0); g.lineTo(w * 0.75, h); g.stroke();
@@ -113,6 +140,8 @@ function fabricTexture(item, kind) {
 const shirtMats = OUTFITS.shirts.map((it) => new THREE.MeshStandardMaterial({ map: fabricTexture(it, 'shirt'), roughness: 0.85 }));
 const shirtPlainMats = OUTFITS.shirts.map((it) => mat(it.pattern === 'stripes' ? it.color : it.color, { roughness: 0.85 }));
 const pantsMats = OUTFITS.pants.map((it) => new THREE.MeshStandardMaterial({ map: fabricTexture(it, 'pants'), roughness: 0.8 }));
+const pantsTrimMats = OUTFITS.pants.map((it) => mat(it.color2 || it.color, { roughness: 0.8, side: THREE.DoubleSide }));
+const pantsSkirtMats = OUTFITS.pants.map((it) => mat(it.color, { roughness: 0.8, side: THREE.DoubleSide }));
 const dressMats = OUTFITS.dresses.map((it) => new THREE.MeshStandardMaterial({ map: fabricTexture(it, 'dress'), roughness: 0.7, side: THREE.DoubleSide }));
 const dressBodiceMats = OUTFITS.dresses.map((it) => mat(it.style === 'gown' ? it.color2 : it.color, { roughness: 0.7 }));
 const dressTrimMats = OUTFITS.dresses.map((it) => mat(it.color2, { roughness: 0.7, side: THREE.DoubleSide }));
@@ -134,6 +163,18 @@ OUTFITS.dresses.forEach((it, i) => {
   body.add(grp);
   skirts[i] = grp;
 });
+// skirts worn instead of trousers (pants with style 'skirt'): a fluffy two-layer tutu
+const pantsSkirts = {};
+OUTFITS.pants.forEach((it, i) => {
+  if (it.style !== 'skirt') return;
+  const grp = new THREE.Group();
+  grp.add(lathe(skirtProfiles.tutuBottom, pantsTrimMats[i]));
+  grp.add(lathe(skirtProfiles.tutuTop, pantsSkirtMats[i]));
+  grp.visible = false;
+  body.add(grp);
+  pantsSkirts[i] = grp;
+});
+
 // tiara for the princess gown
 const tiara = new THREE.Group();
 const tiaraMat = mat('#ffd23f', { metalness: 0.5, roughness: 0.3 });
@@ -167,6 +208,7 @@ export function applyOutfit() {
   Object.entries(skirts).forEach(([i, g]) => { g.visible = wearingDress && Number(i) === d; });
   tiara.visible = wearingDress && OUTFITS.dresses[d].style === 'gown';
   const p = OUTFITS.pants[look.pants];
+  Object.entries(pantsSkirts).forEach(([i, g]) => { g.visible = !wearingDress && Number(i) === look.pants; });
   hips.visible = !wearingDress;
   hips.material = pantsMats[look.pants];
   const sh = OUTFITS.shoes[look.shoes];
