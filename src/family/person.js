@@ -6,10 +6,11 @@
 // look = {
 //   skin, hair: colour, hairStyle: 'short' | 'bob',
 //   top: shirt or dress colour, dress: true for a dress (skirt to the knee, bare legs),
+//   flowers: colour of little flowers printed on the top/dress (optional),
 //   pants: trouser colour (no dress), shoes: colour, lashes: true for eyelashes, scale,
 // }
 import * as THREE from 'three';
-import { mat, mesh, rbox } from '../core/helpers.js';
+import { mat, mesh, rbox, canvasTex } from '../core/helpers.js';
 
 const HEAD_Y = 1.58, HEAD_R = 0.22;
 const HIP_Y = 0.86;
@@ -42,6 +43,22 @@ const eyeMat = mat('#2a1a22', { roughness: 0.3 });
 const whiteMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
 const cheekMat = new THREE.MeshBasicMaterial({ color: '#ff9aa8', transparent: true, opacity: 0.35, depthWrite: false });
 const blobMat = new THREE.MeshBasicMaterial({ color: '#5a3d6b', transparent: true, opacity: 0.16, depthWrite: false });
+
+/** Cloth in colour `base` with little five-petal flowers in colour `petal`, tiled `repeat` times. */
+function flowerCloth(base, petal, repeat) {
+  const map = canvasTex([128, 128], (g, w) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, w);
+    [[32, 34, 1], [96, 96, 0.85], [92, 26, 0.7], [30, 100, 0.75]].forEach(([x, y, s]) => {
+      g.fillStyle = petal;
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        g.beginPath(); g.arc(x + Math.cos(a) * 10 * s, y + Math.sin(a) * 10 * s, 7.5 * s, 0, Math.PI * 2); g.fill();
+      }
+      g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(x, y, 5 * s, 0, Math.PI * 2); g.fill();
+    });
+  }, repeat);
+  return new THREE.MeshStandardMaterial({ map, roughness: 0.8 });
+}
 
 /** A point on the head's surface (x, y from its centre, looking at the face) and its outward normal. */
 function onHead(x, y, lift = 0) {
@@ -127,7 +144,7 @@ export function buildPerson(look) {
   const neck = mesh(G.neck, skin);
   neck.position.y = 1.4;
   body.add(neck);
-  const torso = mesh(G.torso, topMat);
+  const torso = mesh(G.torso, look.flowers ? flowerCloth(look.top, look.flowers, [3, 1.5]) : topMat);
   torso.position.y = 1.08;
   body.add(torso);
   const shoulders = mesh(G.shoulders, topMat);
@@ -135,7 +152,7 @@ export function buildPerson(look) {
   shoulders.position.y = 1.36;
   body.add(shoulders);
   if (look.dress) {
-    const skirt = mesh(G.skirt, topMat);
+    const skirt = mesh(G.skirt, look.flowers ? flowerCloth(look.top, look.flowers, [5, 1.3]) : topMat);
     skirt.position.y = 0.6;
     body.add(skirt);
   } else {
