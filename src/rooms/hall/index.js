@@ -5,6 +5,7 @@ import { world } from '../../core/engine.js';
 import { setRoomBounds } from '../../nav/nav.js';
 import { placeGirl } from '../../girl/girl.js';
 import { placeDoor } from '../../objects/door.js';
+import { placePets } from '../../pets/index.js';
 import { ROOM, HALF_W, buildShell } from './shell.js';
 import { buildFurniture } from './furniture.js';
 
@@ -19,6 +20,9 @@ export function buildHall() {
   placeDoor(room, -HALF_W, 1.4, Math.PI / 2, 'living', '#ffd36e');
   placeDoor(room, -HALF_W, -1.1, Math.PI / 2, 'bedroom', '#ffb3d1', 'MILA');
   placeDoor(room, -0.9, -ROOM, 0, 'bathroom', '#c9b2ff');
+
+  // the dogs can come in here (they go between rooms through the hall)
+  placePets(room, 'hall');
 
   placeGirl(new THREE.Vector3(0, 0, 1.6), Math.PI);
   return room;
