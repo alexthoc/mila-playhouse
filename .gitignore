@@ -3,3 +3,5 @@ node_modules/
 game.js
 # Alex's local test coins (window.MILA_COINS_LOCAL = 999;). Never commit or publish it
 coins-local.js
+# written by GitHub Actions on main (window.MILA_VERSION = '1.2';). Never commit it
+version.js
