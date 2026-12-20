@@ -129,6 +129,24 @@ export function buildDog(look) {
     head.add(ear);
   });
 
+  // a little elf hat (look.hat), worn tilted between the ears
+  if (look.hat) {
+    const hat = new THREE.Group();
+    const red = mat(look.hat, { roughness: 0.85 });
+    const white = mat('#ffffff', { roughness: 0.95 });
+    const brim = mesh(new THREE.TorusGeometry(0.068, 0.02, 8, 20), white);
+    brim.rotation.x = Math.PI / 2;
+    const cone = mesh(new THREE.ConeGeometry(0.075, 0.16, 12), red);
+    cone.position.y = 0.08;
+    const tip = mesh(new THREE.ConeGeometry(0.03, 0.08, 8), red);
+    tip.position.set(0.025, 0.175, 0); tip.rotation.z = -0.9;
+    const pom = mesh(new THREE.SphereGeometry(0.025, 10, 8), white);
+    pom.position.set(0.065, 0.19, 0);
+    hat.add(brim, cone, tip, pom);
+    hat.position.set(0, 0.085, -0.01); hat.rotation.set(-0.15, 0, 0.2);
+    head.add(hat);
+  }
+
   // soft shadow
   const blob = new THREE.Mesh(new THREE.CircleGeometry(0.3, 24), new THREE.MeshBasicMaterial({ color: '#5a3d6b', transparent: true, opacity: 0.16, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2;

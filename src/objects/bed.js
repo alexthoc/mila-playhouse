@@ -39,24 +39,44 @@ const hbMat = mat('#d9c2ff');
 const hb = mesh(new THREE.ExtrudeGeometry(hbShape, { depth: 0.1, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 4 }), hbMat);
 hb.position.set(0, 0.1, -1.16);
 headboard.add(hb);
-const teddy = new THREE.Group();
-const fur = mat('#c98f5d');
-const tBody = mesh(new THREE.SphereGeometry(0.13, 20, 16), fur); tBody.scale.set(1, 1.1, 0.9); tBody.position.y = 0.13;
-const tHead = mesh(new THREE.SphereGeometry(0.1, 20, 16), fur); tHead.position.y = 0.32;
-const tEarL = mesh(new THREE.SphereGeometry(0.04, 12, 10), fur); tEarL.position.set(-0.075, 0.4, 0);
-const tEarR = tEarL.clone(); tEarR.position.x = 0.075;
-const tSnout = mesh(new THREE.SphereGeometry(0.045, 12, 10), '#f1d3b0'); tSnout.position.set(0, 0.3, 0.085);
-const tNose = mesh(new THREE.SphereGeometry(0.016, 8, 8), '#3b2a22'); tNose.position.set(0, 0.315, 0.128);
-const tEyeL = mesh(new THREE.SphereGeometry(0.013, 8, 8), '#2b1d17'); tEyeL.position.set(-0.04, 0.345, 0.085);
-const tEyeR = tEyeL.clone(); tEyeR.position.x = 0.04;
-const bow = mesh(new THREE.TorusGeometry(0.035, 0.015, 8, 16), '#5ac8fa'); bow.position.set(0, 0.235, 0.07);
-teddy.add(tBody, tHead, tEarL, tEarR, tSnout, tNose, tEyeL, tEyeR, bow);
-teddy.position.set(0.3, 0.68, -0.5);
-teddy.rotation.y = -0.5;
-bed.add(bedBase, ...legs, mattress, duvet, fold, pillow, headboard, teddy);
+// a little Christmas elf in red sitting on the pillow: pointy hat with a pompom, white fluffy trim, pointy ears and shoes
+const elf = new THREE.Group();
+const elfRed = mat('#e0312f');
+const elfWhite = mat('#ffffff');
+const elfSkin = mat('#ffd9bf');
+const eBody = mesh(new THREE.SphereGeometry(0.12, 18, 14), elfRed); eBody.scale.set(1, 1.15, 0.9); eBody.position.y = 0.13;
+const eBelt = mesh(new THREE.TorusGeometry(0.105, 0.022, 8, 20), '#2f2f3a'); eBelt.rotation.x = Math.PI / 2; eBelt.position.y = 0.12;
+const eBuckle = rbox(0.045, 0.04, 0.02, 0.008, '#ffd23f'); eBuckle.position.set(0, 0.12, 0.115);
+const eCollar = mesh(new THREE.TorusGeometry(0.06, 0.025, 8, 18), elfWhite); eCollar.rotation.x = Math.PI / 2; eCollar.position.y = 0.245;
+const eHead = mesh(new THREE.SphereGeometry(0.095, 20, 16), elfSkin); eHead.position.y = 0.33;
+const eEarL = mesh(new THREE.ConeGeometry(0.028, 0.09, 8), elfSkin); eEarL.position.set(-0.1, 0.34, 0); eEarL.rotation.z = 1.2;
+const eEarR = mesh(new THREE.ConeGeometry(0.028, 0.09, 8), elfSkin); eEarR.position.set(0.1, 0.34, 0); eEarR.rotation.z = -1.2;
+const eBrim = mesh(new THREE.TorusGeometry(0.085, 0.024, 8, 20), elfWhite); eBrim.rotation.x = Math.PI / 2; eBrim.position.y = 0.395;
+const eHat = mesh(new THREE.ConeGeometry(0.088, 0.22, 14), elfRed); eHat.position.set(0.015, 0.5, -0.01); eHat.rotation.z = -0.25;
+const ePom = mesh(new THREE.SphereGeometry(0.03, 12, 10), elfWhite); ePom.position.set(0.045, 0.61, -0.015);
+const eEyeL = mesh(new THREE.SphereGeometry(0.012, 8, 8), '#2b1d17'); eEyeL.position.set(-0.035, 0.345, 0.085);
+const eEyeR = eEyeL.clone(); eEyeR.position.x = 0.035;
+const eCheekL = mesh(new THREE.SphereGeometry(0.016, 8, 8), '#ff9fb0'); eCheekL.position.set(-0.055, 0.315, 0.075);
+const eCheekR = eCheekL.clone(); eCheekR.position.x = 0.055;
+const eNose = mesh(new THREE.SphereGeometry(0.014, 8, 8), '#ffb79a'); eNose.position.set(0, 0.325, 0.095);
+const eArms = [-1, 1].map((sd) => {
+  const a = mesh(new THREE.CapsuleGeometry(0.03, 0.09, 4, 8), elfRed); a.position.set(sd * 0.115, 0.15, 0.03); a.rotation.set(0.4, 0, sd * 0.5);
+  const h = mesh(new THREE.SphereGeometry(0.028, 10, 8), elfWhite); h.position.set(sd * 0.145, 0.095, 0.065);
+  return [a, h];
+}).flat();
+const eLegs = [-1, 1].map((sd) => {
+  const l = mesh(new THREE.CapsuleGeometry(0.032, 0.1, 4, 8), '#3fa45a'); l.position.set(sd * 0.05, 0.04, 0.1); l.rotation.x = Math.PI / 2;
+  const sh = mesh(new THREE.ConeGeometry(0.032, 0.09, 10), '#3fa45a'); sh.position.set(sd * 0.05, 0.06, 0.2); sh.rotation.x = 1.0;
+  const bell = mesh(new THREE.SphereGeometry(0.015, 8, 8), '#ffd23f'); bell.position.set(sd * 0.05, 0.09, 0.245);
+  return [l, sh, bell];
+}).flat();
+elf.add(eBody, eBelt, eBuckle, eCollar, eHead, eEarL, eEarR, eBrim, eHat, ePom, eEyeL, eEyeR, eCheekL, eCheekR, eNose, ...eArms, ...eLegs);
+elf.position.set(0.3, 0.68, -0.5);
+elf.rotation.y = -0.5;
+bed.add(bedBase, ...legs, mattress, duvet, fold, pillow, headboard, elf);
 
-// The blanket and teddy in three poses: made (as the room starts), turned back (so she can get in)
-// and tucked in (puffed up over her, teddy cuddled up next to her head). All in bed-local units.
+// The blanket and elf in three poses: made (as the room starts), turned back (so she can get in)
+// and tucked in (puffed up over her, elf cuddled up next to her head). All in bed-local units.
 const POSES = {
   made: { dz: 0.38, dy: 0.6, sy: 1, sz: 1, fz: -0.3, fy: 0.64, tx: 0.3, ty: 0.68, tz: -0.5, try: -0.5, trx: 0 },
   open: { dz: 0.86, dy: 0.66, sy: 1.6, sz: 0.34, fz: 0.6, fy: 0.74, tx: 0.3, ty: 0.68, tz: -0.5, try: -0.5, trx: 0 },
@@ -67,7 +87,7 @@ function setPose(p) {
   pose = p;
   duvet.position.set(0, p.dy, p.dz); duvet.scale.set(1, p.sy, p.sz);
   fold.position.set(0, p.fy, p.fz);
-  teddy.position.set(p.tx, p.ty, p.tz); teddy.rotation.set(p.trx, p.try, 0);
+  elf.position.set(p.tx, p.ty, p.tz); elf.rotation.set(p.trx, p.try, 0);
 }
 function blendTo(target, dur) {
   const from = { ...pose };
