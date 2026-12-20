@@ -9,6 +9,7 @@ export const OUTFITS = {
     { id: 'rainbow', name: 'Rainbow Tee', color: '#ffffff', color2: '#ffffff', pattern: 'rainbow' },
     { id: 'daisy', name: 'Daisy Top', color: '#9fd8ff', color2: '#ffffff', pattern: 'flower' },
     { id: 'elftop', name: 'Elf Top', color: '#e0312f', color2: '#ffffff', pattern: 'elf' },
+    { id: 'pjtop', name: 'Moon Pajama Top', color: '#a9b8f5', color2: '#fff3b0', pattern: 'moons' },
   ],
   pants: [
     { id: 'jeans', name: 'Blue Jeans', color: '#4f78d1', style: 'long' },
@@ -17,6 +18,7 @@ export const OUTFITS = {
     { id: 'tutu', name: 'Pink Tutu', color: '#ff9fc4', color2: '#ffd6e7', style: 'skirt' },
     { id: 'starry', name: 'Starry Leggings', color: '#3f4a9e', color2: '#ffe066', style: 'slim', pattern: 'stars' },
     { id: 'elfstripes', name: 'Elf Stripes', color: '#2f9e5b', color2: '#ffffff', style: 'slim', pattern: 'candy' },
+    { id: 'pjpants', name: 'Moon Pajama Pants', color: '#a9b8f5', color2: '#fff3b0', style: 'long', pattern: 'moons' },
   ],
   dresses: [
     { id: 'princess', name: 'Princess Gown', color: '#c3a2ff', color2: '#f4e9ff', style: 'gown' },

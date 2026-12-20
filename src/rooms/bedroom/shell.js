@@ -1,4 +1,4 @@
-// The bedroom's walls, floor, window and fairy lights.
+// The bedroom's walls, floor, window (with its curtain rod) and fairy lights.
 import * as THREE from 'three';
 import { mat, mesh, rbox, canvasTex, starPath } from '../../core/helpers.js';
 import { onTick } from '../../core/loop.js';
@@ -114,19 +114,7 @@ export function buildShell(room) {
   const mullV = rbox(0.06, 1.2, 0.08, 0.02, fw); mullV.position.z = 0.03;
   const mullH = rbox(1.35, 0.06, 0.08, 0.02, fw); mullH.position.z = 0.03;
   windowGroup.add(frameT, frameB, frameL, frameR, mullV, mullH);
-  // curtains
-  const curtainMat = mat('#ff9ec4', { side: THREE.DoubleSide });
-  function curtain(x) {
-    const pts = [];
-    const geo = new THREE.PlaneGeometry(0.42, 1.55, 16, 1);
-    const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 22) * 0.035);
-    geo.computeVertexNormals();
-    const m = mesh(geo, curtainMat);
-    m.position.set(x, -0.08, 0.16);
-    return m;
-  }
-  windowGroup.add(curtain(-0.86), curtain(0.86));
+  // the curtains themselves are in objects/curtains.js (she can open and close them)
   const rod = mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.1, 12), '#f3d27a');
   rod.rotation.z = Math.PI / 2; rod.position.set(0, 0.72, 0.18);
   windowGroup.add(rod);
