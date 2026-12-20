@@ -1,4 +1,4 @@
-// The living room: a couch to sit on and a TV to watch, plus the door back to the bedroom.
+// The living room: a couch to sit on and a TV to watch, plus the door to the hall.
 import * as THREE from 'three';
 import { world } from '../../core/engine.js';
 import { setRoomBounds } from '../../nav/nav.js';
@@ -20,8 +20,7 @@ export function buildLivingRoom() {
   // things she can use (one line each)
   placeTV(room, -ROOM + 0.01, 1.6, 0.45, Math.PI / 2);
   placeCouch(room, 1.15, -0.55, -1.25);
-  placeDoor(room, 1.9, -ROOM, 0, 'bedroom', '#ffb3d1');
-  placeDoor(room, -ROOM, 2.0, Math.PI / 2, 'hall', '#ffd36e');
+  placeDoor(room, 1.9, -ROOM, 0, 'hall', '#ffd36e');
 
   // the dogs can come in here
   placePets(room, 'living');
