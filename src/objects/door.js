@@ -86,12 +86,35 @@ const glimpseTex = canvasTex([64, 128], (g, w, h) => {
   g.fillStyle = grd; g.fillRect(0, 0, w, h);
 });
 
+// a word in chunky letters, each a different colour, on the door's top panel
+const LETTER_COLS = ['#ff5f98', '#9b7bff', '#3fb6f0', '#ffb020', '#4cc47a'];
+function nameSign(word) {
+  const tex = canvasTex([256, 128], (g, w, h) => {
+    g.font = `900 ${word.length > 4 ? 76 : 104}px "Arial Rounded MT Bold", "Trebuchet MS", sans-serif`;
+    g.textBaseline = 'middle';
+    g.lineJoin = 'round';
+    const widths = [...word].map((c) => g.measureText(c).width);
+    const gap = 4;
+    let x = (w - widths.reduce((a, b) => a + b + gap, -gap)) / 2;
+    [...word].forEach((c, i) => {
+      const y = h / 2 + (i % 2 ? 6 : -6); // a little bounce
+      g.lineWidth = 12; g.strokeStyle = '#ffffff'; g.strokeText(c, x, y);
+      g.fillStyle = LETTER_COLS[i % LETTER_COLS.length]; g.fillText(c, x, y);
+      x += widths[i] + gap;
+    });
+  });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.38), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.8 }));
+  sign.position.set(DOOR_W / 2, DOOR_H - 0.5, 0.068);
+  return sign;
+}
+
 /**
  * Put a door on a wall at (x, z). rotY is the way it faces into the room:
  * 0 = on the back wall facing +z, Math.PI / 2 = on the left wall facing +x.
  * to: the room it leads to. color: the door's colour.
+ * name: optional word painted on the door in rainbow letters (e.g. 'MILA'), in place of the heart.
  */
-export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff') {
+export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '') {
   const door = new THREE.Group();
   const frameCol = '#ffffff';
   const top = rbox(DOOR_W + 0.24, 0.14, 0.1, 0.04, frameCol); top.position.set(0, DOOR_H + 0.07, 0.05);
@@ -114,7 +137,7 @@ export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff') {
   const heart = mesh(new THREE.ExtrudeGeometry(heartShape, { depth: 0.02, bevelEnabled: false }), '#ff74a6');
   heart.position.set(DOOR_W / 2, DOOR_H - 0.5, 0.06);
   const knob = mesh(new THREE.SphereGeometry(0.04, 14, 10), '#ffd23f'); knob.position.set(DOOR_W - 0.12, 0.98, 0.09);
-  hinge.add(leaf, panelTop, panelBot, heart, knob);
+  hinge.add(leaf, panelTop, panelBot, name ? nameSign(name) : heart, knob);
   door.add(hinge);
   const mat = new THREE.Mesh(new THREE.CircleGeometry(0.42, 32), new THREE.MeshStandardMaterial({ color: '#ffd1e4', roughness: 1 }));
   mat.rotation.x = -Math.PI / 2; mat.scale.set(1.2, 0.7, 1); mat.position.set(0, 0.012, 0.42);
