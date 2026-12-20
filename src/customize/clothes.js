@@ -88,6 +88,7 @@ const skirtProfiles = {
   gown: [[0.16, 0.6], [0.2, 0.5], [0.28, 0.35], [0.38, 0.18], [0.44, 0.08], [0.43, 0.05]],
   dots: [[0.16, 0.6], [0.21, 0.5], [0.29, 0.38], [0.35, 0.29], [0.34, 0.27]],
   elf: [[0.16, 0.6], [0.21, 0.5], [0.29, 0.38], [0.35, 0.3], [0.34, 0.28]],
+  nightie: [[0.16, 0.6], [0.2, 0.5], [0.26, 0.36], [0.31, 0.2], [0.3, 0.18]],
   tieredTop: [[0.16, 0.6], [0.22, 0.5], [0.3, 0.41], [0.29, 0.39]],
   tieredBottom: [[0.25, 0.45], [0.3, 0.38], [0.37, 0.28], [0.36, 0.26]],
   rainbow: [[0.16, 0.6], [0.21, 0.5], [0.3, 0.37], [0.37, 0.27], [0.36, 0.25]],
@@ -167,6 +168,7 @@ function fabricTexture(item, kind) {
         for (let i = 0; i < 40; i++) starPath(g, (i * 71) % w, (i * 43) % h, 3 + (i % 3));
       }
       if (item.style === 'rainbow') rainbowBands(g, w, h, true);
+      if (item.style === 'nightie') moonPrint(g, w, h, item);
       if (item.style === 'tiered') {
         g.fillStyle = item.color2;
         for (let x = 0; x < w; x += 24) { g.beginPath(); g.arc(x + 12, h, 12, Math.PI, 0); g.fill(); }
@@ -212,6 +214,12 @@ OUTFITS.dresses.forEach((it, i) => {
     const buckle = rbox(0.08, 0.06, 0.03, 0.01, mat('#ffd23f', { metalness: 0.4, roughness: 0.35 }));
     buckle.position.set(0, 0.58, 0.18);
     grp.add(hem, buckle);
+  }
+  if (it.style === 'nightie') {
+    // soft white frill around the hem
+    const frill = mesh(new THREE.TorusGeometry(0.305, 0.022, 8, 40), mat('#ffffff', { roughness: 0.95 }));
+    frill.rotation.x = Math.PI / 2; frill.position.y = 0.19;
+    grp.add(frill);
   }
   // waist sash
   const sashMat = it.style === 'gown' ? mat('#ffd23f', { metalness: 0.3, roughness: 0.4 }) : it.style === 'elf' ? mat('#2f2f3a') : mat('#ffffff');

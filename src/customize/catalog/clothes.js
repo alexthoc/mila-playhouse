@@ -27,6 +27,7 @@ export const OUTFITS = {
     { id: 'rainbowdress', name: 'Rainbow Dress', color: '#ff7a9c', color2: '#ffffff', style: 'rainbow' },
     { id: 'snow', name: 'Snow Princess', color: '#8fd0ff', color2: '#eef8ff', style: 'gown' },
     { id: 'elfdress', name: 'Elf Dress', color: '#e0312f', color2: '#ffffff', style: 'elf' },
+    { id: 'nightie', name: 'Moon Nightie', color: '#ffb3d1', color2: '#fff3b0', style: 'nightie' },
   ],
   shoes: [
     { id: 'sneakers', name: 'Pink Sneakers', color: '#ff74a6', style: 'sneaker' },

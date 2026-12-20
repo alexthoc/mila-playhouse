@@ -48,6 +48,7 @@ export function svgFor(kind, item) {
     if (st === 'gown') deco = `<rect x="36" y="38" width="28" height="5" rx="2" fill="#ffd23f"/>` + [[40, 60], [58, 66], [48, 78], [30, 84], [68, 84]].map(([x, y]) => `<polygon points="${x},${y - 4} ${x + 1.5},${y - 1} ${x + 4},${y} ${x + 1.5},${y + 1} ${x},${y + 4} ${x - 1.5},${y + 1} ${x - 4},${y} ${x - 1.5},${y - 1}" fill="#fff"/>`).join('');
     if (st === 'rainbow') deco = `<clipPath id="rbclip"><path d="M36 38 Q28 46 14 88 H86 Q72 46 64 38 Z"/></clipPath><g clip-path="url(#rbclip)">${RAINBOW.map((rc, i) => `<rect x="0" y="${38 + i * 9}" width="100" height="10" fill="${rc}"/>`).join('')}</g>`;
     if (st === 'elf') deco = `<rect x="36" y="36" width="28" height="6" fill="#2f2f3a"/><rect x="45" y="34" width="10" height="10" rx="2" fill="#ffd23f"/><path d="M12 84 Q50 94 88 84 L88 92 Q50 100 12 92 Z" fill="${c2}"/>`;
+    if (st === 'nightie') deco = moonsSvg([[44, 50], [58, 60], [38, 72], [62, 78], [50, 84], [28, 84], [72, 66]], c, c2) + `<path d="M14 86 Q50 96 86 86" stroke="#fff" stroke-width="5" fill="none"/>`;
     if (st === 'tiered') deco = `<path d="M22 70 Q30 64 38 70 Q46 64 54 70 Q62 64 70 70 Q78 64 82 70 L90 92 H10 Z" fill="${c2}"/>`;
     const hem = st === 'gown' ? 'H8' : 'H14';
     const bottom = st === 'gown' ? '94' : '88';
