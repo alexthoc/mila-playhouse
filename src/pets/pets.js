@@ -282,6 +282,7 @@ async function pet(dog) {
   await tween(0.35, (k) => { petPose.k = k; });
   const at = worldPos(dog);
   floatHearts(new THREE.Vector3(at.x, 0.78 * (dog.root.scale.x || 1), at.z), 5);
+  sfx(happyGrowl(dog.root.scale.x || 1));
   await tween(1.8, (k) => { petPose.stroke = k * 3; }, (t) => t);
   await tween(0.35, (k) => { petPose.k = 1 - k; });
   girlBody.rotation.x = 0;
@@ -391,6 +392,33 @@ export function bark(size = 1) {
       o.start(at); o.stop(at + 0.2);
       noise(ctx, out, at, { gain: 0.06, decay: 0.06, filter: { type: 'bandpass', freq: 1300, q: 1.2 } });
     }
+  };
+}
+/** A soft, happy grumble while she's petted: a low rumbly purr that wobbles up and down. */
+export function happyGrowl(size = 1) {
+  const p = 1 / size;
+  return (ctx, out, t) => {
+    const len = 1.5;
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(95 * p, t);
+    o.frequency.linearRampToValueAtTime(130 * p, t + 0.5);
+    o.frequency.linearRampToValueAtTime(105 * p, t + 0.9);
+    o.frequency.linearRampToValueAtTime(140 * p, t + 1.2);
+    o.frequency.linearRampToValueAtTime(90 * p, t + len);
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 520; f.Q.value = 3;
+    // the rumble: the volume flutters about 22 times a second
+    const rumble = ctx.createGain();
+    rumble.gain.value = 0.5;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 22;
+    const depth = ctx.createGain();
+    depth.gain.value = 0.45;
+    lfo.connect(depth).connect(rumble.gain);
+    o.connect(f).connect(rumble).connect(envelope(ctx, t, { gain: 0.3, attack: 0.25, hold: 0.8, decay: 0.45 })).connect(out);
+    o.start(t); lfo.start(t);
+    o.stop(t + len + 0.1); lfo.stop(t + len + 0.1);
   };
 }
 let barkIn = rand(...BARK);
