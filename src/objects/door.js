@@ -55,6 +55,21 @@ const ICONS = {
     rr(g, -48, 26, 96, 22, 8); g.fill(); // seat
     g.fillStyle = '#c98f5d'; g.fillRect(-60, 52, 8, 12); g.fillRect(52, 52, 8, 12);
   },
+  bathroom(g) {
+    // a bath full of bubbles with a rubber duck
+    g.fillStyle = '#ffffff';
+    [[-40, -10, 20], [-16, -22, 24], [12, -16, 20], [36, -6, 16], [-56, 6, 12]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); });
+    g.strokeStyle = '#9fd8ff'; g.lineWidth = 4;
+    [[52, -40, 9], [64, -62, 6], [-30, -56, 7]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); });
+    g.fillStyle = '#ffd23f';
+    g.beginPath(); g.ellipse(26, -26, 18, 12, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(38, -42, 10, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ff8c42'; g.beginPath(); g.moveTo(46, -44); g.lineTo(58, -40); g.lineTo(46, -37); g.fill();
+    g.fillStyle = '#333'; g.beginPath(); g.arc(40, -45, 2.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#7cc4f2';
+    g.beginPath(); g.moveTo(-72, 0); g.lineTo(72, 0); g.quadraticCurveTo(68, 46, 40, 46); g.lineTo(-40, 46); g.quadraticCurveTo(-68, 46, -72, 0); g.fill();
+    g.fillStyle = '#ffd23f'; g.fillRect(-50, 44, 10, 14); g.fillRect(40, 44, 10, 14);
+  },
   kitchen(g) {
     // a cupcake with a cherry on top
     g.fillStyle = '#9fd8ff';

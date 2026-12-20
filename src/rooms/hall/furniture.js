@@ -54,8 +54,7 @@ function wallLamp(room, x, z, rotY) {
 }
 
 export function buildFurniture(room) {
-  // the doors that don't lead anywhere yet (the left wall's doors are real ones, in index.js)
-  sideDoor(room, -0.9, -ROOM, 0, '#c9b2ff');
+  // all four doors are real ones now, in index.js
 
   // long runner rug down the middle
   const runnerTex = canvasTex([128, 512], (g, w, h) => {

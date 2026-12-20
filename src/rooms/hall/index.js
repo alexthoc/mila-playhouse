@@ -20,6 +20,7 @@ export function buildHall() {
   placeDoor(room, -HALF_W, 1.4, Math.PI / 2, 'living', '#ffd36e');
   placeDoor(room, 1.2, -ROOM, 0, 'kitchen', '#a8e2c4');
   placeDoor(room, -HALF_W, -1.1, Math.PI / 2, 'bedroom', '#ffb3d1', 'MILA');
+  placeDoor(room, -0.9, -ROOM, 0, 'bathroom', '#c9b2ff');
 
   // the dogs can come in here (they go between rooms through the hall)
   placePets(room, 'hall');
