@@ -22,6 +22,7 @@ export function buildLivingRoom() {
   placeCouch(room, 1.15, -0.55, -1.25);
   placeDoor(room, 1.9, -ROOM, 0, 'bedroom', '#ffb3d1');
   placeDoor(room, -ROOM, -1.4, Math.PI / 2, 'kitchen', '#a8e2c4');
+  placeDoor(room, -ROOM, 2.0, Math.PI / 2, 'hall', '#ffd36e');
 
   // the dogs can come in here
   placePets(room, 'living');
