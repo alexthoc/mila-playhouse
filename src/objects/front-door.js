@@ -12,6 +12,7 @@ import { burst } from '../core/sparkles.js';
 import { game } from '../core/state.js';
 import { registerStation, closeStation } from '../core/stations.js';
 import { goToRoom, arrivalFrom } from '../core/rooms.js';
+import { drive } from './car-trip.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, walkTo, turnTo, hop } from '../girl/girl.js';
 import { ui, registerPanel } from '../ui/panel.js';
@@ -128,7 +129,8 @@ async function goOut(place) {
   girl.visible = false;
   await shutDoor();
   if (place.room) {
-    // off to a real place: fade over there, where she comes in at its door
+    // off to a real place: the car drives her there, then fade to it, where she comes in at its door
+    await drive();
     await goToRoom(place.room);
     girl.visible = true;
     game.state = 'idle';
