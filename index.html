@@ -210,6 +210,8 @@
   @media (min-aspect-ratio: 105/100) {
     #wardrobe.closet #items { grid-template-columns: repeat(3, 1fr); }
   }
+  /* version number, bottom right: just so Alex can tell which build is running */
+  #version { position: fixed; right: 8px; bottom: 6px; z-index: 1; color: #000; font: 12px system-ui, sans-serif; pointer-events: none; user-select: none; -webkit-user-select: none; }
 </style>
 </head>
 <body>
@@ -236,6 +238,10 @@
   <div id="fade"></div>
   <div id="loading">Getting the room ready…</div>
 
+  <div id="version"></div>
+
+  <script src="version.js"></script>
+  <script>document.getElementById('version').textContent = window.MILA_VERSION ? 'v' + window.MILA_VERSION : (window.MILA_LOCAL || 'local');</script>
   <script src="game.js"></script>
 </body>
 </html>

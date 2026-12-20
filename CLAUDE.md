@@ -41,6 +41,9 @@ src/ui/panel.js          the shared side panel. Each feature registers its own m
 src/ui/input.js          taps: object/bubble opens it, floor walks there
 index.html               page + all CSS
 coins-earned.js          coins Mila has earned for chores. Alex edits this by hand; published with the game
+VERSION                  the major version number. Every push to main is released as v<major>.<n> (n counts up, kept as git tags);
+                         bump this by one when an enhancement is done and the next push is v<major>.0. Shown bottom right
+                         (a local build shows "local - <PR number or branch>", written by scripts/local-version.js)
 coins-local.js           (untracked, ignored) testing only: `window.MILA_COINS_LOCAL = 999;` replaces the earned number locally
 ```
 
