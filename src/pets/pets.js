@@ -1,8 +1,8 @@
 // The dogs' day: wander to a cosy spot, sit or lie down (or nap) for a while, sometimes come and sit
-// by Mila, and every ten minutes or so trot off to another room.
+// by Mila, and every three to five minutes trot off to another room.
 //
 // Rooms let the dogs in with placePets(room, id) (one line in the room's index.js, id as in
-// registerRoom). The first call brings the dogs to life in that room. They move between rooms through
+// registerRoom). The first call brings the dogs to life, each in its home room (index.js). They move between rooms through
 // the doors (objects/door.js), into any room that lets them in, or that isn't built yet (rooms are
 // built on Mila's first visit, and pick up the dogs waiting for them when they call placePets).
 // If a room is rebuilt, calling placePets again with the same id moves the dogs over to the new group.
@@ -20,7 +20,7 @@ import { tween, wait } from '../core/tween.js';
 import { buildDog } from './dog.js';
 import { floatHearts } from './hearts.js';
 
-const ROOM_MOVE = [8 * 60, 12 * 60];   // seconds between moving to another room
+const ROOM_MOVE = [3 * 60, 5 * 60];    // seconds between moving to another room
 const REST = [50, 150];                 // seconds settled in one spot
 const WALK_SPEED = 0.85;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -43,10 +43,10 @@ const worldPos = (dog) => roomOf(dog).localToWorld(dog.root.position.clone());
 const toLocal = (dog, p) => roomOf(dog).worldToLocal(p.clone());
 const freeAt = (p) => isFree(...cellOf(p)) && Math.abs(p.x) < NAV.half && Math.abs(p.z) < NAV.half;
 
-/** Let the dogs into a room. The first room to call this is where they start. */
+/** Let the dogs into a room. The first call creates the dogs, each in its home room. */
 export function placePets(room, id, looks) {
   rooms.set(id, room);
-  if (!dogs.length) looks.forEach((look) => makeDog(look, id));
+  if (!dogs.length) looks.forEach((look) => makeDog(look, look.home || id));
   // a rebuilt room: carry the dogs that live there over to the new group
   dogs.filter((d) => d.roomId === id && d.root.parent !== room).forEach((d) => { room.add(d.root); d.checkSpot = true; });
 }
@@ -58,7 +58,8 @@ function makeDog(look, roomId) {
     path: null, done: null, rest: null, needsSpot: true, checkSpot: false, spot: null,
   });
   dog.root.visible = false;
-  rooms.get(roomId).add(dog.root);
+  // a home room that isn't built yet picks the dog up when it calls placePets()
+  if (rooms.has(roomId)) rooms.get(roomId).add(dog.root);
   dogs.push(dog);
   makePettable(dog);
   live(dog);
