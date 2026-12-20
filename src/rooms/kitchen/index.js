@@ -5,6 +5,7 @@ import { setRoomBounds } from '../../nav/nav.js';
 import { placeGirl } from '../../girl/girl.js';
 import { placeFridge } from '../../objects/fridge.js';
 import { placeDoor } from '../../objects/door.js';
+import { placePets } from '../../pets/index.js';
 import { ROOM, buildShell } from './shell.js';
 import { buildFurniture } from './furniture.js';
 
@@ -18,6 +19,9 @@ export function buildKitchen() {
   // things she can use (one line each)
   placeFridge(room, -ROOM + 0.36, -1.85);
   placeDoor(room, -ROOM, 1.35, Math.PI / 2, 'hall', '#a8e2c4');
+
+  // the dogs can come in here
+  placePets(room, 'kitchen');
 
   placeGirl(new THREE.Vector3(-0.3, 0, 1.2), 0.3);
   return room;
