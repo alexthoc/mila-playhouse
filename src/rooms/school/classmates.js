@@ -10,7 +10,7 @@ import { onTick } from '../../core/loop.js';
 import { SEAT_Y } from '../../objects/school-desk.js';
 
 export const HAIR_COLS = ['#e8c15a', '#1d1a1c', '#6b4128']; // blond, black, brown
-const SKINS = ['#f6c9a6', '#f2c09c', '#e8b48e', '#c98d66', '#8d5a3c'];
+const SKINS = ['#f6c9a6', '#f2c09c', '#f8d2b4', '#efbf9e']; // light skin tones, like Mila
 const HEAD_Y = 1.13, HEAD_R = 0.27, HIP_Y = 0.5, SCALE = 1.05;
 
 const G = {
