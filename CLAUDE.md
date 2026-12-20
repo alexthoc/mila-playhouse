@@ -23,7 +23,7 @@ src/core/                shared engine. Change it only in its own small PR (see 
   save.js                load(key, defaults) / save(key, value) in localStorage
   sound.js               sfx(recipe), loopSound(), tone(), noise(): Web Audio sound effects + the mute button
   stations.js            things she can use: registerStation(), the walk-over / panel / done flow
-  coins.js               reward coins: counter top right, coins(), buy(key, price). Earned total comes from /coins.json
+  coins.js               reward coins: counter top right, coins(), buy(key, price). Earned total comes from /coins-earned.js
 src/nav/nav.js           walking grid + pathfinding. Furniture calls addObstacle() / addFootprint()
 src/girl/girl.js         her body, face, walk/idle/blink animation, walkTo, turnTo, hop, twirl
 src/customize/           everything about how she looks
@@ -40,7 +40,7 @@ src/rooms/<room>/        one folder per room: index.js places everything, shell.
 src/ui/panel.js          the shared side panel. Each feature registers its own mode with registerPanel()
 src/ui/input.js          taps: object/bubble opens it, floor walks there
 index.html               page + all CSS
-coins.json               coins Mila has earned for chores. Alex edits this by hand; published with the game
+coins-earned.js          coins Mila has earned for chores. Alex edits this by hand; published with the game
 ```
 
 ## Working in parallel: who owns what

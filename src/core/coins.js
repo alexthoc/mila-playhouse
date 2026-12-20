@@ -1,7 +1,7 @@
 // Coins: Mila's reward money. Alex gives coins for real-life chores, she spends them on locked things in the game.
 //
-// How many she has EARNED comes from coins.json next to index.html, which Alex edits by hand (on GitHub, the
-// Pages build publishes it with the game). It is fetched when the game starts and whenever the game comes back
+// How many she has EARNED comes from coins-earned.js next to index.html, which Alex edits by hand (on GitHub, the
+// Pages build publishes it with the game). It is read when the game starts and whenever the game comes back
 // to the front, so a new coin shows up without a new build. What she SPENT and what she bought are saved on the
 // device. Coins she has = earned - spent.
 //
@@ -11,7 +11,7 @@ import { load, save } from './save.js';
 import { sfx, tone } from './sound.js';
 
 const KEY = 'milas-room-coins-v1';
-// earned: the last number read from coins.json (so it still shows offline); spent; unlocked: keys like 'shirts:popstar'
+// earned: the last number read from coins-earned.js (so it still shows offline); spent; unlocked: keys like 'shirts:popstar'
 const wallet = load(KEY, { earned: 0, spent: 0, unlocked: [] });
 const listeners = [];
 
@@ -36,19 +36,28 @@ export function buy(key, price) {
   return true;
 }
 
-/** Read coins.json again. New coins make the counter jump and jingle. */
-export async function refreshCoins() {
-  try {
-    const res = await fetch('coins.json?t=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) return;
-    const data = await res.json();
-    const earned = Math.max(0, Math.floor(Number(data.earned) || 0));
-    if (earned === wallet.earned) return;
-    const more = earned > wallet.earned;
-    wallet.earned = earned;
-    changed();
-    if (more) { sfx(jingle); bump('earn'); }
-  } catch (e) { /* offline or opened as a file: keep the last known number */ }
+/**
+ * Read coins-earned.js again. It is loaded as a <script> (not fetched), so it also works when index.html is
+ * opened straight from a folder (file://), where browsers block fetch. New coins make the counter jump and jingle.
+ */
+export function refreshCoins() {
+  return new Promise((resolve) => {
+    const tag = document.createElement('script');
+    tag.src = 'coins-earned.js?t=' + Date.now();
+    const done = () => { tag.remove(); resolve(); };
+    tag.onerror = done; // offline: keep the last known number
+    tag.onload = () => {
+      const earned = Math.max(0, Math.floor(Number(window.MILA_COINS_EARNED) || 0));
+      if (earned !== wallet.earned) {
+        const more = earned > wallet.earned;
+        wallet.earned = earned;
+        changed();
+        if (more) { sfx(jingle); bump('earn'); }
+      }
+      done();
+    };
+    document.head.appendChild(tag);
+  });
 }
 refreshCoins();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshCoins(); });
@@ -104,7 +113,7 @@ window.__milasCoins = {
   get coins() { return coins(); },
   get wallet() { return wallet; },
   refresh: refreshCoins,
-  /** pretend coins.json says `n` */
+  /** pretend coins-earned.js says `n` */
   setEarned(n) { wallet.earned = n; changed(); },
   buy,
 };
