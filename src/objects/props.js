@@ -6,6 +6,7 @@ import { world } from '../core/engine.js';
 import { tween } from '../core/tween.js';
 import { girl } from '../girl/girl.js';
 import { sfx, tone } from '../core/sound.js';
+import { cheerUp } from '../core/mood.js';
 
 const glowTex = canvasTex([128, 128], (g, w) => {
   const grd = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
@@ -64,6 +65,7 @@ export function tinkle(ctx, out, t) {
  */
 export function floatSmiley() {
   sfx(tinkle);
+  cheerUp(); // the smiley is the 'well done' moment: it lifts her mood bar
   const m = new THREE.SpriteMaterial({ map: smileyTex, transparent: true, depthWrite: false });
   const s = new THREE.Sprite(m);
   s.renderOrder = 9;

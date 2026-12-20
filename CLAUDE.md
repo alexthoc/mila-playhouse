@@ -24,6 +24,7 @@ src/core/                shared engine. Change it only in its own small PR (see 
   sound.js               sfx(recipe), loopSound(), tone(), noise(): Web Audio sound effects + the mute button
   stations.js            things she can use: registerStation(), the walk-over / panel / done flow
   coins.js               reward coins: counter top right, coins(), buy(key, price). Earned total comes from /coins-earned.js
+  mood.js                her mood face + bar top left: cheerUp() / lowerMood(); floatSmiley() cheers her up, it drifts down slowly
 src/nav/nav.js           walking grid + pathfinding. Furniture calls addObstacle() / addFootprint()
 src/girl/girl.js         her body, face, walk/idle/blink animation, walkTo, turnTo, hop, twirl
 src/customize/           everything about how she looks
