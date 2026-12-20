@@ -1,17 +1,34 @@
-// A door to another room. Tap it (or its bubble, which shows a picture of the room it leads to):
-// she walks over, the door swings open, and the game fades into the other room, where she
-// appears at that room's door back. Doors stand flat against a wall.
+// A door to another room. Tap it: she walks over, the door swings open, and the game fades into
+// the other room, where she appears at that room's door back. Doors stand flat against a wall.
+// A door she has never been through has a small bubble with a picture of the room it leads to
+// (and gently glows). Once she has gone through it (either way), it's just a door.
 import * as THREE from 'three';
 import { mesh, rbox, canvasTex, heartPath, starPath } from '../core/helpers.js';
 import { tween, wait } from '../core/tween.js';
 import { burst } from '../core/sparkles.js';
-import { registerStation } from '../core/stations.js';
+import { registerStation, stations } from '../core/stations.js';
+import { load, save } from '../core/save.js';
 import { goToRoom, arrivalFrom, currentRoom } from '../core/rooms.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, hop } from '../girl/girl.js';
-import { makeBadge, makeGlow } from './props.js';
+import { makeBadge } from './props.js';
 
 const DOOR_W = 0.86, DOOR_H = 1.95;
+
+// doors she has been through, saved: a door counts for both its sides ('bedroom|hall')
+const SAVE_KEY = 'milas-room-doors-v1';
+const used = load(SAVE_KEY, { used: [] });
+const pairKey = (a, b) => [a, b].sort().join('|');
+const isUsed = (a, b) => used.used.includes(pairKey(a, b));
+// every door placed so far, so both sides lose their bubble together
+const doors = [];
+function markUsed(a, b) {
+  const key = pairKey(a, b);
+  if (used.used.includes(key)) return;
+  used.used.push(key);
+  save(SAVE_KEY, used);
+  doors.filter((d) => d.key === key).forEach((d) => d.plain());
+}
 
 // rounded rectangle path (canvas roundRect isn't in older iPad Safari)
 function rr(g, x, y, w, h, r) {
@@ -154,9 +171,6 @@ export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '') 
   const knob = mesh(new THREE.SphereGeometry(0.04, 14, 10), '#ffd23f'); knob.position.set(DOOR_W - 0.12, 0.98, 0.09);
   hinge.add(leaf, panelTop, panelBot, name ? nameSign(name) : heart, knob);
   door.add(hinge);
-  const mat = new THREE.Mesh(new THREE.CircleGeometry(0.42, 32), new THREE.MeshStandardMaterial({ color: '#ffd1e4', roughness: 1 }));
-  mat.rotation.x = -Math.PI / 2; mat.scale.set(1.2, 0.7, 1); mat.position.set(0, 0.012, 0.42);
-  door.add(mat);
   door.position.set(x, 0, z);
   door.rotation.y = rotY;
   parent.add(door);
@@ -165,23 +179,39 @@ export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '') 
   const spot = door.position.clone().addScaledVector(fwd, 0.62);
   // a thin footprint so nothing walks through the frame
   addFootprint(door.position, { x: [-Math.abs(fwd.z) * 0.55 - 0.02, Math.abs(fwd.z) * 0.55 + 0.02], z: [-Math.abs(fwd.x) * 0.55 - 0.02, Math.abs(fwd.x) * 0.55 + 0.02] });
-  const glow = makeGlow(parent, spot.x, spot.z);
-  const badge = makeBadge(ICONS[to] || ICONS.bedroom);
-  const badgeY = DOOR_H + 0.62;
-  const bp = door.position.clone().addScaledVector(fwd, 0.25);
-  badge.position.set(bp.x, badgeY, bp.z);
-  parent.add(badge);
   // when she comes back from `to`, she appears here facing into the room
   arrivalFrom(to, spot, rotY);
 
   const from = currentRoom();
+  const id = `door-${from}-${to}`;
+  // a new door gets a small bubble (no floor glow on doors)
+  let badge = null;
+  const badgeY = DOOR_H + 0.42;
+  if (!isUsed(from, to)) {
+    badge = makeBadge(ICONS[to] || ICONS.bedroom);
+    badge.scale.set(0.5, 0.5, 1);
+    const bp = door.position.clone().addScaledVector(fwd, 0.25);
+    badge.position.set(bp.x, badgeY, bp.z);
+    parent.add(badge);
+  }
+  doors.push({
+    key: pairKey(from, to),
+    plain() {
+      const st = stations[id];
+      if (st && st.badge) { parent.remove(st.badge); st.badge = null; }
+      if (st) st.pulseMat = null;
+      doorMat.emissiveIntensity = 0;
+    },
+  });
+
   registerStation({
-    id: `door-${from}-${to}`,
+    id,
     spot,
     face: rotY + Math.PI,
     targets: [door],
-    badge, glow, badgeY, phase: 2.1, pulseMat: doorMat,
+    badge, badgeY, phase: 2.1, pulseMat: badge ? doorMat : null,
     async arrive() {
+      markUsed(from, to);
       await tween(0.5, (k) => { hinge.rotation.y = -1.35 * k; });
       burst(door.position.clone().addScaledVector(fwd, 0.3).setY(1.2), 24);
       const start = girl.position.clone();
