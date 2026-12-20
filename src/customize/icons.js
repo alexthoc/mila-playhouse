@@ -2,6 +2,12 @@
 import { SKIN } from '../girl/girl.js';
 
 const RAINBOW = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#b197fc'];
+// pajama print: a few crescent moons and stars
+function moonsSvg(spots, c, c2) {
+  return spots.map(([x, y], i) => (i % 2
+    ? `<polygon points="${x},${y - 5} ${x + 1.8},${y - 1.5} ${x + 5},${y} ${x + 1.8},${y + 1.5} ${x},${y + 5} ${x - 1.8},${y + 1.5} ${x - 5},${y} ${x - 1.8},${y - 1.5}" fill="#fff"/>`
+    : `<circle cx="${x}" cy="${y}" r="6" fill="${c2}"/><circle cx="${x + 3}" cy="${y - 2.2}" r="5" fill="${c}"/>`)).join('');
+}
 function daisySvg(x, y, r, petal) {
   const petals = [0, 1, 2, 3, 4, 5].map((k) => {
     const a = (k / 6) * Math.PI * 2;
@@ -21,6 +27,7 @@ export function svgFor(kind, item) {
     if (item && item.pattern === 'stripes') deco = [40, 54, 68, 82].map((y) => `<rect x="30" y="${y}" width="40" height="6" fill="${c2}"/>`).join('');
     if (item && item.pattern === 'rainbow') deco = RAINBOW.map((rc, i) => `<rect x="30" y="${34 + i * 9}" width="40" height="9" fill="${rc}"/>`).join('');
     if (item && item.pattern === 'elf') deco = `<path d="M42 10 Q50 20 58 10 L62 12 L56 26 L50 20 L44 26 L38 12 Z" fill="${c2}"/><circle cx="50" cy="38" r="3.5" fill="#ffd23f"/><circle cx="50" cy="50" r="3.5" fill="#ffd23f"/><rect x="30" y="66" width="40" height="10" fill="#2f2f3a"/><rect x="43" y="63" width="14" height="16" rx="2" fill="#ffd23f"/><rect x="47" y="67" width="6" height="8" fill="#2f2f3a"/>`;
+    if (item && item.pattern === 'moons') deco = `<path d="M42 10 Q50 20 58 10" stroke="#fff" stroke-width="5" fill="none"/><rect x="48" y="18" width="4" height="72" fill="#fff"/>` + [40, 58, 76].map((y) => `<circle cx="50" cy="${y}" r="3.2" fill="#ffd1e4"/>`).join('') + moonsSvg([[38, 40], [62, 48], [38, 64], [62, 72], [38, 84], [64, 86]], c, c2);
     if (item && item.pattern === 'flower') deco = daisySvg(50, 52, 9, c2) + daisySvg(37, 76, 5, c2) + daisySvg(63, 80, 5, c2);
     return `<svg viewBox="0 0 100 100"><path d="M34 14 L42 10 Q50 20 58 10 L66 14 L88 32 L76 46 L70 40 L70 90 L30 90 L30 40 L24 46 L12 32 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>${deco}</svg>`;
   }
@@ -31,6 +38,7 @@ export function svgFor(kind, item) {
     const stars = item && item.pattern === 'stars' ? [[40, 30], [60, 44], [38, 62], [62, 76], [40, 84]].map(([x, y]) => `<polygon points="${x},${y - 5} ${x + 1.8},${y - 1.5} ${x + 5},${y} ${x + 1.8},${y + 1.5} ${x},${y + 5} ${x - 1.8},${y + 1.5} ${x - 5},${y} ${x - 1.8},${y - 1.5}" fill="${c2}"/>`).join('') : '';
     if (st === 'shorts') return `<svg viewBox="0 0 100 100"><path d="M24 22 H76 L84 66 H58 L50 44 L42 66 H16 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="24" y="22" width="52" height="7" fill="rgba(0,0,0,0.12)"/></svg>`;
     if (st === 'slim') return `<svg viewBox="0 0 100 100"><path d="M32 8 H68 L68 92 H54 L50 36 L46 92 H32 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="32" y="8" width="36" height="6" fill="rgba(0,0,0,0.12)"/>${stars}${candy ? `<clipPath id="candyclip"><path d="M32 8 H68 L68 92 H54 L50 36 L46 92 H32 Z"/></clipPath><g clip-path="url(#candyclip)">${candy}</g>` : ''}</svg>`;
+    if (item && item.pattern === 'moons') return `<svg viewBox="0 0 100 100"><path d="M27 8 H73 L78 92 H56 L50 38 L44 92 H22 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="27" y="8" width="46" height="7" fill="#fff"/>${moonsSvg([[36, 26], [62, 30], [33, 48], [66, 52], [31, 72], [68, 76], [32, 86]], c, c2)}</svg>`;
     return `<svg viewBox="0 0 100 100"><path d="M27 8 H73 L78 92 H56 L50 38 L44 92 H22 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="27" y="8" width="46" height="7" fill="rgba(0,0,0,0.12)"/><path d="M40 15 v14 M60 15 v14" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="3 3"/></svg>`;
   }
   if (kind === 'dress') {

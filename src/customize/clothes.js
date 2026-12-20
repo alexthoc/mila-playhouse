@@ -109,6 +109,19 @@ function daisy(g, x, y, r, petal, centre) {
   g.fillStyle = centre; g.beginPath(); g.arc(x, y, r * 0.7, 0, Math.PI * 2); g.fill();
 }
 
+// pajama print: little crescent moons and white stars, with a white collar and buttons on the top
+function crescent(g, x, y, r, col, bg) {
+  g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  g.fillStyle = bg; g.beginPath(); g.arc(x + r * 0.5, y - r * 0.35, r * 0.85, 0, Math.PI * 2); g.fill();
+}
+function moonPrint(g, w, h, item) {
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) {
+    const px = x * 64 + (y % 2 ? 44 : 12), py = y * 52 + 26;
+    crescent(g, px, py, 11, item.color2, item.color);
+    g.fillStyle = '#ffffff'; starPath(g, (px + 32) % w, py + 18, 5);
+  }
+}
+
 // clothing materials built from the catalogue
 function fabricTexture(item, kind) {
   return canvasTex([256, 256], (g, w, h) => {
@@ -121,6 +134,12 @@ function fabricTexture(item, kind) {
       if (item.pattern === 'flower') {
         daisy(g, w / 2, h * 0.42, 22, item.color2, '#ffd23f');
         [[30, 40], [220, 60], [60, 200], [200, 210], [128, 236]].forEach(([x, y]) => daisy(g, x, y, 9, item.color2, '#ffd23f'));
+      }
+      if (item.pattern === 'moons') {
+        moonPrint(g, w, h, item);
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, 16); // collar
+        g.fillRect(w / 2 - 3, 16, 6, h); // button strip
+        [60, 120, 180].forEach((y) => { g.fillStyle = '#ffd1e4'; g.beginPath(); g.arc(w / 2, y, 8, 0, Math.PI * 2); g.fill(); });
       }
       if (item.pattern === 'elf') {
         // white zigzag collar, gold buttons and a black belt with a gold buckle
@@ -161,7 +180,8 @@ function fabricTexture(item, kind) {
       g.fillStyle = item.color2;
       for (let i = 0; i < 18; i++) starPath(g, (i * 67) % w, (i * 97) % h, 7 + (i % 3) * 2);
     }
-    if (kind === 'pants' && item.style !== 'slim' && item.style !== 'skirt') {
+    if (kind === 'pants' && item.pattern === 'moons') moonPrint(g, w, h, item);
+    if (kind === 'pants' && item.style !== 'slim' && item.style !== 'skirt' && item.pattern !== 'moons') {
       g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 3;
       g.setLineDash([8, 6]);
       g.beginPath(); g.moveTo(w * 0.25, 0); g.lineTo(w * 0.25, h); g.moveTo(w * 0.75, 0); g.lineTo(w * 0.75, h); g.stroke();
