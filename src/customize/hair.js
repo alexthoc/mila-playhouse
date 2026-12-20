@@ -27,7 +27,7 @@ head.add(backHair);
   bang.rotateZ((i - 2.5) * 0.28);
   head.add(bang);
 });
-const hairStyles = { pigtails: new THREE.Group(), ponytail: new THREE.Group(), short: new THREE.Group(), long: new THREE.Group() };
+const hairStyles = { pigtails: new THREE.Group(), ponytail: new THREE.Group(), short: new THREE.Group(), long: new THREE.Group(), braid: new THREE.Group() };
 Object.values(hairStyles).forEach((g) => head.add(g));
 // short side locks over the ears (pigtails, short, long)
 function sideLocks() {
@@ -79,6 +79,7 @@ hairStyles.pigtails.add(sideLocks());
   swingers.push({ obj: tail, axis: 'z', base: s * 0.25, amp: 0.12, phase: s });
 });
 let scrunchie;
+let braidTie;
 // ponytail: tied high on the crown and flipping out to one side, so you can see it from the front
 {
   const pony = new THREE.Group();
@@ -125,6 +126,39 @@ let scrunchie;
   hairStyles.long.add(hairClip());
   swingers.push({ obj: flow, axis: 'x', base: 0, amp: 0.05, phase: 0 });
 }
+// braid: hair pulled back smooth, with one long thick plait down her back to the waist, tied with a bow
+{
+  const nape = mesh(new THREE.SphereGeometry(0.12, 18, 14), hairMat); // where the hair gathers
+  nape.scale.set(1.1, 1, 0.8);
+  nape.position.set(0, -0.1, -0.2);
+  hairStyles.braid.add(nape);
+  const braid = new THREE.Group();
+  braid.position.set(0, -0.14, -0.24);
+  const N = 10, step = 0.075;
+  for (let k = 0; k < N; k++) {
+    const r = 0.068 - k * 0.0028; // tapers a little towards the end
+    const side = k % 2 ? 1 : -1;
+    const lobe = mesh(new THREE.SphereGeometry(r, 12, 10), hairMat);
+    lobe.scale.set(1.05, 0.85, 0.8);
+    lobe.position.set(side * r * 0.45, -k * step, -k * 0.006);
+    lobe.rotation.z = side * 0.55;
+    braid.add(lobe);
+  }
+  const endY = -(N - 1) * step - 0.06;
+  const tie = mesh(new THREE.TorusGeometry(0.03, 0.014, 8, 16), bowMat);
+  tie.rotation.x = Math.PI / 2;
+  tie.position.set(0, endY, -0.06);
+  const tuft = mesh(new THREE.ConeGeometry(0.04, 0.11, 10), hairMat);
+  tuft.position.set(0, endY - 0.07, -0.06);
+  tuft.rotation.x = Math.PI;
+  const tieBow = hairBow(0, endY, -0.09, 0.8);
+  tieBow.rotation.y = Math.PI / 2;
+  braid.add(tie, tuft, tieBow);
+  braid.rotation.x = 0.12; // hangs a little away from her back
+  hairStyles.braid.add(braid);
+  braidTie = tie;
+  swingers.push({ obj: braid, axis: 'z', base: 0, amp: 0.08, phase: 0.5 });
+}
 export function applyHair() {
   const style = HAIR.styles[look.hair] || HAIR.styles[0];
   Object.entries(hairStyles).forEach(([id, g]) => { g.visible = id === style.id; });
@@ -132,6 +166,7 @@ export function applyHair() {
   const ribbon = (HAIR.ribbons[look.ribbon] || HAIR.ribbons[0]).color;
   bows.forEach((b) => { b.visible = !!ribbon; });
   scrunchie.material = ribbon ? bowMat : hairMat; // no ribbon: a hair tie the colour of her hair
+  braidTie.material = ribbon ? bowMat : hairMat;
   if (ribbon) bowMat.color.set(ribbon);
 }
 

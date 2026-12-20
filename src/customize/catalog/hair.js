@@ -1,4 +1,5 @@
 // Hairstyles and hair colours. Add new entries at the END: saved looks remember them by position.
+// A style with a `price` is locked until Mila buys it with coins (customize/shop.js).
 // A new style id also needs its 3D shape in customize/hair.js and its picture in customize/icons.js.
 
 export const HAIR = {
@@ -7,6 +8,7 @@ export const HAIR = {
     { id: 'ponytail', name: 'Ponytail' },
     { id: 'short', name: 'Short' },
     { id: 'long', name: 'Long' },
+    { id: 'braid', name: 'Long Braid', price: 4, twirl: true }, // twirl: she spins round to show it off
   ],
   colors: [
     { id: 'blond', name: 'Blond', color: '#f2c463' },

@@ -28,6 +28,7 @@ export function svgFor(kind, item) {
     if (item && item.pattern === 'rainbow') deco = RAINBOW.map((rc, i) => `<rect x="30" y="${34 + i * 9}" width="40" height="9" fill="${rc}"/>`).join('');
     if (item && item.pattern === 'elf') deco = `<path d="M42 10 Q50 20 58 10 L62 12 L56 26 L50 20 L44 26 L38 12 Z" fill="${c2}"/><circle cx="50" cy="38" r="3.5" fill="#ffd23f"/><circle cx="50" cy="50" r="3.5" fill="#ffd23f"/><rect x="30" y="66" width="40" height="10" fill="#2f2f3a"/><rect x="43" y="63" width="14" height="16" rx="2" fill="#ffd23f"/><rect x="47" y="67" width="6" height="8" fill="#2f2f3a"/>`;
     if (item && item.pattern === 'moons') deco = `<path d="M42 10 Q50 20 58 10" stroke="#fff" stroke-width="5" fill="none"/><rect x="48" y="18" width="4" height="72" fill="#fff"/>` + [40, 58, 76].map((y) => `<circle cx="50" cy="${y}" r="3.2" fill="#ffd1e4"/>`).join('') + moonsSvg([[38, 40], [62, 48], [38, 64], [62, 72], [38, 84], [64, 86]], c, c2);
+    if (item && item.pattern === 'sparkle') deco = `<polygon points="50,38 55,49 67,50 58,58 61,70 50,64 39,70 42,58 33,50 45,49" fill="${c2}"/><rect x="30" y="80" width="40" height="10" fill="${c2}"/>` + [[38, 32], [63, 34], [36, 72], [64, 70], [50, 24]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2" fill="#fff3b0"/>`).join('');
     if (item && item.pattern === 'flower') deco = daisySvg(50, 52, 9, c2) + daisySvg(37, 76, 5, c2) + daisySvg(63, 80, 5, c2);
     return `<svg viewBox="0 0 100 100"><path d="M34 14 L42 10 Q50 20 58 10 L66 14 L88 32 L76 46 L70 40 L70 90 L30 90 L30 40 L24 46 L12 32 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>${deco}</svg>`;
   }
@@ -36,8 +37,9 @@ export function svgFor(kind, item) {
     if (st === 'skirt') return `<svg viewBox="0 0 100 100"><path d="M30 26 H70 L92 66 Q50 76 8 66 Z" fill="${c2}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><path d="M30 26 H70 L86 56 Q50 66 14 56 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="29" y="20" width="42" height="9" rx="4" fill="${c}" stroke="${stroke}" stroke-width="2"/></svg>`;
     const candy = item && item.pattern === 'candy' ? [14, 30, 46, 62, 78].map((y) => `<rect x="30" y="${y}" width="40" height="7" fill="${c2}"/>`).join('') : '';
     const stars = item && item.pattern === 'stars' ? [[40, 30], [60, 44], [38, 62], [62, 76], [40, 84]].map(([x, y]) => `<polygon points="${x},${y - 5} ${x + 1.8},${y - 1.5} ${x + 5},${y} ${x + 1.8},${y + 1.5} ${x},${y + 5} ${x - 1.8},${y + 1.5} ${x - 5},${y} ${x - 1.8},${y - 1.5}" fill="${c2}"/>`).join('') : '';
+    const hearts = item && item.pattern === 'hearts' ? [[41, 24], [59, 40], [40, 56], [60, 72], [40, 82]].map(([x, y]) => `<path d="M${x} ${y} c0 -4 -6 -5 -6 -1 c0 3 6 6 6 8 c0 -2 6 -5 6 -8 c0 -4 -6 -3 -6 1z" fill="${c2}"/>`).join('') : '';
     if (st === 'shorts') return `<svg viewBox="0 0 100 100"><path d="M24 22 H76 L84 66 H58 L50 44 L42 66 H16 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="24" y="22" width="52" height="7" fill="rgba(0,0,0,0.12)"/></svg>`;
-    if (st === 'slim') return `<svg viewBox="0 0 100 100"><path d="M32 8 H68 L68 92 H54 L50 36 L46 92 H32 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="32" y="8" width="36" height="6" fill="rgba(0,0,0,0.12)"/>${stars}${candy ? `<clipPath id="candyclip"><path d="M32 8 H68 L68 92 H54 L50 36 L46 92 H32 Z"/></clipPath><g clip-path="url(#candyclip)">${candy}</g>` : ''}</svg>`;
+    if (st === 'slim') return `<svg viewBox="0 0 100 100"><path d="M32 8 H68 L68 92 H54 L50 36 L46 92 H32 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="32" y="8" width="36" height="6" fill="rgba(0,0,0,0.12)"/>${stars}${hearts}${candy ? `<clipPath id="candyclip"><path d="M32 8 H68 L68 92 H54 L50 36 L46 92 H32 Z"/></clipPath><g clip-path="url(#candyclip)">${candy}</g>` : ''}</svg>`;
     if (item && item.pattern === 'moons') return `<svg viewBox="0 0 100 100"><path d="M27 8 H73 L78 92 H56 L50 38 L44 92 H22 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="27" y="8" width="46" height="7" fill="#fff"/>${moonsSvg([[36, 26], [62, 30], [33, 48], [66, 52], [31, 72], [68, 76], [32, 86]], c, c2)}</svg>`;
     return `<svg viewBox="0 0 100 100"><path d="M27 8 H73 L78 92 H56 L50 38 L44 92 H22 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="27" y="8" width="46" height="7" fill="rgba(0,0,0,0.12)"/><path d="M40 15 v14 M60 15 v14" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="3 3"/></svg>`;
   }
@@ -50,10 +52,11 @@ export function svgFor(kind, item) {
     if (st === 'elf') deco = `<rect x="36" y="36" width="28" height="6" fill="#2f2f3a"/><rect x="45" y="34" width="10" height="10" rx="2" fill="#ffd23f"/><path d="M12 84 Q50 94 88 84 L88 92 Q50 100 12 92 Z" fill="${c2}"/>`;
     if (st === 'nightie') deco = moonsSvg([[44, 50], [58, 60], [38, 72], [62, 78], [50, 84], [28, 84], [72, 66]], c, c2) + `<path d="M14 86 Q50 96 86 86" stroke="#fff" stroke-width="5" fill="none"/>`;
     if (st === 'gingham') deco = `<clipPath id="ghclip"><path d="M38 8 L44 8 Q50 16 56 8 L62 8 L64 38 Q72 46 86 88 H14 Q28 46 36 38 Z"/></clipPath><g clip-path="url(#ghclip)"><rect x="0" y="0" width="100" height="100" fill="${c2}"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => `<rect x="${k * 10 + 10}" y="0" width="5" height="100" fill="${c}" opacity="0.5"/><rect x="0" y="${k * 10 + 2}" width="100" height="5" fill="${c}" opacity="0.5"/>`).join('')}</g><path d="M40 9 Q50 22 60 9" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    if (st === 'popstar') deco = `<clipPath id="psclip"><path d="M36 38 Q26 48 10 84 H90 Q74 48 64 38 Z"/></clipPath><g clip-path="url(#psclip)"><rect x="0" y="38" width="100" height="50" fill="#ff6fb5" opacity="0.55"/>${[[30, 70], [44, 60], [58, 66], [70, 76], [50, 78], [22, 80], [78, 82], [40, 50], [60, 50]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${c2}"/>`).join('')}</g><rect x="35" y="35" width="30" height="5" rx="2" fill="${c2}"/><polygon points="50,31 52,36 57,36 53,39 55,44 50,41 45,44 47,39 43,36 48,36" fill="${c2}"/><path d="M10 84 H90" stroke="${c2}" stroke-width="4"/>`;
     if (st === 'tiered') deco = `<path d="M22 70 Q30 64 38 70 Q46 64 54 70 Q62 64 70 70 Q78 64 82 70 L90 92 H10 Z" fill="${c2}"/>`;
-    const hem = st === 'gown' ? 'H8' : 'H14';
-    const bottom = st === 'gown' ? '94' : '88';
-    return `<svg viewBox="0 0 100 100"><path d="M38 8 L44 8 Q50 16 56 8 L62 8 L64 38 Q72 46 ${st === 'gown' ? 92 : 86} ${bottom} ${hem} Q28 46 36 38 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>${deco}</svg>`;
+    const hem = st === 'gown' ? 'H8' : st === 'popstar' ? 'H10' : 'H14';
+    const bottom = st === 'gown' ? '94' : st === 'popstar' ? '84' : '88';
+    return `<svg viewBox="0 0 100 100"><path d="M38 8 L44 8 Q50 16 56 8 L62 8 L64 38 Q72 46 ${st === 'gown' ? 92 : st === 'popstar' ? 90 : 86} ${bottom} ${hem} Q28 46 36 38 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>${deco}</svg>`;
   }
   // shoes
   const st = item ? item.style : 'sneaker';
@@ -90,6 +93,12 @@ export function hairSvg(styleId, color, ribbon = '#ff74a6') {
   if (styleId === 'short') back = `<path d="M20 52 Q20 20 50 20 Q80 20 80 52 L82 68 Q74 74 68 66 L32 66 Q26 74 18 68 Z" fill="${color}"/>`;
   if (styleId === 'long') back = `<path d="M22 50 Q22 18 50 18 Q78 18 78 50 L86 94 Q74 98 66 90 L34 90 Q26 98 14 94 Z" fill="${color}"/>`;
   if (styleId === 'short' || styleId === 'long') extra = bow(68, 30);
+  if (styleId === 'braid') {
+    // hair pulled back, with the long braid brought over her shoulder so you can see it
+    back = `<path d="M24 50 Q24 20 50 20 Q76 20 76 50 L74 60 L26 60 Z" fill="${color}"/>`;
+    const plaits = [0, 1, 2, 3, 4, 5, 6].map((k) => `<ellipse cx="${72 + (k % 2 ? 3 : -3) + k * 0.6}" cy="${62 + k * 5.2}" rx="${6.5 - k * 0.45}" ry="4.4" transform="rotate(${k % 2 ? 25 : -25} ${72 + (k % 2 ? 3 : -3) + k * 0.6} ${62 + k * 5.2})" fill="${color}" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>`).join('');
+    extra = plaits + (ribbon ? `<g fill="${pink}"><ellipse cx="70" cy="96" rx="5" ry="3.5"/><ellipse cx="80" cy="96" rx="5" ry="3.5"/><circle cx="75" cy="96" r="2.6"/></g>` : `<rect x="71" y="94" width="8" height="4" rx="2" fill="${color}" stroke="rgba(0,0,0,0.25)"/>`) + `<path d="M73 98 L71 100 M75 98 L75 100 M77 98 L79 100" stroke="${color}" stroke-width="2"/>`;
+  }
   return `<svg viewBox="0 0 100 100">${back}
     <rect x="44" y="70" width="12" height="12" fill="${skin}"/>
     <path d="M28 96 Q30 80 50 80 Q70 80 72 96 Z" fill="#ffb3d1"/>

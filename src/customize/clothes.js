@@ -108,6 +108,7 @@ const skirtProfiles = {
   tieredTop: [[0.16, 0.6], [0.22, 0.5], [0.3, 0.41], [0.29, 0.39]],
   tieredBottom: [[0.25, 0.45], [0.3, 0.38], [0.37, 0.28], [0.36, 0.26]],
   rainbow: [[0.16, 0.6], [0.21, 0.5], [0.3, 0.37], [0.37, 0.27], [0.36, 0.25]],
+  popstar: [[0.16, 0.6], [0.22, 0.52], [0.32, 0.42], [0.41, 0.33], [0.4, 0.31]],
   tutuTop: [[0.16, 0.54], [0.25, 0.49], [0.31, 0.44], [0.3, 0.42]],
   tutuBottom: [[0.18, 0.5], [0.28, 0.44], [0.35, 0.38], [0.34, 0.36]],
 };
@@ -158,6 +159,13 @@ function fabricTexture(item, kind) {
         g.fillRect(w / 2 - 3, 16, 6, h); // button strip
         [60, 120, 180].forEach((y) => { g.fillStyle = '#ffd1e4'; g.beginPath(); g.arc(w / 2, y, 8, 0, Math.PI * 2); g.fill(); });
       }
+      if (item.pattern === 'sparkle') {
+        // pop star top: a big gold star, gold glitter all over and a shiny gold hem
+        g.fillStyle = item.color2; starPath(g, w / 2, h * 0.42, 46);
+        g.fillStyle = 'rgba(255,240,170,0.9)';
+        for (let i = 0; i < 26; i++) starPath(g, (i * 83 + 17) % w, (i * 59 + 11) % h, 3 + (i % 3) * 2);
+        g.fillStyle = item.color2; g.fillRect(0, h * 0.86, w, h * 0.14);
+      }
       if (item.pattern === 'elf') {
         // white zigzag collar, gold buttons and a black belt with a gold buckle
         g.fillStyle = item.color2; g.fillRect(0, 0, w, 18);
@@ -193,6 +201,16 @@ function fabricTexture(item, kind) {
         for (let k = 0; k < n; k += 2) { g.fillRect(k * sz, 0, sz, h); g.fillRect(0, k * sz, w, sz); }
         g.globalAlpha = 1;
       }
+      if (item.style === 'popstar') {
+        // stage dress: purple fading to pink, covered in gold sequins and little stars
+        const grd = g.createLinearGradient(0, 0, 0, h);
+        grd.addColorStop(0, item.color); grd.addColorStop(1, '#ff6fb5');
+        g.fillStyle = grd; g.fillRect(0, 0, w, h);
+        g.fillStyle = item.color2;
+        for (let y = 0; y < 9; y++) for (let x = 0; x < 10; x++) { g.beginPath(); g.arc(x * 26 + (y % 2 ? 13 : 0) + 6, y * 30 + 10, 3.5, 0, Math.PI * 2); g.fill(); }
+        g.fillStyle = '#ffffff';
+        for (let i = 0; i < 12; i++) starPath(g, (i * 89 + 30) % w, (i * 53 + 20) % h, 6);
+      }
       if (item.style === 'tiered') {
         g.fillStyle = item.color2;
         for (let x = 0; x < w; x += 24) { g.beginPath(); g.arc(x + 12, h, 12, Math.PI, 0); g.fill(); }
@@ -207,6 +225,10 @@ function fabricTexture(item, kind) {
       for (let i = 0; i < 18; i++) starPath(g, (i * 67) % w, (i * 97) % h, 7 + (i % 3) * 2);
     }
     if (kind === 'pants' && item.pattern === 'moons') moonPrint(g, w, h, item);
+    if (kind === 'pants' && item.pattern === 'hearts') {
+      g.fillStyle = item.color2;
+      for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) heartPath(g, x * 64 + (y % 2 ? 48 : 16), y * 52 + 8, 24);
+    }
     if (kind === 'pants' && item.style !== 'slim' && item.style !== 'skirt' && item.pattern !== 'moons') {
       g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 3;
       g.setLineDash([8, 6]);
@@ -245,6 +267,15 @@ OUTFITS.dresses.forEach((it, i) => {
     collar.rotation.x = Math.PI / 2; collar.scale.z = 0.5; collar.position.y = 0.865;
     grp.add(collar);
   }
+  if (it.style === 'popstar') {
+    // shiny gold hem and a gold star on the belt
+    const gold = mat(it.color2, { metalness: 0.5, roughness: 0.3 });
+    const hem = mesh(new THREE.TorusGeometry(0.4, 0.018, 8, 44), gold);
+    hem.rotation.x = Math.PI / 2; hem.position.y = 0.32;
+    const star = mesh(new THREE.ExtrudeGeometry(starShape(0.05), { depth: 0.015, bevelEnabled: false }), gold);
+    star.position.set(0, 0.585, 0.175);
+    grp.add(hem, star);
+  }
   if (it.style === 'nightie') {
     // soft white frill around the hem
     const frill = mesh(new THREE.TorusGeometry(0.305, 0.022, 8, 40), mat('#ffffff', { roughness: 0.95 }));
@@ -252,7 +283,7 @@ OUTFITS.dresses.forEach((it, i) => {
     grp.add(frill);
   }
   // waist sash
-  const sashMat = it.style === 'gown' ? mat('#ffd23f', { metalness: 0.3, roughness: 0.4 }) : it.style === 'elf' ? mat('#2f2f3a') : mat('#ffffff');
+  const sashMat = it.style === 'gown' || it.style === 'popstar' ? mat('#ffd23f', { metalness: 0.3, roughness: 0.4 }) : it.style === 'elf' ? mat('#2f2f3a') : mat('#ffffff');
   const sash = mesh(new THREE.TorusGeometry(0.168, 0.022, 10, 32), sashMat);
   sash.rotation.x = Math.PI / 2;
   sash.position.y = 0.58;
@@ -261,6 +292,15 @@ OUTFITS.dresses.forEach((it, i) => {
   body.add(grp);
   skirts[i] = grp;
 });
+// a flat five-point star shape (for 3D gold stars)
+function starShape(r) {
+  const sh = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const a = Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r;
+    if (i === 0) sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  return sh;
+}
 // skirts worn instead of trousers (pants with style 'skirt'): a fluffy two-layer tutu
 const pantsSkirts = {};
 OUTFITS.pants.forEach((it, i) => {

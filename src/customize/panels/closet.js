@@ -7,6 +7,7 @@ import { OUTFITS } from '../catalog/clothes.js';
 import { look, saveLook } from '../look.js';
 import { applyOutfit } from '../clothes.js';
 import { svgFor } from '../icons.js';
+import { shopButton, cancelAsking } from '../shop.js';
 
 const TABS = [
   { key: 'shirts', label: 'Tops', icon: 'shirt' },
@@ -28,7 +29,7 @@ function renderTabs() {
     const b = document.createElement('button');
     b.className = 'tab' + (t.key === activeTab ? ' active' : '');
     b.innerHTML = `<span class="tab-icon">${svgFor(t.icon, null)}</span><span>${t.label}</span>`;
-    b.addEventListener('click', () => { activeTab = t.key; renderTabs(); renderItems(); });
+    b.addEventListener('click', () => { activeTab = t.key; cancelAsking(); renderTabs(); renderItems(); });
     ui.tabs.appendChild(b);
   });
 }
@@ -40,11 +41,13 @@ function renderItems() {
     b.className = 'item' + (isSelected(activeTab, i) ? ' selected' : '');
     b.style.setProperty('--c', item.color);
     b.innerHTML = `<div class="art">${svgFor(kind, item)}</div><div class="name">${item.name}</div><div class="tick">✓</div>`;
-    b.addEventListener('click', () => choose(activeTab, i));
+    const tab = activeTab;
+    shopButton(b, tab, item, () => choose(tab, i), renderItems);
     ui.grid.appendChild(b);
   });
 }
 export function choose(tab, i) {
+  cancelAsking();
   if (tab === 'dresses') look.dress = i;
   if (tab === 'shirts') { look.shirt = i; look.dress = -1; }
   if (tab === 'pants') { look.pants = i; look.dress = -1; }
@@ -58,6 +61,6 @@ export function choose(tab, i) {
 
 registerPanel('closet', {
   title: 'My Closet',
-  onOpen() { activeTab = look.dress >= 0 ? 'dresses' : 'shirts'; },
+  onOpen() { activeTab = look.dress >= 0 ? 'dresses' : 'shirts'; cancelAsking(); },
   render() { renderTabs(); renderItems(); },
 });
