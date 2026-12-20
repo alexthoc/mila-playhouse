@@ -2,7 +2,7 @@
 // she walks over, the door swings open, and the game fades into the other room, where she
 // appears at that room's door back. Doors stand flat against a wall.
 import * as THREE from 'three';
-import { mesh, rbox, canvasTex, heartPath } from '../core/helpers.js';
+import { mesh, rbox, canvasTex, heartPath, starPath } from '../core/helpers.js';
 import { tween, wait } from '../core/tween.js';
 import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
@@ -54,6 +54,16 @@ const ICONS = {
     g.fillStyle = '#ffc2dc';
     rr(g, -48, 26, 96, 22, 8); g.fill(); // seat
     g.fillStyle = '#c98f5d'; g.fillRect(-60, 52, 8, 12); g.fillRect(52, 52, 8, 12);
+  },
+  hall(g) {
+    // the hall: a row of colourful doors on a runner rug
+    [['#c9b2ff', -52], ['#a8e2c4', 0], ['#ffb3d1', 52]].forEach(([c, x]) => {
+      g.fillStyle = '#ffffff'; rr(g, x - 23, -62, 46, 104, 6); g.fill(); // frame
+      g.fillStyle = c; rr(g, x - 18, -56, 36, 98, 5); g.fill(); // door
+      g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(x + 10, -4, 4, 0, Math.PI * 2); g.fill(); // knob
+    });
+    g.fillStyle = '#9fd8ff'; rr(g, -70, 48, 140, 20, 8); g.fill(); // rug
+    g.fillStyle = '#fff3c9'; starPath(g, 0, 58, 8);
   },
 };
 
