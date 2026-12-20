@@ -171,9 +171,6 @@ export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '') 
   const knob = mesh(new THREE.SphereGeometry(0.04, 14, 10), '#ffd23f'); knob.position.set(DOOR_W - 0.12, 0.98, 0.09);
   hinge.add(leaf, panelTop, panelBot, name ? nameSign(name) : heart, knob);
   door.add(hinge);
-  const mat = new THREE.Mesh(new THREE.CircleGeometry(0.42, 32), new THREE.MeshStandardMaterial({ color: '#ffd1e4', roughness: 1 }));
-  mat.rotation.x = -Math.PI / 2; mat.scale.set(1.2, 0.7, 1); mat.position.set(0, 0.012, 0.42);
-  door.add(mat);
   door.position.set(x, 0, z);
   door.rotation.y = rotY;
   parent.add(door);
