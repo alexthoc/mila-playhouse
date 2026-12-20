@@ -28,6 +28,7 @@ export const OUTFITS = {
     { id: 'snow', name: 'Snow Princess', color: '#8fd0ff', color2: '#eef8ff', style: 'gown' },
     { id: 'elfdress', name: 'Elf Dress', color: '#e0312f', color2: '#ffffff', style: 'elf' },
     { id: 'nightie', name: 'Moon Nightie', color: '#ffb3d1', color2: '#fff3b0', style: 'nightie' },
+    { id: 'school', name: 'School Dress', color: '#1f3a7a', color2: '#ffffff', style: 'gingham' },
   ],
   shoes: [
     { id: 'sneakers', name: 'Pink Sneakers', color: '#ff74a6', style: 'sneaker' },
@@ -37,5 +38,6 @@ export const OUTFITS = {
     { id: 'gold', name: 'Golden Party Shoes', color: '#f5c13d', style: 'flat' },
     { id: 'barefoot', name: 'Barefoot', color: '#f6c9a6', style: 'barefoot' },
     { id: 'elfshoes', name: 'Elf Shoes', color: '#2f9e5b', style: 'elf' },
+    { id: 'schoolshoes', name: 'School Shoes', color: '#1c1c22', style: 'school' },
   ],
 };
