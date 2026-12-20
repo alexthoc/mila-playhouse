@@ -56,9 +56,20 @@ legs.forEach((l) => {
   // barefoot: a little skin-coloured foot so she doesn't stand on the round ends of her legs
   const foot = rbox(0.12, 0.07, 0.19, 0.035, mat(SKIN, { roughness: 0.6 }));
   foot.position.set(0, -0.01, 0.03);
-  shoe.add(sneaker, flat, boot, foot);
+  // elf shoes: a pointy toe that curls up, with a little gold bell on the tip
+  const elf = new THREE.Group();
+  const elUpper = rbox(0.13, 0.085, 0.2, 0.04, mat('#ffffff'));
+  elUpper.position.set(0, -0.005, 0.02);
+  const elToe = mesh(new THREE.ConeGeometry(0.05, 0.16, 12), mat('#ffffff'));
+  elToe.position.set(0, 0.015, 0.17); elToe.rotation.x = 1.15;
+  const elBell = mesh(new THREE.SphereGeometry(0.022, 10, 8), mat('#ffd23f', { metalness: 0.5, roughness: 0.3 }));
+  elBell.position.set(0, 0.06, 0.245);
+  const elCuff = mesh(new THREE.TorusGeometry(0.075, 0.018, 8, 18), '#ffffff');
+  elCuff.rotation.x = Math.PI / 2; elCuff.position.y = 0.045;
+  elf.add(elUpper, elToe, elBell, elCuff);
+  shoe.add(sneaker, flat, boot, foot, elf);
   pivot.add(long, slim, shorts, shoe);
-  Object.assign(l, { long, slim, shorts, sneaker, flat, boot, foot, snUpper, flUpper, flStrap, btLeg, btFoot });
+  Object.assign(l, { long, slim, shorts, sneaker, flat, boot, foot, elf, snUpper, flUpper, flStrap, btLeg, btFoot, elUpper, elToe });
 });
 // hip piece for trousers
 const hips = mesh(new THREE.CylinderGeometry(0.168, 0.165, 0.12, 28), mat('#ffffff'));
@@ -76,6 +87,7 @@ const skirts = {};
 const skirtProfiles = {
   gown: [[0.16, 0.6], [0.2, 0.5], [0.28, 0.35], [0.38, 0.18], [0.44, 0.08], [0.43, 0.05]],
   dots: [[0.16, 0.6], [0.21, 0.5], [0.29, 0.38], [0.35, 0.29], [0.34, 0.27]],
+  elf: [[0.16, 0.6], [0.21, 0.5], [0.29, 0.38], [0.35, 0.3], [0.34, 0.28]],
   tieredTop: [[0.16, 0.6], [0.22, 0.5], [0.3, 0.41], [0.29, 0.39]],
   tieredBottom: [[0.25, 0.45], [0.3, 0.38], [0.37, 0.28], [0.36, 0.26]],
   rainbow: [[0.16, 0.6], [0.21, 0.5], [0.3, 0.37], [0.37, 0.27], [0.36, 0.25]],
@@ -110,6 +122,18 @@ function fabricTexture(item, kind) {
         daisy(g, w / 2, h * 0.42, 22, item.color2, '#ffd23f');
         [[30, 40], [220, 60], [60, 200], [200, 210], [128, 236]].forEach(([x, y]) => daisy(g, x, y, 9, item.color2, '#ffd23f'));
       }
+      if (item.pattern === 'elf') {
+        // white zigzag collar, gold buttons and a black belt with a gold buckle
+        g.fillStyle = item.color2; g.fillRect(0, 0, w, 18);
+        g.beginPath(); g.moveTo(0, 18);
+        for (let x = 0; x <= w; x += 32) { g.lineTo(x + 16, 48); g.lineTo(x + 32, 18); }
+        g.closePath(); g.fill();
+        g.fillStyle = '#ffd23f';
+        [100, 140].forEach((y) => { g.beginPath(); g.arc(w / 2, y, 9, 0, Math.PI * 2); g.fill(); });
+        g.fillStyle = '#2f2f3a'; g.fillRect(0, h * 0.76, w, h * 0.13);
+        g.fillStyle = '#ffd23f'; g.fillRect(w / 2 - 20, h * 0.74, 40, h * 0.17);
+        g.fillStyle = '#2f2f3a'; g.fillRect(w / 2 - 10, h * 0.785, 20, h * 0.08);
+      }
     }
     if (kind === 'dress') {
       if (item.style === 'dots') {
@@ -128,6 +152,10 @@ function fabricTexture(item, kind) {
         g.fillStyle = item.color2;
         for (let x = 0; x < w; x += 24) { g.beginPath(); g.arc(x + 12, h, 12, Math.PI, 0); g.fill(); }
       }
+    }
+    if (kind === 'pants' && item.pattern === 'candy') {
+      g.fillStyle = item.color2;
+      for (let y = 0; y < h; y += 48) g.fillRect(0, y, w, 22);
     }
     if (kind === 'pants' && item.pattern === 'stars') {
       g.fillStyle = item.color2;
@@ -157,8 +185,17 @@ OUTFITS.dresses.forEach((it, i) => {
   } else {
     grp.add(lathe(skirtProfiles[it.style], dressMats[i]));
   }
+  if (it.style === 'elf') {
+    // fluffy white hem and a gold buckle on the belt
+    const hem = mesh(new THREE.TorusGeometry(0.345, 0.035, 10, 40), mat(it.color2, { roughness: 0.95 }));
+    hem.rotation.x = Math.PI / 2; hem.position.y = 0.29;
+    const buckle = rbox(0.08, 0.06, 0.03, 0.01, mat('#ffd23f', { metalness: 0.4, roughness: 0.35 }));
+    buckle.position.set(0, 0.58, 0.18);
+    grp.add(hem, buckle);
+  }
   // waist sash
-  const sash = mesh(new THREE.TorusGeometry(0.168, 0.022, 10, 32), it.style === 'gown' ? mat('#ffd23f', { metalness: 0.3, roughness: 0.4 }) : mat('#ffffff'));
+  const sashMat = it.style === 'gown' ? mat('#ffd23f', { metalness: 0.3, roughness: 0.4 }) : it.style === 'elf' ? mat('#2f2f3a') : mat('#ffffff');
+  const sash = mesh(new THREE.TorusGeometry(0.168, 0.022, 10, 32), sashMat);
   sash.rotation.x = Math.PI / 2;
   sash.position.y = 0.58;
   grp.add(sash);
@@ -196,6 +233,23 @@ tiara.position.set(0, 0.255, 0.04); tiara.rotation.x = -0.25;
 tiara.visible = false;
 head.add(tiara);
 
+// elf hat, worn with the elf top or the elf dress: a floppy red cone with a white brim and pompom
+const elfHat = new THREE.Group();
+const hatRed = mat('#e0312f');
+const hatWhite = mat('#ffffff', { roughness: 0.95 });
+const hBrim = mesh(new THREE.TorusGeometry(0.215, 0.045, 10, 32), hatWhite);
+hBrim.rotation.x = Math.PI / 2;
+const hCone = mesh(new THREE.ConeGeometry(0.235, 0.36, 20), hatRed);
+hCone.position.set(0, 0.17, 0);
+const hTip = mesh(new THREE.ConeGeometry(0.08, 0.2, 12), hatRed);
+hTip.position.set(0.07, 0.38, -0.02); hTip.rotation.z = -0.9;
+const hPom = mesh(new THREE.SphereGeometry(0.055, 14, 10), hatWhite);
+hPom.position.set(0.17, 0.42, -0.02);
+elfHat.add(hBrim, hCone, hTip, hPom);
+elfHat.position.set(0, 0.2, -0.02); elfHat.rotation.x = -0.18;
+elfHat.visible = false;
+head.add(elfHat);
+
 export function applyOutfit() {
   const d = look.dress;
   const wearingDress = d >= 0;
@@ -210,6 +264,7 @@ export function applyOutfit() {
   });
   Object.entries(skirts).forEach(([i, g]) => { g.visible = wearingDress && Number(i) === d; });
   tiara.visible = wearingDress && OUTFITS.dresses[d].style === 'gown';
+  elfHat.visible = wearingDress ? OUTFITS.dresses[d].style === 'elf' : OUTFITS.shirts[look.shirt].pattern === 'elf';
   const p = OUTFITS.pants[look.pants];
   Object.entries(pantsSkirts).forEach(([i, g]) => { g.visible = !wearingDress && Number(i) === look.pants; });
   hips.visible = !wearingDress;
@@ -224,7 +279,8 @@ export function applyOutfit() {
     l.flat.visible = sh.style === 'flat';
     l.boot.visible = sh.style === 'boot';
     l.foot.visible = sh.style === 'barefoot';
+    l.elf.visible = sh.style === 'elf';
     const sm = mat(sh.color, { roughness: sh.style === 'sneaker' ? 0.7 : 0.3, metalness: sh.style === 'flat' ? 0.25 : 0 });
-    l.snUpper.material = sm; l.flUpper.material = sm; l.flStrap.material = sm; l.btLeg.material = sm; l.btFoot.material = sm;
+    l.snUpper.material = sm; l.flUpper.material = sm; l.flStrap.material = sm; l.btLeg.material = sm; l.btFoot.material = sm; l.elUpper.material = sm; l.elToe.material = sm;
   });
 }
