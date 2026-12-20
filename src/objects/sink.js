@@ -10,6 +10,7 @@ import { registerStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, arms, head, hop, turnTo } from '../girl/girl.js';
 import { makeBadge, makeGlow, floatSmiley } from './props.js';
+import { loopSound, noise } from '../core/sound.js';
 
 const WHITE = '#ffffff';
 const GOLD = '#ffd23f';
@@ -118,6 +119,11 @@ onTick((dt, elapsed) => {
   foamMat.opacity = Math.min(1, foamOn);
 });
 
+// one brush stroke: a short soft swish (they repeat back and forth while she scrubs)
+function brushStroke(ctx, out, t) {
+  noise(ctx, out, t, { gain: 0.13, attack: 0.03, decay: 0.09, filter: { type: 'bandpass', freq: 3500 + Math.random() * 1500, q: 0.8 } });
+}
+
 /** Put the sink against a left wall at (x, z); the mirror hangs above it. */
 export function placeSink(parent, x, z) {
   sink.position.set(x, 0, z);
@@ -154,6 +160,7 @@ export function placeSink(parent, x, z) {
       scrubT = 0;
       await Promise.all([turning, tween(0.5, (k) => { brushAmt = k; })]);
       // scrub scrub scrub
+      const brushing = loopSound(0.143, brushStroke); // two strokes per scrub, in time with her arm
       await tween(0.3, (k) => { scrub = k; foamOn = k; });
       const mouth = () => girl.localToWorld(new THREE.Vector3(0, 1.05, 0.32));
       for (let i = 0; i < 4; i++) {
@@ -161,6 +168,7 @@ export function placeSink(parent, x, z) {
         burst(mouth(), 5);
       }
       myBrush.userData.paste.visible = false;
+      brushing();
       await tween(0.3, (k) => { scrub = 1 - k; });
       await tween(0.45, (k) => { brushAmt = 1 - k; foamOn = 1 - k; });
       brushAmt = 0; scrub = 0; foamOn = 0;
