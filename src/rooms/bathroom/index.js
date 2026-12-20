@@ -16,7 +16,7 @@ export function buildBathroom() {
   buildFurniture(room);
 
   // things she can use (one line each)
-  placeDoor(room, -ROOM, 1.5, Math.PI / 2, 'bedroom', '#ffb3d1');
+  placeDoor(room, -ROOM, 1.5, Math.PI / 2, 'hall', '#c9b2ff');
 
   placeGirl(new THREE.Vector3(-0.3, 0, 1.2), 0.3);
   return room;

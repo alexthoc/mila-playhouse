@@ -23,7 +23,7 @@ export function buildBedroom() {
   placeVanity(room, -ROOM + 0.24 + 0.02, 0.15);
   placeBed(room, 1.85, -1.82);
   placeDoor(room, -ROOM, 1.6, Math.PI / 2, 'living');
-  placeDoor(room, -2.42, -ROOM, 0, 'bathroom', '#9fd8ff');
+  placeDoor(room, -2.42, -ROOM, 0, 'hall', '#ffb3d1');
 
   // the dogs can come in here
   placePets(room, 'bedroom');

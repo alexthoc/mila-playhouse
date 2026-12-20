@@ -17,6 +17,8 @@ export function buildHall() {
 
   // things she can use (one line each)
   placeDoor(room, -HALF_W, 1.4, Math.PI / 2, 'living', '#ffd36e');
+  placeDoor(room, -HALF_W, -1.1, Math.PI / 2, 'bedroom', '#ffb3d1', 'MILA');
+  placeDoor(room, -0.9, -ROOM, 0, 'bathroom', '#c9b2ff');
 
   placeGirl(new THREE.Vector3(0, 0, 1.6), Math.PI);
   return room;
