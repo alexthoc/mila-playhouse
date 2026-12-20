@@ -20,6 +20,7 @@ export function svgFor(kind, item) {
   const c = item ? item.color : '#ffffff';
   const c2 = item && item.color2 ? item.color2 : '#ffffff';
   const stroke = 'rgba(60,30,80,0.18)';
+  if (item && item.rumi) return rumiSvg('#ffc928', '#ffffff');
   if (kind === 'shirt') {
     let deco = '';
     if (item && item.pattern === 'heart') deco = `<path d="M50 44 C50 38 41 36 41 43 C41 49 50 54 50 58 C50 54 59 49 59 43 C59 36 50 38 50 44Z" fill="${c2}"/>`;
@@ -65,9 +66,17 @@ export function svgFor(kind, item) {
   if (st === 'barefoot') return `<svg viewBox="0 0 100 100"><path d="M18 70 Q16 52 34 52 Q58 54 80 60 Q92 64 90 74 Q88 80 20 80 Q16 78 18 70Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>${[[84, 58, 5], [74, 53, 4.2], [65, 50, 3.8], [57, 48, 3.4], [50, 47, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${stroke}" stroke-width="2"/>`).join('')}</svg>`;
   if (st === 'elf') return `<svg viewBox="0 0 100 100"><path d="M14 74 Q14 52 34 52 Q54 56 70 58 Q84 58 88 44 Q96 46 92 60 Q86 76 64 78 H14 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="20" y="46" width="26" height="10" rx="5" fill="#fff" stroke="${stroke}" stroke-width="2"/><circle cx="88" cy="40" r="6" fill="#ffd23f" stroke="${stroke}" stroke-width="2"/></svg>`;
   if (st === 'school') return `<svg viewBox="0 0 100 100"><rect x="22" y="22" width="26" height="34" rx="6" fill="#fff" stroke="${stroke}" stroke-width="2"/><path d="M14 70 Q16 52 34 54 Q56 60 80 58 Q92 62 90 72 H14 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="24" y="52" width="30" height="7" rx="3" fill="${c}" stroke="#555" stroke-width="1.5"/><rect x="48" y="51" width="8" height="9" rx="1.5" fill="#d9dde6"/><rect x="12" y="72" width="80" height="6" rx="2" fill="#3a2a22"/><path d="M60 60 Q72 58 82 60" stroke="rgba(255,255,255,0.5)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+  if (st === 'kneeboot') return `<svg viewBox="0 0 100 100"><path d="M34 6 H58 V60 Q82 62 86 74 V82 H34 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="32" y="4" width="28" height="7" rx="3" fill="${c}" stroke="rgba(255,255,255,0.35)" stroke-width="2"/><rect x="34" y="82" width="14" height="10" rx="2" fill="#111114"/><rect x="48" y="82" width="38" height="4" rx="2" fill="#111114"/><path d="M40 16 V54 M70 66 Q76 68 80 72" stroke="rgba(255,255,255,0.4)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
   if (st === 'boot') return `<svg viewBox="0 0 100 100"><path d="M30 12 H60 V54 Q84 56 88 70 V80 H30 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="26" y="80" width="64" height="8" rx="3" fill="#5b4a3a"/><rect x="28" y="10" width="34" height="7" rx="3" fill="rgba(255,255,255,0.6)"/></svg>`;
   if (st === 'flat') return `<svg viewBox="0 0 100 100"><path d="M12 70 Q14 52 34 54 Q56 60 82 58 Q92 62 90 74 H12 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><path d="M34 56 Q48 40 62 58" stroke="${c}" stroke-width="5" fill="none"/><polygon points="72,58 76,54 80,58 76,62" fill="#fff"/><rect x="10" y="74" width="82" height="5" rx="2" fill="rgba(0,0,0,0.25)"/><g fill="#fff"><circle cx="30" cy="64" r="1.6"/><circle cx="46" cy="66" r="1.6"/><circle cx="60" cy="66" r="1.6"/></g></svg>`;
   return `<svg viewBox="0 0 100 100"><path d="M12 64 Q14 40 32 40 L48 46 Q62 52 80 54 Q92 56 92 68 L92 72 H12 Z" fill="${c}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="72" width="84" height="10" rx="4" fill="#ffffff" stroke="${stroke}" stroke-width="2"/><path d="M40 46 L50 56 M46 44 L56 54" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+
+/** The Rumi Jacket button: a girl with a long dark purple braid wearing the open jacket over a crop top. */
+function rumiSvg(jacket, top) {
+  const body = '<path d="M28 96 Q30 80 50 80 Q70 80 72 96 Z" fill="#ffb3d1"/>';
+  const outfit = `<path d="M28 96 Q30 80 50 80 Q70 80 72 96 Z" fill="${jacket}"/><path d="M43 81 L57 81 L57 90 L43 90 Z" fill="${top}"/><rect x="43" y="90" width="14" height="6" fill="${SKIN}"/><path d="M43 81 L40 92 M57 81 L60 92" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/>`;
+  return hairSvg('braid', '#3b2350', '#ffd23f').replace(body, outfit);
 }
 
 /** A ribbon bow on its own (the ribbon colour buttons). */
