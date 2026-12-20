@@ -241,7 +241,7 @@
   <div id="version"></div>
 
   <script src="version.js"></script>
-  <script>document.getElementById('version').textContent = window.MILA_VERSION ? 'v' + window.MILA_VERSION : 'local';</script>
+  <script>document.getElementById('version').textContent = window.MILA_VERSION ? 'v' + window.MILA_VERSION : (window.MILA_LOCAL || 'local');</script>
   <script src="game.js"></script>
 </body>
 </html>
