@@ -79,10 +79,6 @@ export function buildFurniture(room) {
       g.beginPath(); g.arc(w / 2, h * 0.75, 52 - i * 9, Math.PI, 0); g.stroke();
     });
   });
-  picture(room, 0.15, 1.85, -ROOM + 0.03, 0, (g, w, h) => {
-    g.fillStyle = '#3d3a7a'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#ffe066'; starPath(g, w / 2, h / 2, 40);
-  });
   picture(room, -HALF_W + 0.03, 1.2, 0.15, Math.PI / 2, (g, w, h) => {
     g.fillStyle = '#ffe1ec'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#ff74a6'; heartPath(g, w / 2, h / 2 - 30, 60);
