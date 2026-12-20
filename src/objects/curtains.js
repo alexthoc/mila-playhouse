@@ -124,9 +124,9 @@ export function placeCurtains(parent, x, wallZ, y = 2.57) {
 
   const spot = new THREE.Vector3(x, 0, wallZ + 0.95);
   const glow = makeGlow(parent, spot.x, spot.z);
-  const badgeY = 1.55;
+  const badgeY = 2.25;
   const badge = nightBadge;
-  badge.position.set(x + 0.55, badgeY, wallZ + 0.7);
+  badge.position.set(x + 0.3, badgeY, wallZ + 0.45);
   parent.add(badge);
 
   registerStation({
