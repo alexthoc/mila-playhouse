@@ -1,4 +1,5 @@
-// The bathroom's furniture (nothing she can use yet): bath, sink with mirror, toilet, towels, bath mat, plant.
+// The bathroom's furniture she can't use (yet): toilet, towels, basket, bath mat, rugs, plant.
+// The bath and the sink are things she can use: they live in src/objects/bath.js and sink.js.
 // When one of these becomes something she can use, move it to its own file in src/objects/.
 import * as THREE from 'three';
 import { mat, mesh, rbox, canvasTex } from '../../core/helpers.js';
@@ -7,57 +8,6 @@ import { ROOM } from './shell.js';
 
 const WHITE = '#ffffff';
 const GOLD = '#ffd23f';
-
-function bath(room) {
-  const b = new THREE.Group();
-  const L = 1.8, D = 0.86, H = 0.52;
-  const body = rbox(L, H, D, 0.12, WHITE); body.position.y = 0.1 + H / 2;
-  // a blue stripe round the outside
-  const stripe = rbox(L + 0.01, 0.07, D + 0.01, 0.03, '#9fd8ff'); stripe.position.y = 0.32;
-  // the rim, with the water just inside it
-  const rimY = 0.1 + H + 0.04;
-  const rimF = rbox(L, 0.09, 0.12, 0.04, WHITE); rimF.position.set(0, rimY, D / 2 - 0.06);
-  const rimB = rimF.clone(); rimB.position.z = -D / 2 + 0.06;
-  const rimL = rbox(0.14, 0.09, D, 0.04, WHITE); rimL.position.set(-L / 2 + 0.07, rimY, 0);
-  const rimR = rimL.clone(); rimR.position.x = L / 2 - 0.07;
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(L - 0.24, D - 0.2), mat('#8fd3ff', { roughness: 0.15 }));
-  water.rotation.x = -Math.PI / 2; water.position.y = 0.1 + H + 0.015;
-  b.add(body, stripe, rimF, rimB, rimL, rimR, water);
-  // bubbly foam
-  const foam = mat('#ffffff', { roughness: 0.4 });
-  const foamGeo = new THREE.SphereGeometry(1, 12, 10);
-  [[-0.45, 0.05, 0.09], [-0.32, -0.12, 0.11], [-0.18, 0.1, 0.08], [0.2, -0.05, 0.1], [0.34, 0.12, 0.08], [0.46, -0.1, 0.09], [0.05, 0.16, 0.06], [-0.6, -0.15, 0.07]].forEach(([x, z, r]) => {
-    const f = mesh(foamGeo, foam); f.scale.set(r, r * 0.6, r); f.position.set(x, 0.1 + H + 0.02, z); b.add(f);
-  });
-  // a rubber duck floating in the bubbles
-  const duck = new THREE.Group();
-  const dBody = mesh(new THREE.SphereGeometry(0.08, 14, 12), GOLD); dBody.scale.set(1.3, 0.85, 1);
-  const dHead = mesh(new THREE.SphereGeometry(0.05, 14, 12), GOLD); dHead.position.set(0.07, 0.08, 0);
-  const beak = mesh(new THREE.ConeGeometry(0.022, 0.05, 10), '#ff8c42'); beak.rotation.z = -Math.PI / 2; beak.position.set(0.13, 0.075, 0);
-  const eyeGeo = new THREE.SphereGeometry(0.009, 8, 6);
-  const eyeL = mesh(eyeGeo, '#333333'); eyeL.position.set(0.1, 0.1, 0.035);
-  const eyeR = eyeL.clone(); eyeR.position.z = -0.035;
-  duck.add(dBody, dHead, beak, eyeL, eyeR);
-  duck.position.set(0.12, 0.1 + H + 0.03, 0.02); duck.rotation.y = 0.5;
-  b.add(duck);
-  // golden taps at the wall end
-  const spout = mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.22, 12), GOLD);
-  spout.rotation.x = Math.PI / 2; spout.position.set(-L / 2 + 0.22, rimY + 0.18, -D / 2 + 0.17);
-  const riser = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 12), GOLD); riser.position.set(-L / 2 + 0.22, rimY + 0.09, -D / 2 + 0.06);
-  [-0.11, 0.11].forEach((dx, i) => {
-    const knob = mesh(new THREE.SphereGeometry(0.04, 12, 10), i ? '#9fd8ff' : '#ff9ec4');
-    knob.position.set(-L / 2 + 0.22 + dx, rimY + 0.08, -D / 2 + 0.06); b.add(knob);
-  });
-  b.add(spout, riser);
-  // little golden feet
-  [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([sx, sz]) => {
-    const foot = mesh(new THREE.SphereGeometry(0.06, 12, 10), GOLD);
-    foot.position.set(sx * (L / 2 - 0.15), 0.06, sz * (D / 2 - 0.12)); b.add(foot);
-  });
-  b.position.set(0.85, 0, -ROOM + D / 2 + 0.02);
-  room.add(b);
-  addObstacle([0.85 - L / 2, 0.85 + L / 2, -ROOM, -ROOM + D + 0.02]);
-}
 
 function toilet(room) {
   const t = new THREE.Group();
@@ -82,54 +32,6 @@ function toilet(room) {
   const r = new THREE.Group(); r.add(holder, roll);
   r.position.set(2.82, 0.72, -ROOM + 0.1);
   room.add(r);
-}
-
-function sink(room) {
-  const s = new THREE.Group();
-  const pedestal = mesh(new THREE.CylinderGeometry(0.1, 0.15, 0.78, 16), WHITE); pedestal.position.set(0.22, 0.39, 0);
-  const basin = rbox(0.48, 0.18, 0.66, 0.08, WHITE); basin.position.set(0.25, 0.86, 0);
-  const bowlIn = new THREE.Mesh(new THREE.CircleGeometry(0.18, 24), mat('#cdeaff')); bowlIn.rotation.x = -Math.PI / 2; bowlIn.scale.y = 1.3; bowlIn.position.set(0.28, 0.952, 0);
-  const tapBase = mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.16, 12), GOLD); tapBase.position.set(0.07, 1.02, 0);
-  const tapSpout = mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.14, 12), GOLD); tapSpout.rotation.z = Math.PI / 2; tapSpout.position.set(0.13, 1.09, 0);
-  const hot = mesh(new THREE.SphereGeometry(0.03, 10, 8), '#ff9ec4'); hot.position.set(0.07, 0.99, -0.1);
-  const cold = mesh(new THREE.SphereGeometry(0.03, 10, 8), '#9fd8ff'); cold.position.set(0.07, 0.99, 0.1);
-  // a cup with two toothbrushes
-  const cup = mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.1, 14), '#ffd1e4'); cup.position.set(0.14, 1.0, 0.24);
-  [['#ff74a6', 0.2], ['#5ac8fa', -0.2]].forEach(([c, tilt]) => {
-    const brush = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.18, 6), c); brush.rotation.x = tilt; brush.position.set(0.14, 1.1, 0.24 + tilt * 0.1); s.add(brush);
-  });
-  // soap
-  const soap = rbox(0.09, 0.04, 0.06, 0.02, '#b8f0ff'); soap.position.set(0.14, 0.97, -0.24);
-  s.add(pedestal, basin, bowlIn, tapBase, tapSpout, hot, cold, cup, soap);
-
-  // the mirror: an oval with a shiny pale-blue face and a white frame
-  const shineTex = canvasTex([128, 160], (g, w, h) => {
-    const grd = g.createLinearGradient(0, 0, w, h);
-    grd.addColorStop(0, '#f2fbff'); grd.addColorStop(0.5, '#cfe9fb'); grd.addColorStop(1, '#e9f6ff');
-    g.fillStyle = grd; g.fillRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineCap = 'round';
-    g.lineWidth = 10; g.beginPath(); g.moveTo(26, 70); g.lineTo(62, 34); g.stroke();
-    g.lineWidth = 6; g.beginPath(); g.moveTo(34, 92); g.lineTo(80, 46); g.stroke();
-  });
-  const mirror = new THREE.Group();
-  const glass = new THREE.Mesh(new THREE.CircleGeometry(0.34, 32), new THREE.MeshBasicMaterial({ map: shineTex, toneMapped: false }));
-  glass.position.z = 0.025;
-  const frame = mesh(new THREE.TorusGeometry(0.35, 0.045, 10, 40), WHITE); frame.position.z = 0.02;
-  const bow = mesh(new THREE.SphereGeometry(0.05, 12, 10), '#ff9ec4'); bow.position.set(0, 0.4, 0.05);
-  mirror.add(glass, frame, bow);
-  mirror.scale.set(1, 1.25, 1);
-  mirror.rotation.y = Math.PI / 2;
-  mirror.position.set(0.0, 1.72, 0);
-  s.add(mirror);
-  // a small glass shelf under the mirror
-  const shelf = rbox(0.14, 0.03, 0.6, 0.01, '#e9f6ff'); shelf.position.set(0.07, 1.2, 0);
-  const bottle1 = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 12), '#b48be8'); bottle1.position.set(0.07, 1.27, -0.18);
-  const bottle2 = mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.09, 12), '#8fdcb0'); bottle2.position.set(0.07, 1.26, 0.18);
-  s.add(shelf, bottle1, bottle2);
-
-  s.position.set(-ROOM, 0, -0.95);
-  room.add(s);
-  addObstacle([-ROOM, -ROOM + 0.52, -1.3, -0.6]);
 }
 
 function towels(room) {
@@ -202,9 +104,7 @@ function plant(room, x, z) {
 }
 
 export function buildFurniture(room) {
-  bath(room);
   toilet(room);
-  sink(room);
   towels(room);
   rugs(room);
   plant(room, -2.55, 2.55);
