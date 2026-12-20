@@ -36,28 +36,38 @@ export function buy(key, price) {
   return true;
 }
 
-/**
- * Read coins-earned.js again. It is loaded as a <script> (not fetched), so it also works when index.html is
- * opened straight from a folder (file://), where browsers block fetch. New coins make the counter jump and jingle.
- */
-export function refreshCoins() {
+// Load a small script file by name; resolves true if it was there.
+function loadScript(name) {
   return new Promise((resolve) => {
     const tag = document.createElement('script');
-    tag.src = 'coins-earned.js?t=' + Date.now();
-    const done = () => { tag.remove(); resolve(); };
-    tag.onerror = done; // offline: keep the last known number
-    tag.onload = () => {
-      const earned = Math.max(0, Math.floor(Number(window.MILA_COINS_EARNED) || 0));
-      if (earned !== wallet.earned) {
-        const more = earned > wallet.earned;
-        wallet.earned = earned;
-        changed();
-        if (more) { sfx(jingle); bump('earn'); }
-      }
-      done();
-    };
+    tag.src = name + '?t=' + Date.now();
+    tag.onload = () => { tag.remove(); resolve(true); };
+    tag.onerror = () => { tag.remove(); resolve(false); }; // missing or offline
     document.head.appendChild(tag);
   });
+}
+// For Alex's testing only: an untracked coins-local.js next to index.html (in .gitignore, never published) can set
+// window.MILA_COINS_LOCAL = 999 to replace the earned number on his own PC. Not looked for on the live site.
+const LIVE = location.hostname.endsWith('github.io');
+
+/**
+ * Read coins-earned.js again (and coins-local.js when testing). They are loaded as <script>s (not fetched), so
+ * this also works when index.html is opened straight from a folder (file://), where browsers block fetch.
+ * New coins make the counter jump and jingle.
+ */
+export async function refreshCoins() {
+  if (!(await loadScript('coins-earned.js'))) return; // offline: keep the last known number
+  let value = window.MILA_COINS_EARNED;
+  if (!LIVE) {
+    delete window.MILA_COINS_LOCAL;
+    if ((await loadScript('coins-local.js')) && window.MILA_COINS_LOCAL != null) value = window.MILA_COINS_LOCAL;
+  }
+  const earned = Math.max(0, Math.floor(Number(value) || 0));
+  if (earned === wallet.earned) return;
+  const more = earned > wallet.earned;
+  wallet.earned = earned;
+  changed();
+  if (more) { sfx(jingle); bump('earn'); }
 }
 refreshCoins();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshCoins(); });
