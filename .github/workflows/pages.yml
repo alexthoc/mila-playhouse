@@ -30,7 +30,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           mkdir site
-          cp index.html game.js site/
+          cp index.html game.js coins-earned.js site/
           touch site/.nojekyll
           cd site
           git init -q -b gh-pages

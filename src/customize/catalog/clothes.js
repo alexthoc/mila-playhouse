@@ -1,4 +1,5 @@
 // Everything she can wear from the closet. Add new items at the END of a list: saved outfits remember items by position.
+// An item with a `price` is locked until Mila buys it with coins (customize/shop.js).
 // Each item's 'style' / 'pattern' must be one that customize/clothes.js (3D) and customize/icons.js (panel picture) know how to draw.
 
 export const OUTFITS = {
@@ -10,6 +11,8 @@ export const OUTFITS = {
     { id: 'daisy', name: 'Daisy Top', color: '#9fd8ff', color2: '#ffffff', pattern: 'flower' },
     { id: 'elftop', name: 'Elf Top', color: '#e0312f', color2: '#ffffff', pattern: 'elf' },
     { id: 'pjtop', name: 'Moon Pajama Top', color: '#a9b8f5', color2: '#fff3b0', pattern: 'moons' },
+    { id: 'popstar', name: 'Pop Star Top', color: '#7b4dff', color2: '#ffd23f', pattern: 'sparkle', price: 2 },
+    { id: 'yellowjacket', name: 'Yellow Jacket', color: '#ffc928', color2: '#ffffff', pattern: 'jacket', price: 3 },
   ],
   pants: [
     { id: 'jeans', name: 'Blue Jeans', color: '#4f78d1', style: 'long' },
@@ -19,6 +22,8 @@ export const OUTFITS = {
     { id: 'starry', name: 'Starry Leggings', color: '#3f4a9e', color2: '#ffe066', style: 'slim', pattern: 'stars' },
     { id: 'elfstripes', name: 'Elf Stripes', color: '#2f9e5b', color2: '#ffffff', style: 'slim', pattern: 'candy' },
     { id: 'pjpants', name: 'Moon Pajama Pants', color: '#a9b8f5', color2: '#fff3b0', style: 'long', pattern: 'moons' },
+    { id: 'heartleggings', name: 'Heart Leggings', color: '#ff74a6', color2: '#ffffff', style: 'slim', pattern: 'hearts', price: 2 },
+    { id: 'cutoffs', name: 'Jean Shorts', color: '#7fa7dc', color2: '#eef4ff', style: 'shorts', pattern: 'frayed', price: 2 },
   ],
   dresses: [
     { id: 'princess', name: 'Princess Gown', color: '#c3a2ff', color2: '#f4e9ff', style: 'gown' },
@@ -29,6 +34,7 @@ export const OUTFITS = {
     { id: 'elfdress', name: 'Elf Dress', color: '#e0312f', color2: '#ffffff', style: 'elf' },
     { id: 'nightie', name: 'Moon Nightie', color: '#ffb3d1', color2: '#fff3b0', style: 'nightie' },
     { id: 'school', name: 'School Dress', color: '#1f3a7a', color2: '#ffffff', style: 'gingham' },
+    { id: 'popstardress', name: 'Pop Star Dress', color: '#a35cff', color2: '#ffd23f', style: 'popstar', price: 4 },
   ],
   shoes: [
     { id: 'sneakers', name: 'Pink Sneakers', color: '#ff74a6', style: 'sneaker' },

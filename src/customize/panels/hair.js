@@ -1,12 +1,13 @@
 // The hair panel: colour swatches on top, hairstyles in the grid.
 import * as THREE from 'three';
 import { burst } from '../../core/sparkles.js';
-import { girl, hop } from '../../girl/girl.js';
+import { girl, hop, twirl } from '../../girl/girl.js';
 import { ui, registerPanel } from '../../ui/panel.js';
 import { HAIR } from '../catalog/hair.js';
 import { look, saveLook } from '../look.js';
 import { applyHair } from '../hair.js';
 import { hairSvg, ribbonSvg } from '../icons.js';
+import { shopButton, cancelAsking } from '../shop.js';
 
 function renderHair() {
   ui.tabs.innerHTML = '';
@@ -39,11 +40,12 @@ function renderHair() {
     b.className = 'item' + (look.hair === i ? ' selected' : '');
     b.style.setProperty('--c', '#ffb3d1');
     b.innerHTML = `<div class="art">${hairSvg(st.id, col, ribbon)}</div><div class="name">${st.name}</div><div class="tick">✓</div>`;
-    b.addEventListener('click', () => chooseHair('style', i));
+    shopButton(b, 'hair', st, () => chooseHair('style', i), renderHair);
     ui.grid.appendChild(b);
   });
 }
 export function chooseHair(kind, i) {
+  cancelAsking();
   if (kind === 'color') look.hairColor = i;
   else if (kind === 'ribbon') look.ribbon = i;
   else look.hair = i;
@@ -51,11 +53,12 @@ export function chooseHair(kind, i) {
   saveLook();
   renderHair();
   burst(girl.position.clone().add(new THREE.Vector3(0, 1.1, 0)), 16);
-  hop();
+  if (kind === 'style' && HAIR.styles[i].twirl) twirl(); else hop();
 }
 
 registerPanel('hair', {
   title: 'My Hair',
   className: 'hair',
+  onOpen: cancelAsking,
   render: renderHair,
 });

@@ -153,6 +153,55 @@
   #sound svg { width: 100%; height: 100%; display: block; }
   #sound:active { transform: scale(0.92); }
   #sound.off { background: rgba(255,255,255,0.6); }
+  /* coins: the gold coin counter, top right next to the sound button (moves left of the side panel when it opens) */
+  #coins {
+    position: fixed; z-index: 6; top: calc(14px + env(safe-area-inset-top)); right: calc(92px + env(safe-area-inset-right));
+    height: 64px; min-width: 112px; padding: 8px 22px 8px 8px; border-radius: 999px;
+    display: flex; align-items: center; gap: 8px; pointer-events: none;
+    background: rgba(255,255,255,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(122,90,166,0.18);
+    font-size: 32px; color: #c98a10; transition: right .55s cubic-bezier(.2,.9,.25,1.15);
+  }
+  #coins .coin { width: 48px; height: 48px; display: block; }
+  #coins .coin svg { width: 100%; height: 100%; display: block; }
+  #coins .num { min-width: 1ch; text-align: center; }
+  @media (min-aspect-ratio: 105/100) {
+    #wardrobe.open ~ #coins { right: calc(min(410px, 42vw) + 28px); }
+  }
+  #coins.earn { animation: coins-earn .9s ease-out; }
+  #coins.spend { animation: coins-spend .5s ease-out; }
+  #coins.shake { animation: coins-shake .5s ease-in-out; }
+  #coins.earn .coin, #coins.spend .coin { animation: coin-flip .6s ease-out; }
+  @keyframes coins-earn { 0% { transform: scale(1); } 25% { transform: scale(1.3); } 50% { transform: scale(0.95); } 75% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  @keyframes coins-spend { 0% { transform: scale(1); } 40% { transform: scale(0.85); } 100% { transform: scale(1); } }
+  @keyframes coins-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-7px); } 80% { transform: translateX(7px); } }
+  @keyframes coin-flip { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
+
+  /* shop: locked clothes and hairstyles in the panels show a padlock and their price in coins */
+  .item.locked .art { filter: saturate(0.55) brightness(1.04); }
+  .item .price {
+    position: absolute; top: -10px; left: -10px; height: 38px; padding: 3px 12px 3px 3px; border-radius: 999px;
+    display: flex; align-items: center; gap: 4px; font-size: 21px; color: #b57a07;
+    background: #fff6d6; box-shadow: 0 0 0 3px #ffd23f, 0 3px 8px rgba(201,138,16,0.35);
+  }
+  .item .price svg { width: 32px; height: 32px; display: block; }
+  .item .lock {
+    position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; display: grid; place-items: center;
+    border-radius: 50%; background: rgba(255,255,255,0.9); box-shadow: 0 2px 6px rgba(80,50,110,0.25);
+  }
+  .item .lock svg { width: 22px; height: 22px; }
+  /* first tap on a locked item: it glows gold and the price grows into a big "buy" button */
+  .item.asking { border-color: #ffd23f; background: #fffbe8; }
+  .item.asking .art { filter: none; }
+  .item.asking .price {
+    top: 50%; left: 50%; transform: translate(-50%, -50%); height: 66px; padding: 6px 22px 6px 6px; font-size: 34px;
+    background: linear-gradient(180deg, #8ee07f, #4cc265); color: #fff;
+    box-shadow: 0 5px 0 #33a24e, 0 10px 18px rgba(51,162,78,0.35); animation: buy-pulse 1s ease-in-out infinite;
+  }
+  .item.asking .price svg { width: 54px; height: 54px; }
+  .item.asking .lock { display: none; }
+  .item.nope { animation: coins-shake .5s ease-in-out; }
+  @keyframes buy-pulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.08); } }
 </style>
 </head>
 <body>
@@ -173,6 +222,8 @@
     <div id="tabs"></div>
     <div id="items"></div>
   </div>
+
+  <div id="coins" aria-label="Coins"></div>
 
   <div id="fade"></div>
   <div id="loading">Getting the room ready…</div>
