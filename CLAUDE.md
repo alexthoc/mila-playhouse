@@ -21,6 +21,7 @@ src/core/                shared engine. Change it only in its own small PR (see 
   sparkles.js            burst(position, count)
   state.js               game.state: 'idle' | 'busy' | 'panel'
   save.js                load(key, defaults) / save(key, value) in localStorage
+  sound.js               sfx(recipe), loopSound(), tone(), noise(): Web Audio sound effects + the mute button
   stations.js            things she can use: registerStation(), the walk-over / panel / done flow
 src/nav/nav.js           walking grid + pathfinding. Furniture calls addObstacle() / addFootprint()
 src/girl/girl.js         her body, face, walk/idle/blink animation, walkTo, turnTo, hop, twirl
