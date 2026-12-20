@@ -166,6 +166,16 @@ function fabricTexture(item, kind) {
         for (let i = 0; i < 26; i++) starPath(g, (i * 83 + 17) % w, (i * 59 + 11) % h, 3 + (i % 3) * 2);
         g.fillStyle = item.color2; g.fillRect(0, h * 0.86, w, h * 0.14);
       }
+      if (item.pattern === 'jacket') {
+        // open yellow jacket over a white top: white middle, collar lapels, a zip line and pockets
+        g.fillStyle = item.color2; g.fillRect(w * 0.36, 0, w * 0.28, h);
+        g.fillStyle = item.color;
+        g.beginPath(); g.moveTo(w * 0.36, 0); g.lineTo(w * 0.47, 0); g.lineTo(w * 0.36, h * 0.3); g.fill();
+        g.beginPath(); g.moveTo(w * 0.64, 0); g.lineTo(w * 0.53, 0); g.lineTo(w * 0.64, h * 0.3); g.fill();
+        g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(w * 0.355, 0, 3, h); g.fillRect(w * 0.64 - 3, 0, 3, h);
+        g.fillRect(w * 0.1, h * 0.62, w * 0.18, 4); g.fillRect(w * 0.72, h * 0.62, w * 0.18, 4);
+        g.fillStyle = '#e5a800'; g.fillRect(0, h * 0.9, w * 0.36, h * 0.1); g.fillRect(w * 0.64, h * 0.9, w * 0.36, h * 0.1);
+      }
       if (item.pattern === 'elf') {
         // white zigzag collar, gold buttons and a black belt with a gold buckle
         g.fillStyle = item.color2; g.fillRect(0, 0, w, 18);
@@ -225,11 +235,22 @@ function fabricTexture(item, kind) {
       for (let i = 0; i < 18; i++) starPath(g, (i * 67) % w, (i * 97) % h, 7 + (i % 3) * 2);
     }
     if (kind === 'pants' && item.pattern === 'moons') moonPrint(g, w, h, item);
+    if (kind === 'pants' && item.pattern === 'frayed') {
+      // light-wash cut-offs: faded patches, a couple of rips, a black belt and a frayed white hem
+      g.fillStyle = 'rgba(255,255,255,0.22)';
+      [[50, 110, 40, 60], [180, 120, 36, 56]].forEach(([x, y, rw, rh]) => { g.beginPath(); g.ellipse(x, y, rw, rh, 0, 0, Math.PI * 2); g.fill(); });
+      g.strokeStyle = item.color2; g.lineWidth = 4;
+      [[40, 140], [190, 160], [70, 170]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x - 14, y); g.lineTo(x + 14, y); g.moveTo(x - 12, y + 7); g.lineTo(x + 12, y + 7); g.stroke(); });
+      g.fillStyle = '#2b2226'; g.fillRect(0, 0, w, 22);
+      g.fillStyle = '#d9dde6'; g.fillRect(w / 2 - 12, 2, 24, 18);
+      g.fillStyle = item.color2;
+      for (let x = 0; x < w; x += 8) g.fillRect(x, h - 14 - (x % 24 ? 0 : 6), 4, 20);
+    }
     if (kind === 'pants' && item.pattern === 'hearts') {
       g.fillStyle = item.color2;
       for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) heartPath(g, x * 64 + (y % 2 ? 48 : 16), y * 52 + 8, 24);
     }
-    if (kind === 'pants' && item.style !== 'slim' && item.style !== 'skirt' && item.pattern !== 'moons') {
+    if (kind === 'pants' && item.style !== 'slim' && item.style !== 'skirt' && item.pattern !== 'moons' && item.pattern !== 'frayed') {
       g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 3;
       g.setLineDash([8, 6]);
       g.beginPath(); g.moveTo(w * 0.25, 0); g.lineTo(w * 0.25, h); g.moveTo(w * 0.75, 0); g.lineTo(w * 0.75, h); g.stroke();
