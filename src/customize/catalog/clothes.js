@@ -1,4 +1,5 @@
 // Everything she can wear from the closet. Add new items at the END of a list: saved outfits remember items by position.
+// `rumi: true` shows the Rumi girl picture on its button instead of the item.
 // An item with a `price` is locked until Mila buys it with coins (customize/shop.js).
 // Each item's 'style' / 'pattern' must be one that customize/clothes.js (3D) and customize/icons.js (panel picture) know how to draw.
 
@@ -12,7 +13,7 @@ export const OUTFITS = {
     { id: 'elftop', name: 'Elf Top', color: '#e0312f', color2: '#ffffff', pattern: 'elf' },
     { id: 'pjtop', name: 'Moon Pajama Top', color: '#a9b8f5', color2: '#fff3b0', pattern: 'moons' },
     { id: 'popstar', name: 'Pop Star Top', color: '#7b4dff', color2: '#ffd23f', pattern: 'sparkle', price: 2 },
-    { id: 'yellowjacket', name: 'Rumi Jacket', color: '#ffc928', color2: '#ffffff', pattern: 'jacket', price: 3 },
+    { id: 'yellowjacket', name: 'Rumi Jacket', color: '#ffc928', color2: '#ffffff', pattern: 'jacket', price: 3, rumi: true },
   ],
   pants: [
     { id: 'jeans', name: 'Blue Jeans', color: '#4f78d1', style: 'long' },
@@ -23,7 +24,7 @@ export const OUTFITS = {
     { id: 'elfstripes', name: 'Elf Stripes', color: '#2f9e5b', color2: '#ffffff', style: 'slim', pattern: 'candy' },
     { id: 'pjpants', name: 'Moon Pajama Pants', color: '#a9b8f5', color2: '#fff3b0', style: 'long', pattern: 'moons' },
     { id: 'heartleggings', name: 'Heart Leggings', color: '#ff74a6', color2: '#ffffff', style: 'slim', pattern: 'hearts', price: 2 },
-    { id: 'cutoffs', name: 'Rumi Shorts', color: '#7fa7dc', color2: '#eef4ff', style: 'shorts', pattern: 'frayed', price: 2 },
+    { id: 'cutoffs', name: 'Rumi Shorts', color: '#7fa7dc', color2: '#eef4ff', style: 'shorts', pattern: 'frayed', price: 2, rumi: true },
   ],
   dresses: [
     { id: 'princess', name: 'Princess Gown', color: '#c3a2ff', color2: '#f4e9ff', style: 'gown' },
@@ -45,6 +46,6 @@ export const OUTFITS = {
     { id: 'barefoot', name: 'Barefoot', color: '#f6c9a6', style: 'barefoot' },
     { id: 'elfshoes', name: 'Elf Shoes', color: '#2f9e5b', style: 'elf' },
     { id: 'schoolshoes', name: 'School Shoes', color: '#1c1c22', style: 'school' },
-    { id: 'rumiboots', name: 'Rumi Boots', color: '#1c1c22', style: 'kneeboot', price: 2 },
+    { id: 'rumiboots', name: 'Rumi Boots', color: '#1c1c22', style: 'kneeboot', price: 2, rumi: true },
   ],
 };

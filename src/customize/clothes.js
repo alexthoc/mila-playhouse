@@ -82,14 +82,14 @@ legs.forEach((l) => {
   const sockTop = mesh(new THREE.TorusGeometry(0.067, 0.014, 8, 20), mat('#ffffff', { roughness: 0.95 }));
   sockTop.rotation.x = Math.PI / 2; sockTop.position.y = 0.175;
   school.add(scUpper, scStrap, scBuckle, scSole, sock, sockTop);
-  // knee-high boots: shiny black, up to the knee, with a little heel and a cuff at the top
+  // Rumi boots: shiny black, up to just below the knee, with a little heel and a cuff at the top
   const kneeboot = new THREE.Group();
-  const kbShaft = mesh(new THREE.CylinderGeometry(0.084, 0.078, 0.27, 20), mat('#ffffff'));
-  kbShaft.position.y = 0.13;
+  const kbShaft = mesh(new THREE.CylinderGeometry(0.084, 0.078, 0.2, 20), mat('#ffffff'));
+  kbShaft.position.y = 0.095;
   const kbFoot = rbox(0.14, 0.09, 0.22, 0.042, mat('#ffffff'));
   kbFoot.position.set(0, -0.005, 0.035);
   const kbCuff = mesh(new THREE.TorusGeometry(0.084, 0.013, 8, 20), mat('#ffffff'));
-  kbCuff.rotation.x = Math.PI / 2; kbCuff.position.y = 0.265;
+  kbCuff.rotation.x = Math.PI / 2; kbCuff.position.y = 0.195;
   const kbHeel = rbox(0.1, 0.035, 0.06, 0.01, '#111114');
   kbHeel.position.set(0, -0.055, -0.04);
   kneeboot.add(kbShaft, kbFoot, kbCuff, kbHeel);

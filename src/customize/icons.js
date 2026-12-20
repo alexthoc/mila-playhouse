@@ -20,7 +20,7 @@ export function svgFor(kind, item) {
   const c = item ? item.color : '#ffffff';
   const c2 = item && item.color2 ? item.color2 : '#ffffff';
   const stroke = 'rgba(60,30,80,0.18)';
-  if (kind === 'shirt' && item && item.pattern === 'jacket') return rumiSvg(c, c2);
+  if (item && item.rumi) return rumiSvg('#ffc928', '#ffffff');
   if (kind === 'shirt') {
     let deco = '';
     if (item && item.pattern === 'heart') deco = `<path d="M50 44 C50 38 41 36 41 43 C41 49 50 54 50 58 C50 54 59 49 59 43 C59 36 50 38 50 44Z" fill="${c2}"/>`;
