@@ -116,6 +116,8 @@ function frontDoorSound(ctx, out, t) {
 const setOpen = (k) => { hinge.rotation.y = -1.35 * k; };
 const openDoor = () => { sfx(frontDoorSound); return tween(0.55, setOpen); };
 const shutDoor = () => tween(0.45, (k) => setOpen(1 - k));
+/** For Mom and Dad (family/) coming and going: in the doorway, just in front, and the door itself. Null until the hall is built. */
+export const frontDoorWay = () => spot && { inside: door.position.clone().addScaledVector(fwd, -0.25), spot: spot.clone(), open: openDoor, shut: shutDoor };
 
 let spot = null;
 let face = 0;
