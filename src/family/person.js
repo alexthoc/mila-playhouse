@@ -1,13 +1,16 @@
 // A grown-up in the same cosy style as Mila: round head with her kind of face, a cylinder body,
 // capsule arms and legs, with one fixed outfit and hairstyle drawn straight onto the model.
-// Used for Mom and Dad (family/index.js says what they wear). Low-poly, cached materials.
+// Used for Mom and Dad (family/index.js says what they wear) and the teacher at school
+// (rooms/school/teacher.js). Low-poly, cached materials.
 //
 // buildPerson(look) returns { root, update(dt, elapsed, walking) }. root stands on the floor at y = 0.
 // look = {
-//   skin, hair: colour, hairStyle: 'short' | 'bob',
+//   skin, hair: colour, hairStyle: 'short' | 'bob' | 'long' (long and straight down her back),
 //   top: shirt or dress colour, dress: true for a dress (skirt to the knee, bare legs),
 //   blush: false for no rosy cheeks, lips: smile colour (default rosy red),
 //   flowers: colour of little flowers printed on the top/dress (optional),
+//   skirt: with dress, a skirt in this colour under a short-sleeved top in `top` (optional),
+//   long: with dress, the skirt goes down to the ankles,
 //   pants: trouser colour (no dress), shoes: colour, lashes: true for eyelashes, scale,
 // }
 import * as THREE from 'three';
@@ -30,6 +33,8 @@ const G = {
   shoulders: new THREE.SphereGeometry(0.17, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2),
   hips: new THREE.CylinderGeometry(0.19, 0.18, 0.08, 24),
   skirt: new THREE.CylinderGeometry(0.19, 0.34, 0.46, 24, 1, true),
+  longSkirt: new THREE.CylinderGeometry(0.19, 0.4, 0.8, 24, 1, false),
+  longHair: new THREE.CapsuleGeometry(0.2, 0.42, 6, 16),
   sleeve: new THREE.CylinderGeometry(0.068, 0.062, 0.16, 14),
   arm: new THREE.CapsuleGeometry(0.05, 0.42, 5, 12),
   hand: new THREE.SphereGeometry(0.06, 14, 10),
@@ -127,6 +132,27 @@ export function buildPerson(look) {
       b.scale.set(1.0, 0.75, 0.4);
       b.rotateZ((i - 1.5) * 0.3);
     });
+  } else if (look.hairStyle === 'long') {
+    // long, straight hair: full at the back of the head and falling down her back, a side fringe
+    const back = mesh(G.hairBack, hairMat);
+    back.scale.set(1.06, 1.0, 1.0);
+    back.position.set(0, -0.02, -0.04);
+    head.add(back);
+    const fall = mesh(G.longHair, hairMat);
+    fall.scale.set(1.15, 1, 0.55);
+    fall.position.set(0, -0.36, -0.13);
+    head.add(fall);
+    [-1, 1].forEach((s) => {
+      const side = mesh(G.tuft, hairMat);
+      side.scale.set(0.8, 3.0, 1.2);
+      side.position.set(s * 0.2, -0.14, -0.04);
+      head.add(side);
+    });
+    [-0.13, -0.05, 0.04].forEach((x, i) => {
+      const b = stick(head, mesh(G.tuft, hairMat), onHead(x, 0.13 - Math.abs(x) * 0.2, 0));
+      b.scale.set(1.1, 0.7, 0.4);
+      b.rotateZ(-0.5 + i * 0.15);
+    });
   } else {
     // short hair: a neat, smooth crew cut that hugs the head
     const back = mesh(G.hairBack, hairMat);
@@ -147,8 +173,9 @@ export function buildPerson(look) {
   shoulders.position.y = 1.36;
   body.add(shoulders);
   if (look.dress) {
-    const skirt = mesh(G.skirt, look.flowers ? flowerCloth(look.top, look.flowers, [5, 1.3]) : topMat);
-    skirt.position.y = 0.6;
+    const skirtMat = look.skirt ? mat(look.skirt, { roughness: 0.8 }) : topMat;
+    const skirt = mesh(look.long ? G.longSkirt : G.skirt, look.flowers ? flowerCloth(look.top, look.flowers, [5, 1.3]) : skirtMat);
+    skirt.position.y = look.long ? 0.43 : 0.6;
     body.add(skirt);
   } else {
     const hips = mesh(G.hips, mat(look.pants, { roughness: 0.85 }));
@@ -168,7 +195,7 @@ export function buildPerson(look) {
     const hand = mesh(G.hand, skin);
     hand.position.y = -0.5;
     pivot.add(arm, hand);
-    if (!look.dress) pivot.add(sleeve);
+    if (!look.dress || look.skirt) pivot.add(sleeve);
     body.add(pivot);
     return { pivot, side: s };
   });
@@ -232,5 +259,5 @@ export function buildPerson(look) {
     if (blinkIn < 0) blinkIn = 2.5 + Math.random() * 3.5;
   }
 
-  return { root, update };
+  return { root, update, arms };
 }
