@@ -19,11 +19,13 @@ import { renderPanel } from './ui/panel.js';
 import './ui/input.js';
 import { buildBedroom } from './rooms/bedroom/index.js';
 import { buildLivingRoom } from './rooms/living/index.js';
+import { buildKitchen } from './rooms/kitchen/index.js';
 import { buildHall } from './rooms/hall/index.js';
 
 // rooms (one line each; the first one is where she starts)
 registerRoom('bedroom', buildBedroom);
 registerRoom('living', buildLivingRoom);
+registerRoom('kitchen', buildKitchen);
 registerRoom('hall', buildHall);
 
 startRoom('bedroom');

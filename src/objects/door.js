@@ -55,6 +55,18 @@ const ICONS = {
     rr(g, -48, 26, 96, 22, 8); g.fill(); // seat
     g.fillStyle = '#c98f5d'; g.fillRect(-60, 52, 8, 12); g.fillRect(52, 52, 8, 12);
   },
+  kitchen(g) {
+    // a cupcake with a cherry on top
+    g.fillStyle = '#9fd8ff';
+    g.beginPath(); g.moveTo(-44, 0); g.lineTo(44, 0); g.lineTo(32, 62); g.lineTo(-32, 62); g.closePath(); g.fill();
+    g.strokeStyle = '#d7efff'; g.lineWidth = 6;
+    [-22, 0, 22].forEach((x) => { g.beginPath(); g.moveTo(x, 6); g.lineTo(x * 0.8, 56); g.stroke(); });
+    g.fillStyle = '#ffb3d1';
+    g.beginPath(); g.arc(-26, -4, 24, 0, Math.PI * 2); g.arc(26, -4, 24, 0, Math.PI * 2); g.arc(0, -22, 30, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffd23f'; g.fillRect(-20, -26, 8, 4); g.fillRect(10, -8, 8, 4); g.fillRect(-4, -40, 4, 8);
+    g.fillStyle = '#ff4d6d'; g.beginPath(); g.arc(4, -56, 13, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#5fbf74'; g.lineWidth = 4; g.beginPath(); g.moveTo(6, -66); g.quadraticCurveTo(12, -80, 22, -82); g.stroke();
+  },
   hall(g) {
     // the hall: a row of colourful doors on a runner rug
     [['#c9b2ff', -52], ['#a8e2c4', 0], ['#ffb3d1', 52]].forEach(([c, x]) => {
