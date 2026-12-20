@@ -1,3 +1,5 @@
 node_modules/
 # built by `npm run build` (and by GitHub Actions for the live site); never commit it
 game.js
+# Alex's local test coins (window.MILA_COINS_LOCAL = 999;). Never commit or publish it
+coins-local.js

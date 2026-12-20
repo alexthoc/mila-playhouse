@@ -41,6 +41,7 @@ src/ui/panel.js          the shared side panel. Each feature registers its own m
 src/ui/input.js          taps: object/bubble opens it, floor walks there
 index.html               page + all CSS
 coins-earned.js          coins Mila has earned for chores. Alex edits this by hand; published with the game
+coins-local.js           (untracked, ignored) testing only: `window.MILA_COINS_LOCAL = 999;` replaces the earned number locally
 ```
 
 ## Working in parallel: who owns what
