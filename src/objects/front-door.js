@@ -1,6 +1,7 @@
 // The front door: a brown door with a little window, out of the house. Tap it and a panel shows
-// the places she can go (pictures only). Right now there's just school: she waves, walks out of the
-// door and is away for a while (a school bubble floats over the door), then comes home again.
+// the places she can go (pictures only). Like the other doors it has no bubble or glow.
+// Right now there's just school: she waves, walks out of the door and is away for a while
+// (a school bubble floats over the door), then comes home again.
 // Later a place can be a real room or scene; add it to PLACES with what going there does.
 import * as THREE from 'three';
 import { mat, mesh, rbox, canvasTex } from '../core/helpers.js';
@@ -12,7 +13,7 @@ import { registerStation, closeStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, walkTo, turnTo, hop } from '../girl/girl.js';
 import { ui, registerPanel } from '../ui/panel.js';
-import { makeBadge, makeGlow, floatSmiley } from './props.js';
+import { makeBadge, floatSmiley } from './props.js';
 import { sfx, tone, noise } from '../core/sound.js';
 
 const W = 0.92, H = 2.02;
@@ -20,7 +21,7 @@ const AWAY_SECONDS = 30;
 const BROWN = '#8a5a3b';
 
 // ---------------------------------------------------------------------------
-// Pictures: the school (panel button and the bubble while she's there), the bubble on the door
+// Pictures: the school (panel button, and the bubble over the door while she is there)
 // ---------------------------------------------------------------------------
 const SCHOOL_SVG = `<svg viewBox="0 0 100 100">
   <rect x="14" y="44" width="72" height="44" rx="4" fill="#ff9e7a"/>
@@ -40,15 +41,6 @@ function drawSchool(g) {
   g.fillStyle = '#bfe6ff'; g.fillRect(-44, 8, 22, 18); g.fillRect(22, 8, 22, 18);
   g.fillStyle = '#8a5a3b'; g.fillRect(-14, 22, 28, 36);
   g.fillStyle = '#7ccf70'; g.fillRect(-70, 56, 140, 8);
-}
-function drawDoorIcon(g) {
-  g.fillStyle = '#9fdc8a'; g.beginPath(); g.ellipse(0, 62, 74, 12, 0, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#ffffff'; g.fillRect(-40, -62, 80, 124);
-  g.fillStyle = BROWN; g.fillRect(-32, -54, 64, 116);
-  g.fillStyle = '#ffffff'; g.fillRect(-16, -42, 32, 26);
-  g.fillStyle = '#bfe6ff'; g.fillRect(-13, -39, 12, 9); g.fillRect(1, -39, 12, 9); g.fillRect(-13, -27, 12, 9); g.fillRect(1, -27, 12, 9);
-  g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(20, 8, 6, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(46, -50, 14, 0, Math.PI * 2); g.fill(); // sunshine outside
 }
 
 // a place to go: its panel button, and what happens there
@@ -95,7 +87,6 @@ const letterbox = rbox(0.26, 0.05, 0.02, 0.015, brass); letterbox.position.set(W
 hinge.add(leaf, winFrame, lower, middle, knob, letterbox);
 door.add(hinge);
 
-const doorBadge = makeBadge(drawDoorIcon);
 // while she's out: a picture of where she is floats over the door
 const awayBadges = Object.fromEntries(PLACES.map((p) => [p.id, makeBadge(p.draw)]));
 let away = null; // { badge, baseY } while she's out
@@ -185,10 +176,6 @@ export function placeFrontDoor(parent, x, z) {
   spot = door.position.clone().addScaledVector(fwd, 0.7);
   face = Math.PI; // facing the door
   addFootprint(door.position, { x: [-0.6, 0.6], z: [-0.02, 0.32] });
-  const glow = makeGlow(parent, spot.x, spot.z);
-  const badgeY = H + 0.75;
-  doorBadge.position.set(x, badgeY, z + 0.3);
-  parent.add(doorBadge);
   registerStation({
     id: 'front-door',
     spot,
@@ -197,7 +184,6 @@ export function placeFrontDoor(parent, x, z) {
     frameH: 2.3,
     targetY: 1.05,
     targets: [door],
-    badge: doorBadge, glow, badgeY, phase: 1.3, pulseMat: doorMat,
   });
 }
 
