@@ -67,9 +67,24 @@ legs.forEach((l) => {
   const elCuff = mesh(new THREE.TorusGeometry(0.075, 0.018, 8, 18), '#ffffff');
   elCuff.rotation.x = Math.PI / 2; elCuff.position.y = 0.045;
   elf.add(elUpper, elToe, elBell, elCuff);
-  shoe.add(sneaker, flat, boot, foot, elf);
+  // school shoes: shiny black bar shoes with a silver buckle, and white ankle socks
+  const school = new THREE.Group();
+  const scUpper = rbox(0.135, 0.075, 0.215, 0.04, mat('#ffffff'));
+  scUpper.position.set(0, -0.008, 0.035);
+  const scStrap = rbox(0.15, 0.022, 0.04, 0.008, mat('#ffffff'));
+  scStrap.position.set(0, 0.032, 0.03);
+  const scBuckle = rbox(0.03, 0.03, 0.012, 0.005, mat('#d9dde6', { metalness: 0.7, roughness: 0.25 }));
+  scBuckle.position.set(l.side * 0.074, 0.032, 0.03);
+  const scSole = rbox(0.145, 0.025, 0.225, 0.01, '#3a2a22');
+  scSole.position.set(0, -0.05, 0.035);
+  const sock = mesh(new THREE.CylinderGeometry(0.067, 0.066, 0.17, 18), mat('#ffffff', { roughness: 0.95 }));
+  sock.position.y = 0.09;
+  const sockTop = mesh(new THREE.TorusGeometry(0.067, 0.014, 8, 20), mat('#ffffff', { roughness: 0.95 }));
+  sockTop.rotation.x = Math.PI / 2; sockTop.position.y = 0.175;
+  school.add(scUpper, scStrap, scBuckle, scSole, sock, sockTop);
+  shoe.add(sneaker, flat, boot, foot, elf, school);
   pivot.add(long, slim, shorts, shoe);
-  Object.assign(l, { long, slim, shorts, sneaker, flat, boot, foot, elf, snUpper, flUpper, flStrap, btLeg, btFoot, elUpper, elToe });
+  Object.assign(l, { long, slim, shorts, sneaker, flat, boot, foot, elf, school, scUpper, scStrap, snUpper, flUpper, flStrap, btLeg, btFoot, elUpper, elToe });
 });
 // hip piece for trousers
 const hips = mesh(new THREE.CylinderGeometry(0.168, 0.165, 0.12, 28), mat('#ffffff'));
@@ -88,6 +103,7 @@ const skirtProfiles = {
   gown: [[0.16, 0.6], [0.2, 0.5], [0.28, 0.35], [0.38, 0.18], [0.44, 0.08], [0.43, 0.05]],
   dots: [[0.16, 0.6], [0.21, 0.5], [0.29, 0.38], [0.35, 0.29], [0.34, 0.27]],
   elf: [[0.16, 0.6], [0.21, 0.5], [0.29, 0.38], [0.35, 0.3], [0.34, 0.28]],
+  gingham: [[0.16, 0.6], [0.2, 0.5], [0.27, 0.38], [0.33, 0.27], [0.32, 0.25]],
   nightie: [[0.16, 0.6], [0.2, 0.5], [0.26, 0.36], [0.31, 0.2], [0.3, 0.18]],
   tieredTop: [[0.16, 0.6], [0.22, 0.5], [0.3, 0.41], [0.29, 0.39]],
   tieredBottom: [[0.25, 0.45], [0.3, 0.38], [0.37, 0.28], [0.36, 0.26]],
@@ -169,6 +185,14 @@ function fabricTexture(item, kind) {
       }
       if (item.style === 'rainbow') rainbowBands(g, w, h, true);
       if (item.style === 'nightie') moonPrint(g, w, h, item);
+      if (item.style === 'gingham') {
+        // classic school check: white with see-through dark blue bands both ways
+        const n = 24, sz = w / n;
+        g.fillStyle = item.color2; g.fillRect(0, 0, w, h);
+        g.fillStyle = item.color; g.globalAlpha = 0.5;
+        for (let k = 0; k < n; k += 2) { g.fillRect(k * sz, 0, sz, h); g.fillRect(0, k * sz, w, sz); }
+        g.globalAlpha = 1;
+      }
       if (item.style === 'tiered') {
         g.fillStyle = item.color2;
         for (let x = 0; x < w; x += 24) { g.beginPath(); g.arc(x + 12, h, 12, Math.PI, 0); g.fill(); }
@@ -196,7 +220,7 @@ const pantsMats = OUTFITS.pants.map((it) => new THREE.MeshStandardMaterial({ map
 const pantsTrimMats = OUTFITS.pants.map((it) => mat(it.color2 || it.color, { roughness: 0.8, side: THREE.DoubleSide }));
 const pantsSkirtMats = OUTFITS.pants.map((it) => mat(it.color, { roughness: 0.8, side: THREE.DoubleSide }));
 const dressMats = OUTFITS.dresses.map((it) => new THREE.MeshStandardMaterial({ map: fabricTexture(it, 'dress'), roughness: 0.7, side: THREE.DoubleSide }));
-const dressBodiceMats = OUTFITS.dresses.map((it) => mat(it.style === 'gown' ? it.color2 : it.color, { roughness: 0.7 }));
+const dressBodiceMats = OUTFITS.dresses.map((it, i) => (it.style === 'gingham' ? dressMats[i] : mat(it.style === 'gown' ? it.color2 : it.color, { roughness: 0.7 })));
 const dressTrimMats = OUTFITS.dresses.map((it) => mat(it.color2, { roughness: 0.7, side: THREE.DoubleSide }));
 
 OUTFITS.dresses.forEach((it, i) => {
@@ -214,6 +238,12 @@ OUTFITS.dresses.forEach((it, i) => {
     const buckle = rbox(0.08, 0.06, 0.03, 0.01, mat('#ffd23f', { metalness: 0.4, roughness: 0.35 }));
     buckle.position.set(0, 0.58, 0.18);
     grp.add(hem, buckle);
+  }
+  if (it.style === 'gingham') {
+    // round white school collar
+    const collar = mesh(new THREE.TorusGeometry(0.13, 0.03, 8, 32), mat('#ffffff', { roughness: 0.8 }));
+    collar.rotation.x = Math.PI / 2; collar.scale.z = 0.5; collar.position.y = 0.865;
+    grp.add(collar);
   }
   if (it.style === 'nightie') {
     // soft white frill around the hem
@@ -308,7 +338,9 @@ export function applyOutfit() {
     l.boot.visible = sh.style === 'boot';
     l.foot.visible = sh.style === 'barefoot';
     l.elf.visible = sh.style === 'elf';
+    l.school.visible = sh.style === 'school';
     const sm = mat(sh.color, { roughness: sh.style === 'sneaker' ? 0.7 : 0.3, metalness: sh.style === 'flat' ? 0.25 : 0 });
     l.snUpper.material = sm; l.flUpper.material = sm; l.flStrap.material = sm; l.btLeg.material = sm; l.btFoot.material = sm; l.elUpper.material = sm; l.elToe.material = sm;
+    if (sh.style === 'school') { const gloss = mat(sh.color, { roughness: 0.18, metalness: 0.2 }); l.scUpper.material = gloss; l.scStrap.material = gloss; }
   });
 }
