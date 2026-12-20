@@ -9,6 +9,7 @@ import { registerStation, leaveStay } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, setEyesClosed } from '../girl/girl.js';
 import { makeBadge, makeGlow } from './props.js';
+import { loopSound, tone, noise } from '../core/sound.js';
 
 const bed = new THREE.Group();
 const frameCol = '#ffffff';
@@ -111,6 +112,15 @@ const zzz = [0, 1, 2].map(() => {
   s.visible = false; s.renderOrder = 9;
   return s;
 });
+// a gentle little snore while she sleeps: a soft rumbly breath in, then a tiny whistly "pheww" out
+function snore(ctx, out, t) {
+  tone(ctx, out, t, { freq: 62, to: 78, type: 'sawtooth', gain: 0.09, attack: 0.55, hold: 0.25, decay: 0.45, filter: { type: 'lowpass', freq: 380, q: 4 } });
+  noise(ctx, out, t, { gain: 0.035, attack: 0.55, hold: 0.25, decay: 0.45, filter: { type: 'bandpass', freq: 600, q: 1.5 } });
+  tone(ctx, out, t + 1.45, { freq: 1050, to: 820, type: 'sine', gain: 0.035, attack: 0.15, hold: 0.25, decay: 0.45 });
+  noise(ctx, out, t + 1.45, { gain: 0.03, attack: 0.15, hold: 0.2, decay: 0.5, filter: { type: 'bandpass', freq: 2200, q: 1 }, to: 1200 });
+}
+let stopSnore = null;
+
 const NAP_SECONDS = 30; // she wakes up by herself after this long
 let sleeping = false;
 let asleepAt = 0; // wall-clock time she fell asleep (ms)
@@ -190,11 +200,13 @@ export function placeBed(parent, x, z) {
       await blendTo(POSES.tucked, 0.55);
       setEyesClosed(true);
       sleeping = true; zStart = 0; asleepAt = performance.now();
+      stopSnore = loopSound(3.4, snore);
       burst(new THREE.Vector3(lie.x, 1.2, lie.z - 0.8), 18);
     },
     async leave() {
       // wake up, turn the blanket back, sit up, hop down, make the bed
       sleeping = false;
+      if (stopSnore) { stopSnore(); stopSnore = null; }
       setEyesClosed(false);
       await blendTo(POSES.open, 0.45);
       await tween(0.55, (k) => {
