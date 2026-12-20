@@ -82,9 +82,20 @@ legs.forEach((l) => {
   const sockTop = mesh(new THREE.TorusGeometry(0.067, 0.014, 8, 20), mat('#ffffff', { roughness: 0.95 }));
   sockTop.rotation.x = Math.PI / 2; sockTop.position.y = 0.175;
   school.add(scUpper, scStrap, scBuckle, scSole, sock, sockTop);
-  shoe.add(sneaker, flat, boot, foot, elf, school);
+  // knee-high boots: shiny black, up to the knee, with a little heel and a cuff at the top
+  const kneeboot = new THREE.Group();
+  const kbShaft = mesh(new THREE.CylinderGeometry(0.084, 0.078, 0.27, 20), mat('#ffffff'));
+  kbShaft.position.y = 0.13;
+  const kbFoot = rbox(0.14, 0.09, 0.22, 0.042, mat('#ffffff'));
+  kbFoot.position.set(0, -0.005, 0.035);
+  const kbCuff = mesh(new THREE.TorusGeometry(0.084, 0.013, 8, 20), mat('#ffffff'));
+  kbCuff.rotation.x = Math.PI / 2; kbCuff.position.y = 0.265;
+  const kbHeel = rbox(0.1, 0.035, 0.06, 0.01, '#111114');
+  kbHeel.position.set(0, -0.055, -0.04);
+  kneeboot.add(kbShaft, kbFoot, kbCuff, kbHeel);
+  shoe.add(sneaker, flat, boot, foot, elf, school, kneeboot);
   pivot.add(long, slim, shorts, shoe);
-  Object.assign(l, { long, slim, shorts, sneaker, flat, boot, foot, elf, school, scUpper, scStrap, snUpper, flUpper, flStrap, btLeg, btFoot, elUpper, elToe });
+  Object.assign(l, { long, slim, shorts, sneaker, flat, boot, foot, elf, school, kneeboot, kbShaft, kbFoot, kbCuff, scUpper, scStrap, snUpper, flUpper, flStrap, btLeg, btFoot, elUpper, elToe });
 });
 // hip piece for trousers
 const hips = mesh(new THREE.CylinderGeometry(0.168, 0.165, 0.12, 28), mat('#ffffff'));
@@ -167,8 +178,10 @@ function fabricTexture(item, kind) {
         g.fillStyle = item.color2; g.fillRect(0, h * 0.86, w, h * 0.14);
       }
       if (item.pattern === 'jacket') {
-        // open yellow jacket over a white top: white middle, collar lapels, a zip line and pockets
+        // open yellow jacket over a short white crop top: white middle, collar lapels, a zip line and pockets
         g.fillStyle = item.color2; g.fillRect(w * 0.36, 0, w * 0.28, h);
+        g.fillStyle = SKIN; g.fillRect(w * 0.36, h * 0.68, w * 0.28, h * 0.32); // short white top: her belly shows
+        g.fillStyle = 'rgba(0,0,0,0.08)'; g.fillRect(w * 0.36, h * 0.68, w * 0.28, 4);
         g.fillStyle = item.color;
         g.beginPath(); g.moveTo(w * 0.36, 0); g.lineTo(w * 0.47, 0); g.lineTo(w * 0.36, h * 0.3); g.fill();
         g.beginPath(); g.moveTo(w * 0.64, 0); g.lineTo(w * 0.53, 0); g.lineTo(w * 0.64, h * 0.3); g.fill();
@@ -400,8 +413,10 @@ export function applyOutfit() {
     l.foot.visible = sh.style === 'barefoot';
     l.elf.visible = sh.style === 'elf';
     l.school.visible = sh.style === 'school';
+    l.kneeboot.visible = sh.style === 'kneeboot';
     const sm = mat(sh.color, { roughness: sh.style === 'sneaker' ? 0.7 : 0.3, metalness: sh.style === 'flat' ? 0.25 : 0 });
     l.snUpper.material = sm; l.flUpper.material = sm; l.flStrap.material = sm; l.btLeg.material = sm; l.btFoot.material = sm; l.elUpper.material = sm; l.elToe.material = sm;
+    if (sh.style === 'kneeboot') { const gloss = mat(sh.color, { roughness: 0.2, metalness: 0.15 }); l.kbShaft.material = gloss; l.kbFoot.material = gloss; l.kbCuff.material = gloss; }
     if (sh.style === 'school') { const gloss = mat(sh.color, { roughness: 0.18, metalness: 0.2 }); l.scUpper.material = gloss; l.scStrap.material = gloss; }
   });
 }
