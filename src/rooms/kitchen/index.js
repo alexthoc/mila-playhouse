@@ -4,6 +4,8 @@ import { world } from '../../core/engine.js';
 import { setRoomBounds } from '../../nav/nav.js';
 import { placeGirl } from '../../girl/girl.js';
 import { placeFridge } from '../../objects/fridge.js';
+import { placeKitchenSink } from '../../objects/kitchen-sink.js';
+import { placeKitchenChair } from '../../objects/kitchen-chair.js';
 import { placeDoor } from '../../objects/door.js';
 import { placePets } from '../../pets/index.js';
 import { placeFamily } from '../../family/index.js';
@@ -19,6 +21,8 @@ export function buildKitchen() {
 
   // things she can use (one line each)
   placeFridge(room, -ROOM + 0.36, -1.85);
+  placeKitchenSink(room, 0, -ROOM);
+  placeKitchenChair(room, 0.53, 0.75, Math.PI / 2);
   placeDoor(room, -ROOM, 1.35, Math.PI / 2, 'hall', '#a8e2c4');
 
   // the dogs can come in here
