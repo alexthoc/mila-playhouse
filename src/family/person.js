@@ -6,6 +6,7 @@
 // look = {
 //   skin, hair: colour, hairStyle: 'short' | 'bob',
 //   top: shirt or dress colour, dress: true for a dress (skirt to the knee, bare legs),
+//   blush: false for no rosy cheeks, lips: smile colour (default rosy red),
 //   flowers: colour of little flowers printed on the top/dress (optional),
 //   pants: trouser colour (no dress), shoes: colour, lashes: true for eyelashes, scale,
 // }
@@ -99,9 +100,9 @@ export function buildPerson(look) {
     stick(head, eye, onHead(s * 0.08, 0.0, -0.01));
     eyes.push(eye);
     if (look.lashes) stick(head, mesh(G.lash, eyeMat), onHead(s * 0.08, 0.02, 0.004)).rotateZ(Math.PI * 0.1);
-    stick(head, new THREE.Mesh(G.cheek, cheekMat), onHead(s * 0.13, -0.06, 0.002));
+    if (look.blush !== false) stick(head, new THREE.Mesh(G.cheek, cheekMat), onHead(s * 0.13, -0.06, 0.002));
   });
-  stick(head, mesh(G.smile, '#c94a5e'), onHead(0, -0.085, 0)).rotateZ(Math.PI);
+  stick(head, mesh(G.smile, look.lips || '#c94a5e'), onHead(0, -0.085, 0)).rotateZ(Math.PI);
   stick(head, mesh(G.nose, mat('#e8a882')), onHead(0, -0.035, 0));
 
   // ---- hair
@@ -127,17 +128,11 @@ export function buildPerson(look) {
       b.rotateZ((i - 1.5) * 0.3);
     });
   } else {
-    // short hair: a neat cap with a little tuft on top
+    // short hair: a neat, smooth crew cut that hugs the head
     const back = mesh(G.hairBack, hairMat);
-    back.scale.set(1.0, 0.9, 0.85);
-    back.position.set(0, 0.0, -0.05);
+    back.scale.set(1.0, 0.72, 0.85);
+    back.position.set(0, 0.06, -0.08);
     head.add(back);
-    [-0.08, 0.0, 0.08].forEach((x) => {
-      const t = mesh(G.tuft, hairMat);
-      t.scale.set(1.0, 0.6, 0.9);
-      t.position.set(x, 0.2, 0.08);
-      head.add(t);
-    });
   }
 
   // ---- neck and body
