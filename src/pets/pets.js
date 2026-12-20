@@ -19,6 +19,7 @@ import { girl, body as girlBody, arms as girlArms, head as girlHead, isWalking }
 import { tween, wait } from '../core/tween.js';
 import { buildDog } from './dog.js';
 import { floatHearts } from './hearts.js';
+import { sfx, envelope, noise } from '../core/sound.js';
 
 const ROOM_MOVE = [3 * 60, 5 * 60];    // seconds between moving to another room
 const REST = [50, 150];                 // seconds settled in one spot
@@ -359,6 +360,7 @@ window.__milasPets = {
     }));
   },
   get rooms() { return [...rooms.keys()]; },
+  bark: (id) => barkNow(id ? dogs.find((d) => d.id === id) : undefined),
   get speed() { return clock.speed; },
   set speed(v) { clock.speed = v; },
   /** What tapping a dog does (tests). */
@@ -366,3 +368,42 @@ window.__milasPets = {
   /** Make every dog head for another room now (if there is one). */
   moveRooms() { dogs.forEach((d) => { d.nextRoomAt = d.clock; if (d.rest) d.rest.t = 0; }); },
 };
+
+// ---------------------------------------------------------------------------
+// barking: every two to five minutes one of the dogs gives a soft "ruff ruff"
+// (quieter when that dog is in another room)
+// ---------------------------------------------------------------------------
+const BARK = [2 * 60, 5 * 60]; // seconds between barks
+/** A bark recipe for core/sound.js. size: the dog's size (smaller dog, higher voice). */
+export function bark(size = 1) {
+  const p = 1 / size;
+  return (ctx, out, t) => {
+    for (let i = 0; i < 2; i++) {
+      const at = t + i * 0.24;
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(380 * p, at);
+      o.frequency.exponentialRampToValueAtTime(640 * p, at + 0.03);
+      o.frequency.exponentialRampToValueAtTime(360 * p, at + 0.13);
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = 1700; f.Q.value = 4;
+      o.connect(f).connect(envelope(ctx, at, { gain: 0.22, attack: 0.012, hold: 0.03, decay: 0.1 })).connect(out);
+      o.start(at); o.stop(at + 0.2);
+      noise(ctx, out, at, { gain: 0.06, decay: 0.06, filter: { type: 'bandpass', freq: 1300, q: 1.2 } });
+    }
+  };
+}
+let barkIn = rand(...BARK);
+/** Make a dog bark now (tests use it; also handy for tricks later). */
+export function barkNow(dog = pick(dogs)) {
+  if (!dog) return;
+  const here = onScreen(roomOf(dog)) && dog.root.visible;
+  sfx(bark(dog.root.scale.x || 1), { volume: here ? 1 : 0.3 });
+}
+onTick((realDt) => {
+  if (!dogs.length) return;
+  barkIn -= realDt * clock.speed;
+  if (barkIn > 0) return;
+  barkIn = rand(...BARK);
+  barkNow();
+});

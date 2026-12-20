@@ -5,6 +5,7 @@ import { canvasTex } from '../core/helpers.js';
 import { world } from '../core/engine.js';
 import { tween } from '../core/tween.js';
 import { girl } from '../girl/girl.js';
+import { sfx, tone } from '../core/sound.js';
 
 const glowTex = canvasTex([128, 128], (g, w) => {
   const grd = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
@@ -49,11 +50,20 @@ const smileyTex = canvasTex([128, 128], (g, w) => {
   g.fillStyle = 'rgba(255,120,150,0.6)';
   g.beginPath(); g.arc(c - 34, c + 12, 7, 0, Math.PI * 2); g.arc(c + 34, c + 12, 7, 0, Math.PI * 2); g.fill();
 });
+/** The "well done!" tinkle: a little rising bell chime. It plays with the smiley. */
+export function tinkle(ctx, out, t) {
+  [1047, 1319, 1568, 2093].forEach((f, i) => {
+    tone(ctx, out, t + i * 0.09, { freq: f, gain: 0.16, decay: 0.8 });
+    tone(ctx, out, t + i * 0.09, { freq: f * 2.76, gain: 0.03, decay: 0.25 }); // the bell's shimmer
+  });
+}
+
 /**
  * The "well done!" sign: a green smiley pops up over her head, rises and fades.
  * Use it at the end of anything good she does (eating, brushing teeth, a bath...).
  */
 export function floatSmiley() {
+  sfx(tinkle);
   const m = new THREE.SpriteMaterial({ map: smileyTex, transparent: true, depthWrite: false });
   const s = new THREE.Sprite(m);
   s.renderOrder = 9;

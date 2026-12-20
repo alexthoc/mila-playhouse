@@ -13,6 +13,7 @@ import { addFootprint } from '../nav/nav.js';
 import { girl, arms, head, hop } from '../girl/girl.js';
 import { ui, registerPanel, closePanel } from '../ui/panel.js';
 import { makeBadge, makeGlow, floatSmiley } from './props.js';
+import { sfx, noise } from '../core/sound.js';
 
 // ---------------------------------------------------------------------------
 // The fridge itself: a mint box with a freezer on top and a door that swings open
@@ -207,6 +208,17 @@ let doorOpen = 0;
 const setDoor = (k) => { doorOpen = k; hinge.rotation.y = k * 1.5; insideMat.emissiveIntensity = 0.1 + k * 0.6; };
 const shutDoor = () => (doorOpen > 0 ? tween(0.4, ((from) => (k) => setDoor(from * (1 - k)))(doorOpen)) : Promise.resolve());
 
+// one bite: a soft thump and a few crispy crackles
+function crunch(ctx, out, t) {
+  noise(ctx, out, t, { gain: 0.2, decay: 0.08, filter: { type: 'lowpass', freq: 500 } });
+  for (let i = 0; i < 6; i++) {
+    noise(ctx, out, t + i * 0.035 + Math.random() * 0.02, {
+      gain: 0.32 - i * 0.03, decay: 0.025 + Math.random() * 0.03,
+      filter: { type: 'bandpass', freq: 1800 + Math.random() * 2500, q: 1.5 },
+    });
+  }
+}
+
 let eating = false;
 async function eat(food) {
   if (eating || game.state !== 'panel') return;
@@ -227,6 +239,7 @@ async function eat(food) {
   await tween(0.5, (k) => { eatAmt = k; });
   const mouth = () => girl.localToWorld(new THREE.Vector3(0, 1.05, 0.3));
   for (let i = 0; i < 3; i++) {
+    sfx(crunch, { delay: 0.12 });
     await tween(0.3, (k) => { head.rotation.x = Math.sin(k * Math.PI) * 0.18; });
     bite.scale.setScalar(1 - (i + 1) / 3.4);
     burst(mouth(), 6);

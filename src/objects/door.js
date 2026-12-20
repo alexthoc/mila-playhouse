@@ -12,6 +12,7 @@ import { goToRoom, arrivalFrom, currentRoom } from '../core/rooms.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, hop } from '../girl/girl.js';
 import { makeBadge } from './props.js';
+import { sfx, tone, noise } from '../core/sound.js';
 
 const DOOR_W = 0.86, DOOR_H = 1.95;
 
@@ -140,6 +141,13 @@ function nameSign(word) {
   return sign;
 }
 
+// opening a door: the latch clicks, a little creak, and a soft whoosh
+function doorSound(ctx, out, t) {
+  noise(ctx, out, t, { gain: 0.22, decay: 0.02, filter: { type: 'highpass', freq: 2500 } });
+  tone(ctx, out, t + 0.04, { freq: 26, to: 48, type: 'sawtooth', gain: 0.1, attack: 0.06, hold: 0.22, decay: 0.15, filter: { type: 'bandpass', freq: 1100, q: 6 } });
+  noise(ctx, out, t + 0.15, { gain: 0.05, attack: 0.15, decay: 0.3, filter: { type: 'bandpass', freq: 500, q: 0.7 }, to: 1500 });
+}
+
 /**
  * Put a door on a wall at (x, z). rotY is the way it faces into the room:
  * 0 = on the back wall facing +z, Math.PI / 2 = on the left wall facing +x.
@@ -212,6 +220,7 @@ export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '') 
     badge, badgeY, phase: 2.1, pulseMat: badge ? doorMat : null,
     async arrive() {
       markUsed(from, to);
+      sfx(doorSound);
       await tween(0.5, (k) => { hinge.rotation.y = -1.35 * k; });
       burst(door.position.clone().addScaledVector(fwd, 0.3).setY(1.2), 24);
       const start = girl.position.clone();

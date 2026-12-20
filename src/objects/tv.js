@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { rbox, mesh, heartPath, starPath } from '../core/helpers.js';
 import { onTick } from '../core/loop.js';
+import { loopSound, tone, noise } from '../core/sound.js';
 
 const TV_W = 1.5, TV_H = 0.88;
 export const tv = new THREE.Group();
@@ -97,6 +98,37 @@ function drawShow(t, fadeIn) {
 }
 drawOff();
 
+// TV sounds: cartoon voices chattering, little jingles and the odd boing, picked at random
+const NOTES = [523, 587, 659, 784, 880, 1047];
+const rnd = (a, b) => a + Math.random() * (b - a);
+function tvBit(ctx, out, t) {
+  const r = Math.random();
+  if (r < 0.6) {
+    // a cartoon voice saying a few "words"
+    const voice = [190, 260, 340][Math.floor(Math.random() * 3)];
+    const n = 2 + Math.floor(Math.random() * 4);
+    for (let i = 0; i < n; i++) {
+      const f = voice * rnd(0.85, 1.35);
+      tone(ctx, out, t + i * 0.14, {
+        freq: f, to: f * rnd(0.75, 1.3), type: 'sawtooth', gain: 0.07, attack: 0.02, hold: 0.04, decay: 0.07,
+        filter: { type: 'bandpass', freq: rnd(800, 1700), q: 2.5 },
+      });
+    }
+  } else if (r < 0.85) {
+    // a little tune
+    let at = t;
+    for (let i = 0; i < 3 + Math.floor(Math.random() * 3); i++) {
+      tone(ctx, out, at, { freq: NOTES[Math.floor(Math.random() * NOTES.length)], type: 'triangle', gain: 0.07, decay: 0.22 });
+      at += 0.13;
+    }
+  } else if (r < 0.93) {
+    tone(ctx, out, t, { freq: 180, to: 720, type: 'sine', gain: 0.09, attack: 0.01, decay: 0.35 }); // boing!
+  } else {
+    noise(ctx, out, t, { gain: 0.06, attack: 0.12, decay: 0.3, filter: { type: 'bandpass', freq: 400, q: 1 }, to: 2500 }); // whoosh
+  }
+}
+let stopSound = null;
+
 let on = false, onAt = 0, lastDraw = -1, now = 0;
 /** Turn the TV on or off. */
 export function setTV(v) {
@@ -104,6 +136,8 @@ export function setTV(v) {
   onAt = now;
   light.material.color.set(v ? '#7dffb0' : '#7a6a9a');
   if (!v) drawOff();
+  if (stopSound) { stopSound(); stopSound = null; }
+  if (v) stopSound = loopSound(() => rnd(0.5, 1.3), tvBit);
 }
 onTick((dt, elapsed) => {
   now = elapsed;
