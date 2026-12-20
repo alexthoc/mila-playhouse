@@ -2,13 +2,13 @@
 // next to the rubber duck, until the next tap. The bath stands against a back wall, taps on the left.
 import * as THREE from 'three';
 import { mat, mesh, rbox } from '../core/helpers.js';
-import { tween, wait } from '../core/tween.js';
+import { tween } from '../core/tween.js';
 import { onTick } from '../core/loop.js';
 import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, sitDown, standUp, hop } from '../girl/girl.js';
-import { makeBadge, makeGlow } from './props.js';
+import { makeBadge, makeGlow, floatSmiley } from './props.js';
 
 const WHITE = '#ffffff';
 const GOLD = '#ffd23f';
@@ -173,7 +173,7 @@ export function placeBath(parent, x, z) {
       await hop();
       bathing = 0; duckGoal = 0;
       burst(girl.position.clone().setY(1.0), 26);
-      await wait(0.05);
+      await floatSmiley(); // all clean!
     },
   });
 }

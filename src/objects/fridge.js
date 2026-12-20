@@ -3,7 +3,7 @@
 // bites, then a green smiley floats up over her head. Stands with its back against a wall, facing +x.
 import * as THREE from 'three';
 import { mat, mesh, rbox, canvasTex, heartPath, starPath } from '../core/helpers.js';
-import { world, camera, controls, flyCamera } from '../core/engine.js';
+import { camera, controls, flyCamera } from '../core/engine.js';
 import { tween, wait } from '../core/tween.js';
 import { onTick } from '../core/loop.js';
 import { burst } from '../core/sparkles.js';
@@ -12,7 +12,7 @@ import { registerStation, closeStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, arms, head, hop } from '../girl/girl.js';
 import { ui, registerPanel, closePanel } from '../ui/panel.js';
-import { makeBadge, makeGlow } from './props.js';
+import { makeBadge, makeGlow, floatSmiley } from './props.js';
 
 // ---------------------------------------------------------------------------
 // The fridge itself: a mint box with a freezer on top and a door that swings open
@@ -202,33 +202,6 @@ onTick(() => {
   p.x += (ARM_UP_X - p.x) * eatAmt;
   p.z += (ARM_UP_Z - p.z) * eatAmt;
 });
-
-const smileyTex = canvasTex([128, 128], (g, w) => {
-  const c = w / 2;
-  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(c, c, 60, 0, Math.PI * 2); g.fill(); // white outline
-  g.fillStyle = '#4fc86a'; g.beginPath(); g.arc(c, c, 50, 0, Math.PI * 2); g.fill();
-  g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.ellipse(c - 18, c - 24, 14, 8, -0.6, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#1f5a2c';
-  g.beginPath(); g.ellipse(c - 17, c - 10, 6, 9, 0, 0, Math.PI * 2); g.ellipse(c + 17, c - 10, 6, 9, 0, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = '#1f5a2c'; g.lineWidth = 8; g.lineCap = 'round';
-  g.beginPath(); g.arc(c, c + 4, 26, 0.25, Math.PI - 0.25); g.stroke();
-  g.fillStyle = 'rgba(255,120,150,0.6)';
-  g.beginPath(); g.arc(c - 34, c + 12, 7, 0, Math.PI * 2); g.arc(c + 34, c + 12, 7, 0, Math.PI * 2); g.fill();
-});
-/** A green smiley pops up over her head, rises and fades. */
-function floatSmiley() {
-  const m = new THREE.SpriteMaterial({ map: smileyTex, transparent: true, depthWrite: false });
-  const s = new THREE.Sprite(m);
-  s.renderOrder = 9;
-  world.add(s);
-  const at = girl.position.clone();
-  return tween(2.0, (k) => {
-    const pop = k < 0.15 ? k / 0.15 : 1;
-    s.position.set(at.x + Math.sin(k * 7) * 0.03, at.y + 1.75 + k * 0.5, at.z);
-    s.scale.setScalar(0.3 * pop * (k < 0.15 ? 1 + Math.sin(pop * Math.PI) * 0.25 : 1));
-    m.opacity = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
-  }, (t) => t).then(() => { world.remove(s); m.dispose(); });
-}
 
 let doorOpen = 0;
 const setDoor = (k) => { doorOpen = k; hinge.rotation.y = k * 1.5; insideMat.emissiveIntensity = 0.1 + k * 0.6; };

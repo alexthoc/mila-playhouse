@@ -1,15 +1,15 @@
-// The bathroom sink with its mirror: tap it and she brushes her teeth, then a sparkly tooth pops up.
+// The bathroom sink with its mirror: tap it and she brushes her teeth, then the green "well done" smiley pops up.
 // It stands against a left wall (the basin sticks out towards +x).
 import * as THREE from 'three';
 import { mat, mesh, rbox, canvasTex } from '../core/helpers.js';
-import { world, controls, flyCamera, homePosition, HOME_TARGET } from '../core/engine.js';
+import { controls, flyCamera, homePosition, HOME_TARGET } from '../core/engine.js';
 import { tween, wait } from '../core/tween.js';
 import { onTick } from '../core/loop.js';
 import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, arms, head, hop, turnTo } from '../girl/girl.js';
-import { makeBadge, makeGlow } from './props.js';
+import { makeBadge, makeGlow, floatSmiley } from './props.js';
 
 const WHITE = '#ffffff';
 const GOLD = '#ffd23f';
@@ -118,44 +118,6 @@ onTick((dt, elapsed) => {
   foamMat.opacity = Math.min(1, foamOn);
 });
 
-// a shiny tooth with a smile and twinkles pops up over her head
-const toothTex = canvasTex([128, 128], (g, w) => {
-  const c = w / 2;
-  g.fillStyle = '#7cc8ff'; g.beginPath(); g.arc(c, c, 60, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#ffffff';
-  g.beginPath();
-  g.moveTo(c - 34, c - 22);
-  g.bezierCurveTo(c - 36, c - 52, c - 6, c - 48, c, c - 38);
-  g.bezierCurveTo(c + 6, c - 48, c + 36, c - 52, c + 34, c - 22);
-  g.bezierCurveTo(c + 32, c, c + 24, c + 10, c + 20, c + 34);
-  g.bezierCurveTo(c + 16, c + 52, c + 4, c + 50, c + 2, c + 30);
-  g.lineTo(c - 2, c + 30);
-  g.bezierCurveTo(c - 4, c + 50, c - 16, c + 52, c - 20, c + 34);
-  g.bezierCurveTo(c - 24, c + 10, c - 32, c, c - 34, c - 22);
-  g.fill();
-  g.fillStyle = '#2b1d17';
-  g.beginPath(); g.arc(c - 11, c - 14, 4.5, 0, Math.PI * 2); g.arc(c + 11, c - 14, 4.5, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = '#2b1d17'; g.lineWidth = 4; g.lineCap = 'round';
-  g.beginPath(); g.arc(c, c - 4, 10, 0.3, Math.PI - 0.3); g.stroke();
-  g.fillStyle = 'rgba(255,140,170,0.7)';
-  g.beginPath(); g.arc(c - 22, c - 4, 5, 0, Math.PI * 2); g.arc(c + 22, c - 4, 5, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#ffd23f';
-  [[c + 40, c - 40, 12], [c - 42, c + 30, 9]].forEach(([x, y, r]) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, rr = i % 2 ? r * 0.35 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); });
-});
-function floatTooth() {
-  const m = new THREE.SpriteMaterial({ map: toothTex, transparent: true, depthWrite: false });
-  const s = new THREE.Sprite(m);
-  s.renderOrder = 9;
-  world.add(s);
-  const at = girl.position.clone();
-  return tween(2.0, (k) => {
-    const pop = k < 0.15 ? k / 0.15 : 1;
-    s.position.set(at.x + Math.sin(k * 7) * 0.03, at.y + 1.75 + k * 0.5, at.z);
-    s.scale.setScalar(0.32 * pop * (k < 0.15 ? 1 + Math.sin(pop * Math.PI) * 0.25 : 1));
-    m.opacity = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
-  }, (t) => t).then(() => { world.remove(s); m.dispose(); });
-}
-
 /** Put the sink against a left wall at (x, z); the mirror hangs above it. */
 export function placeSink(parent, x, z) {
   sink.position.set(x, 0, z);
@@ -210,7 +172,7 @@ export function placeSink(parent, x, z) {
       // a big clean smile
       hop();
       burst(mouth(), 24);
-      await floatTooth();
+      await floatSmiley();
       await flyCamera(homePosition(), HOME_TARGET.clone(), 1.2, false);
       controls.update();
     },
