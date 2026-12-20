@@ -1,4 +1,4 @@
-// The kitchen: a fridge full of snacks, plus the door back to the living room.
+// The kitchen: a fridge full of snacks, plus the door back to the hall.
 import * as THREE from 'three';
 import { world } from '../../core/engine.js';
 import { setRoomBounds } from '../../nav/nav.js';
@@ -17,7 +17,7 @@ export function buildKitchen() {
 
   // things she can use (one line each)
   placeFridge(room, -ROOM + 0.36, -1.85);
-  placeDoor(room, -ROOM, 1.35, Math.PI / 2, 'living', '#ff9ec4');
+  placeDoor(room, -ROOM, 1.35, Math.PI / 2, 'hall', '#a8e2c4');
 
   placeGirl(new THREE.Vector3(-0.3, 0, 1.2), 0.3);
   return room;
