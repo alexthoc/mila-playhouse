@@ -202,6 +202,14 @@
   .item.asking .lock { display: none; }
   .item.nope { animation: coins-shake .5s ease-in-out; }
   @keyframes buy-pulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.08); } }
+  /* closet: clothes as a grid of big square pictures, no names (issue 23) */
+  #wardrobe.closet #items { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  #wardrobe.closet .item { flex-direction: column; padding: 6px; aspect-ratio: 1; }
+  #wardrobe.closet .item .art { width: 100%; height: 100%; }
+  #wardrobe.closet .item .art svg { width: 84%; height: 84%; }
+  @media (min-aspect-ratio: 105/100) {
+    #wardrobe.closet #items { grid-template-columns: repeat(3, 1fr); }
+  }
 </style>
 </head>
 <body>

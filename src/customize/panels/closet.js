@@ -1,4 +1,4 @@
-// The closet panel: tabs for tops, pants, dresses and shoes, and a grid of items to pick.
+// The closet panel: tabs for tops, pants, dresses and shoes, and a grid of big pictures to pick (no words).
 import * as THREE from 'three';
 import { burst } from '../../core/sparkles.js';
 import { girl, hop } from '../../girl/girl.js';
@@ -40,7 +40,8 @@ function renderItems() {
     const b = document.createElement('button');
     b.className = 'item' + (isSelected(activeTab, i) ? ' selected' : '');
     b.style.setProperty('--c', item.color);
-    b.innerHTML = `<div class="art">${svgFor(kind, item)}</div><div class="name">${item.name}</div><div class="tick">✓</div>`;
+    b.setAttribute('aria-label', item.name);
+    b.innerHTML = `<div class="art">${svgFor(kind, item)}</div><div class="tick">✓</div>`;
     const tab = activeTab;
     shopButton(b, tab, item, () => choose(tab, i), renderItems);
     ui.grid.appendChild(b);
@@ -61,6 +62,7 @@ export function choose(tab, i) {
 
 registerPanel('closet', {
   title: 'My Closet',
+  className: 'closet',
   onOpen() { activeTab = look.dress >= 0 ? 'dresses' : 'shirts'; cancelAsking(); },
   render() { renderTabs(); renderItems(); },
 });
