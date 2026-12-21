@@ -120,6 +120,8 @@ const skirtProfiles = {
   tieredBottom: [[0.25, 0.45], [0.3, 0.38], [0.37, 0.28], [0.36, 0.26]],
   rainbow: [[0.16, 0.6], [0.21, 0.5], [0.3, 0.37], [0.37, 0.27], [0.36, 0.25]],
   popstar: [[0.16, 0.6], [0.22, 0.52], [0.32, 0.42], [0.41, 0.33], [0.4, 0.31]],
+  ice: [[0.16, 0.6], [0.185, 0.5], [0.23, 0.36], [0.3, 0.2], [0.37, 0.06], [0.36, 0.035]],
+  iceCape: [[0.13, 0.87], [0.2, 0.76], [0.27, 0.56], [0.36, 0.3], [0.45, 0.06], [0.44, 0.03]],
   tutuTop: [[0.16, 0.54], [0.25, 0.49], [0.31, 0.44], [0.3, 0.42]],
   tutuBottom: [[0.18, 0.5], [0.28, 0.44], [0.35, 0.38], [0.34, 0.36]],
 };
@@ -142,6 +144,18 @@ function daisy(g, x, y, r, petal, centre) {
 function crescent(g, x, y, r, col, bg) {
   g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
   g.fillStyle = bg; g.beginPath(); g.arc(x + r * 0.5, y - r * 0.35, r * 0.85, 0, Math.PI * 2); g.fill();
+}
+// ice princess print: six-armed snowflakes with little side branches
+function snowflake(g, x, y, r, col) {
+  g.strokeStyle = col; g.lineWidth = Math.max(1.5, r / 6); g.lineCap = 'round';
+  g.beginPath();
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2, cx = Math.cos(a), cy = Math.sin(a);
+    g.moveTo(x, y); g.lineTo(x + cx * r, y + cy * r);
+    const bx = x + cx * r * 0.55, by = y + cy * r * 0.55;
+    [-0.8, 0.8].forEach((t) => { g.moveTo(bx, by); g.lineTo(bx + Math.cos(a + t) * r * 0.35, by + Math.sin(a + t) * r * 0.35); });
+  }
+  g.stroke();
 }
 function moonPrint(g, w, h, item) {
   for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) {
@@ -214,6 +228,15 @@ function fabricTexture(item, kind) {
         g.fillStyle = 'rgba(255,255,255,0.9)';
         for (let i = 0; i < 40; i++) starPath(g, (i * 71) % w, (i * 43) % h, 3 + (i % 3));
       }
+      if (item.style === 'ice') {
+        // icy blue fading to pale frost, with snowflakes and glitter
+        const grd = g.createLinearGradient(0, 0, 0, h);
+        grd.addColorStop(0, item.color2); grd.addColorStop(0.55, '#b5e6ff'); grd.addColorStop(1, item.color);
+        g.fillStyle = grd; g.fillRect(0, 0, w, h);
+        [[40, 50, 18], [150, 30, 12], [220, 110, 16], [90, 140, 13], [30, 210, 15], [170, 200, 19], [120, 240, 10], [240, 230, 11]].forEach(([x, y, r]) => snowflake(g, x, y, r, 'rgba(255,255,255,0.9)'));
+        g.fillStyle = 'rgba(255,255,255,0.85)';
+        for (let i = 0; i < 50; i++) { g.beginPath(); g.arc((i * 73 + 9) % w, (i * 41 + 5) % h, 1.6 + (i % 3) * 0.6, 0, Math.PI * 2); g.fill(); }
+      }
       if (item.style === 'rainbow') rainbowBands(g, w, h, true);
       if (item.style === 'nightie') moonPrint(g, w, h, item);
       if (item.style === 'gingham') {
@@ -276,7 +299,16 @@ const pantsMats = OUTFITS.pants.map((it) => new THREE.MeshStandardMaterial({ map
 const pantsTrimMats = OUTFITS.pants.map((it) => mat(it.color2 || it.color, { roughness: 0.8, side: THREE.DoubleSide }));
 const pantsSkirtMats = OUTFITS.pants.map((it) => mat(it.color, { roughness: 0.8, side: THREE.DoubleSide }));
 const dressMats = OUTFITS.dresses.map((it) => new THREE.MeshStandardMaterial({ map: fabricTexture(it, 'dress'), roughness: 0.7, side: THREE.DoubleSide }));
-const dressBodiceMats = OUTFITS.dresses.map((it, i) => (it.style === 'gingham' ? dressMats[i] : mat(it.style === 'gown' ? it.color2 : it.color, { roughness: 0.7 })));
+// ice princess bodice: pale crystal blue with little white glints
+const iceBodiceMat = new THREE.MeshStandardMaterial({
+  map: canvasTex([128, 128], (g, w, h) => {
+    g.fillStyle = '#a8e2ff'; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,255,0.9)';
+    for (let i = 0; i < 30; i++) { const x = (i * 37 + 5) % w, y = (i * 23 + 9) % h, r = 2 + (i % 3); g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * 0.6, y); g.lineTo(x, y + r); g.lineTo(x - r * 0.6, y); g.fill(); }
+  }),
+  roughness: 0.35, metalness: 0.2,
+});
+const dressBodiceMats = OUTFITS.dresses.map((it, i) => (it.style === 'gingham' ? dressMats[i] : it.style === 'ice' ? iceBodiceMat : mat(it.style === 'gown' ? it.color2 : it.color, { roughness: 0.7 })));
 const dressTrimMats = OUTFITS.dresses.map((it) => mat(it.color2, { roughness: 0.7, side: THREE.DoubleSide }));
 
 OUTFITS.dresses.forEach((it, i) => {
@@ -310,6 +342,21 @@ OUTFITS.dresses.forEach((it, i) => {
     star.position.set(0, 0.585, 0.175);
     grp.add(hem, star);
   }
+  if (it.style === 'ice') {
+    // a see-through frosty cape from her shoulders to the floor, behind her, and a sparkly frost hem
+    const capeMat = new THREE.MeshStandardMaterial({
+      map: canvasTex([256, 256], (g, w, h) => {
+        g.fillStyle = 'rgba(200,236,255,0.55)'; g.fillRect(0, 0, w, h);
+        for (let k = 0; k < 14; k++) snowflake(g, (k * 97 + 20) % w, (k * 61 + 24) % h, 9 + (k % 3) * 4, 'rgba(255,255,255,0.95)');
+      }),
+      transparent: true, opacity: 0.75, roughness: 0.25, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false,
+    });
+    const cape = new THREE.Mesh(new THREE.LatheGeometry(skirtProfiles.iceCape.map(([r, y]) => new THREE.Vector2(r, y)), 32, Math.PI * 0.62, Math.PI * 0.76), capeMat);
+    cape.position.z = -0.03;
+    const frost = mesh(new THREE.TorusGeometry(0.365, 0.016, 8, 44), mat('#ffffff', { roughness: 0.2, metalness: 0.3 }));
+    frost.rotation.x = Math.PI / 2; frost.position.y = 0.045;
+    grp.add(cape, frost);
+  }
   if (it.style === 'nightie') {
     // soft white frill around the hem
     const frill = mesh(new THREE.TorusGeometry(0.305, 0.022, 8, 40), mat('#ffffff', { roughness: 0.95 }));
@@ -317,7 +364,7 @@ OUTFITS.dresses.forEach((it, i) => {
     grp.add(frill);
   }
   // waist sash
-  const sashMat = it.style === 'gown' || it.style === 'popstar' ? mat('#ffd23f', { metalness: 0.3, roughness: 0.4 }) : it.style === 'elf' ? mat('#2f2f3a') : mat('#ffffff');
+  const sashMat = it.style === 'gown' || it.style === 'popstar' ? mat('#ffd23f', { metalness: 0.3, roughness: 0.4 }) : it.style === 'ice' ? mat('#dff4ff', { metalness: 0.4, roughness: 0.25 }) : it.style === 'elf' ? mat('#2f2f3a') : mat('#ffffff');
   const sash = mesh(new THREE.TorusGeometry(0.168, 0.022, 10, 32), sashMat);
   sash.rotation.x = Math.PI / 2;
   sash.position.y = 0.58;
