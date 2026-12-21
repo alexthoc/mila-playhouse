@@ -1,8 +1,9 @@
 // The front door: a brown door with a little window, out of the house. Tap it and a panel shows
 // the places she can go (pictures only). Like the other doors it has no bubble or glow.
-// Right now there's just school: she waves, walks out of the door and is away for a while
-// (a school bubble floats over the door), then comes home again.
-// Later a place can be a real room or scene; add it to PLACES with what going there does.
+// A place with a `room` is a real room: she walks out of the door and the game fades to it
+// (school: rooms/school/). When she comes home from there she appears back at the front door.
+// A place without one just sends her away for a while (a bubble of it floats over the door),
+// then she comes home again.
 import * as THREE from 'three';
 import { mat, mesh, rbox, canvasTex } from '../core/helpers.js';
 import { tween, wait } from '../core/tween.js';
@@ -10,6 +11,8 @@ import { onTick } from '../core/loop.js';
 import { burst } from '../core/sparkles.js';
 import { game } from '../core/state.js';
 import { registerStation, closeStation } from '../core/stations.js';
+import { goToRoom, arrivalFrom } from '../core/rooms.js';
+import { drive } from './car-trip.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, walkTo, turnTo, hop } from '../girl/girl.js';
 import { ui, registerPanel } from '../ui/panel.js';
@@ -45,7 +48,7 @@ function drawSchool(g) {
 
 // a place to go: its panel button, and what happens there
 const PLACES = [
-  { id: 'school', name: 'School', color: '#ffe1c9', svg: SCHOOL_SVG, draw: drawSchool, seconds: AWAY_SECONDS },
+  { id: 'school', name: 'School', color: '#ffe1c9', svg: SCHOOL_SVG, draw: drawSchool, seconds: AWAY_SECONDS, room: 'school' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -125,6 +128,14 @@ async function goOut(place) {
   await tween(0.7, (k) => { girl.position.lerpVectors(start, through, k); girl.position.y = 0; });
   girl.visible = false;
   await shutDoor();
+  if (place.room) {
+    // off to a real place: the car drives her there, then fade to it, where she comes in at its door
+    await drive();
+    await goToRoom(place.room);
+    girl.visible = true;
+    game.state = 'idle';
+    return;
+  }
   away = { badge: awayBadges[place.id], baseY: H + 0.75 };
   away.badge.position.copy(door.position).addScaledVector(fwd, 0.3).setY(away.baseY);
   door.parent.add(away.badge);
@@ -175,6 +186,8 @@ export function placeFrontDoor(parent, x, z) {
   fwd = new THREE.Vector3(0, 0, 1);
   spot = door.position.clone().addScaledVector(fwd, 0.7);
   face = Math.PI; // facing the door
+  // coming home from a place outside (school...), she comes in at the front door
+  PLACES.filter((p) => p.room).forEach((p) => arrivalFrom(p.room, spot, 0));
   addFootprint(door.position, { x: [-0.6, 0.6], z: [-0.02, 0.32] });
   registerStation({
     id: 'front-door',

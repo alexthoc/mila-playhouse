@@ -100,6 +100,15 @@ const ICONS = {
     g.fillStyle = '#ff4d6d'; g.beginPath(); g.arc(4, -56, 13, 0, Math.PI * 2); g.fill();
     g.strokeStyle = '#5fbf74'; g.lineWidth = 4; g.beginPath(); g.moveTo(6, -66); g.quadraticCurveTo(12, -80, 22, -82); g.stroke();
   },
+  home(g) {
+    // a little house with a heart on the door
+    g.fillStyle = '#ffe1c9'; g.fillRect(-48, -14, 96, 72);
+    g.fillStyle = '#ff7a9a'; g.beginPath(); g.moveTo(-62, -10); g.lineTo(0, -66); g.lineTo(62, -10); g.closePath(); g.fill();
+    g.fillStyle = '#bfe6ff'; rr(g, -38, 0, 24, 22, 4); g.fill(); rr(g, 14, 0, 24, 22, 4); g.fill();
+    g.fillStyle = '#8a5a3b'; rr(g, -13, 22, 26, 36, 5); g.fill();
+    g.fillStyle = '#ffd1e4'; heartPath(g, 0, 28, 14);
+    g.fillStyle = '#7ccf70'; g.fillRect(-70, 56, 140, 8);
+  },
   hall(g) {
     // the hall: a row of colourful doors on a runner rug
     [['#c9b2ff', -52], ['#a8e2c4', 0], ['#ffb3d1', 52]].forEach(([c, x]) => {
@@ -153,8 +162,11 @@ function doorSound(ctx, out, t) {
  * 0 = on the back wall facing +z, Math.PI / 2 = on the left wall facing +x.
  * to: the room it leads to. color: the door's colour.
  * name: optional word painted on the door in rainbow letters (e.g. 'MILA'), in place of the heart.
+ * opts (optional): { icon: picture for its bubble (a key of ICONS) when it isn't the room it leads to,
+ *   before: async function that plays after she steps through, before the fade (the drive home from school) }
  */
-export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '') {
+export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '', opts = {}) {
+  const icon = opts.icon || to;
   const door = new THREE.Group();
   const frameCol = '#ffffff';
   const top = rbox(DOOR_W + 0.24, 0.14, 0.1, 0.04, frameCol); top.position.set(0, DOOR_H + 0.07, 0.05);
@@ -196,7 +208,7 @@ export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '') 
   let badge = null;
   const badgeY = DOOR_H + 0.42;
   if (!isUsed(from, to)) {
-    badge = makeBadge(ICONS[to] || ICONS.bedroom);
+    badge = makeBadge(ICONS[icon] || ICONS.bedroom);
     badge.scale.set(0.5, 0.5, 1);
     const bp = door.position.clone().addScaledVector(fwd, 0.25);
     badge.position.set(bp.x, badgeY, bp.z);
@@ -227,6 +239,7 @@ export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '') 
       const into = door.position.clone().addScaledVector(fwd, 0.15);
       tween(0.45, (k) => { girl.position.lerpVectors(start, into, k); girl.position.y = 0; });
       await hop();
+      if (opts.before) await opts.before();
       await goToRoom(to);
       hinge.rotation.y = 0;
       await wait(0.1);
