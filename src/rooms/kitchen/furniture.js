@@ -1,5 +1,5 @@
 // The kitchen's furniture you can't use (yet): counters with a sink and a cooker, cupboards,
-// a little table with two chairs, a plant. The fridge is something she can use (objects/fridge.js).
+// a little table with a chair, a plant. The fridge, the sink and the green chair are things she can use (objects/).
 // When one of these becomes something she can use, move it to its own file in src/objects/.
 import * as THREE from 'three';
 import { mat, mesh, rbox } from '../../core/helpers.js';
@@ -41,16 +41,7 @@ export function buildFurniture(room) {
     const k = mesh(new THREE.SphereGeometry(0.028, 10, 8), '#ffffff'); k.position.set(x + (i % 2 ? -0.17 : 0.17), 0.68, -ROOM + CT_D);
     room.add(d, k);
   });
-  // sink under the window, with a curvy tap
-  const sink = rbox(0.7, 0.05, 0.42, 0.04, '#dfe9f2'); sink.position.set(0, CT_H + 0.005, cz);
-  const basin = rbox(0.58, 0.02, 0.32, 0.02, '#b9cddd'); basin.position.set(0, CT_H + 0.025, cz);
-  const sinkFront = rbox(0.58, 0.66, 0.03, 0.03, '#ffffff'); sinkFront.position.set(0, 0.47, -ROOM + CT_D - 0.03);
-  room.add(sink, basin, sinkFront);
-  const tapMat = mat('#c9d4de', { metalness: 0.4, roughness: 0.3 });
-  const tapPost = mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.26, 10), tapMat); tapPost.position.set(0, CT_H + 0.13, -ROOM + 0.1);
-  const tapNeck = mesh(new THREE.TorusGeometry(0.08, 0.02, 8, 16, Math.PI), tapMat);
-  tapNeck.position.set(0, CT_H + 0.26, -ROOM + 0.18); tapNeck.rotation.y = Math.PI / 2;
-  room.add(tapPost, tapNeck);
+  // (the sink under the window is something she can use: objects/kitchen-sink.js)
   // cooker: oven door with a window, four rings on top, a pot of soup
   const ovX = 1.5;
   const ov = rbox(0.66, 0.78, CT_D - 0.02, 0.03, '#ff9ec4'); ov.position.set(ovX, 0.47, cz);
@@ -141,7 +132,7 @@ export function buildFurniture(room) {
     c.position.set(x, 0, z); c.rotation.y = rot;
     table.add(c);
   }
-  chair(-0.62, 0.0, Math.PI / 2, '#a8e2c4');
+  // (the green chair on the left is something she can use: objects/kitchen-chair.js)
   chair(0.0, -0.62, 0, '#ffd36e');
   table.position.set(1.15, 0, 0.75);
   room.add(table);
@@ -151,7 +142,7 @@ export function buildFurniture(room) {
 
   // floor footprints for walking around things: [minX, maxX, minZ, maxZ]
   addObstacle([CT_X0 - 0.02, ROOM, -ROOM, -ROOM + CT_D + 0.02]); // counters
-  addObstacle([0.3, 1.65, -0.1, 1.25]);   // table and chairs
+  addObstacle([0.7, 1.65, -0.1, 1.25]);   // table and the yellow chair
   addObstacle([-2.75, -2.35, 2.35, 2.75]); // plant (front)
   addObstacle([2.4, 2.8, -2.15, -1.75]);   // plant (by the counter)
 }

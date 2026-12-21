@@ -1,5 +1,5 @@
 // The fridge. She walks over, the door swings open with a cold sparkle, and the snack panel shows
-// cereal, a sandwich and a steak. Tap one: the door shuts, she lifts it to her mouth and takes three
+// cereal, a sandwich, a steak and nachos (nachos are a shop treat: 1 coin to unlock). Tap one: the door shuts, she lifts it to her mouth and takes three
 // bites, then a green smiley floats up over her head. Stands with its back against a wall, facing +x.
 import * as THREE from 'three';
 import { mat, mesh, rbox, canvasTex, heartPath, starPath } from '../core/helpers.js';
@@ -14,6 +14,7 @@ import { girl, arms, head, hop } from '../girl/girl.js';
 import { ui, registerPanel, closePanel } from '../ui/panel.js';
 import { makeBadge, makeGlow, floatSmiley } from './props.js';
 import { sfx, noise } from '../core/sound.js';
+import { shopButton, cancelAsking } from '../customize/shop.js';
 
 // ---------------------------------------------------------------------------
 // The fridge itself: a mint box with a freezer on top and a door that swings open
@@ -160,6 +161,15 @@ const FOODS = [
       <g stroke="#7a2e22" stroke-width="4" stroke-linecap="round"><path d="M38 42 L52 62"/><path d="M50 37 L64 58"/><path d="M33 54 L42 66"/></g>
       <path d="M50 30 L52 74" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/><path d="M42 44 L62 44" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/></svg>`,
   },
+  {
+    // a treat from the shop: locked until she spends a coin on it (shop key 'fridge:nachos')
+    id: 'nachos', name: 'Nachos', color: '#ffb347', price: 1,
+    svg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="64" rx="44" ry="26" fill="#ffffff" stroke="#e6dcf5" stroke-width="3"/>
+      <g stroke="#e0a020" stroke-width="2" stroke-linejoin="round"><path d="M18 64 L34 30 L46 62 Z" fill="#ffd23f"/><path d="M40 66 L58 24 L72 62 Z" fill="#ffc531"/>
+      <path d="M62 68 L84 40 L88 70 Z" fill="#ffd23f"/><path d="M28 72 L46 46 L60 74 Z" fill="#ffc531"/><path d="M52 76 L70 54 L78 78 Z" fill="#ffd23f"/></g>
+      <path d="M30 52 Q40 58 50 50 Q60 44 68 52 Q74 58 80 54" stroke="#ff9f1c" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <circle cx="38" cy="60" r="4" fill="#ff4d4d"/><circle cx="62" cy="58" r="4" fill="#ff4d4d"/><circle cx="52" cy="68" r="3.5" fill="#7ccf70"/><circle cx="72" cy="66" r="3.5" fill="#7ccf70"/></svg>`,
+  },
 ];
 
 function foodModel(id) {
@@ -180,6 +190,18 @@ function foodModel(id) {
     const tri = new THREE.Shape(); tri.moveTo(-0.08, -0.05); tri.lineTo(0.08, -0.05); tri.lineTo(0, 0.07); tri.closePath();
     const layer = (c, d, z) => { const m = mesh(new THREE.ExtrudeGeometry(tri, { depth: d, bevelEnabled: false }), c); m.position.z = z; g.add(m); };
     layer('#e8b872', 0.016, -0.034); layer('#ff9eb5', 0.012, -0.018); layer('#7ccf70', 0.008, -0.006); layer('#ffd23f', 0.008, 0.002); layer('#e8b872', 0.016, 0.01);
+  } else if (id === 'nachos') {
+    // a little pile of corn chips with melted cheese and salsa dots
+    const chip = new THREE.Shape(); chip.moveTo(-0.035, -0.025); chip.lineTo(0.035, -0.025); chip.lineTo(0, 0.04); chip.closePath();
+    const chipGeo = new THREE.ExtrudeGeometry(chip, { depth: 0.006, bevelEnabled: false });
+    [[0, 0, 0, 0], [-0.03, -0.01, 0.01, 0.6], [0.03, -0.012, -0.01, -0.5], [0.0, 0.02, 0.012, 2.6], [-0.015, -0.03, -0.012, 3.6]].forEach(([x, y, z, r], i) => {
+      const c = mesh(chipGeo, i % 2 ? '#ffc531' : '#ffd23f'); c.position.set(x, y, z); c.rotation.z = r; g.add(c);
+    });
+    const cheese = mesh(new THREE.SphereGeometry(0.03, 10, 8), '#ff9f1c'); cheese.scale.set(1.4, 0.6, 0.5); cheese.position.set(0, 0.005, 0.012);
+    g.add(cheese);
+    [[-0.02, 0.01, '#ff4d4d'], [0.022, -0.004, '#ff4d4d'], [0.004, -0.02, '#7ccf70']].forEach(([x, y, c]) => {
+      const d = mesh(new THREE.SphereGeometry(0.008, 8, 6), c); d.position.set(x, y, 0.02); g.add(d);
+    });
   } else {
     const steak = mesh(new THREE.SphereGeometry(0.06, 14, 10), '#b5543c'); steak.scale.set(1.2, 0.95, 0.45);
     const fat = mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 18, Math.PI * 1.2), '#ffd9c2'); fat.scale.set(1.2, 0.95, 1); fat.rotation.z = 0.4;
@@ -264,11 +286,11 @@ function renderFridge() {
     b.dataset.food = f.id;
     b.style.setProperty('--c', f.color);
     b.innerHTML = `<div class="art">${f.svg}</div><div class="name">${f.name}</div><div class="tick">✓</div>`;
-    b.addEventListener('click', () => eat(f));
+    shopButton(b, 'fridge', f, () => eat(f), renderFridge); // locked treats need coins first
     ui.grid.appendChild(b);
   });
 }
-registerPanel('fridge', { title: 'Yummy!', render: renderFridge });
+registerPanel('fridge', { title: 'Yummy!', onOpen: cancelAsking, render: renderFridge });
 
 // half-size floor footprint for walking around it, relative to its position
 const FOOTPRINT = { x: [-0.36, 0.38], z: [-0.44, 0.44] };
