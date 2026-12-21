@@ -35,7 +35,8 @@ export const OUTFITS = {
     { id: 'elfdress', name: 'Elf Dress', color: '#e0312f', color2: '#ffffff', style: 'elf' },
     { id: 'nightie', name: 'Moon Nightie', color: '#ffb3d1', color2: '#fff3b0', style: 'nightie' },
     { id: 'school', name: 'School Dress', color: '#1f3a7a', color2: '#ffffff', style: 'gingham' },
-    { id: 'popstardress', name: 'Pop Star Dress', color: '#a35cff', color2: '#ffd23f', style: 'popstar', price: 4 },
+    { id: 'popstardress', name: 'Pop Star Dress', color: '#a35cff', color2: '#ffd23f', style: 'popstar', price: 3 },
+    { id: 'icequeen', name: 'Ice Princess Dress', color: '#6cc8f5', color2: '#e8f8ff', style: 'ice', price: 4 },
   ],
   shoes: [
     { id: 'sneakers', name: 'Pink Sneakers', color: '#ff74a6', style: 'sneaker' },
