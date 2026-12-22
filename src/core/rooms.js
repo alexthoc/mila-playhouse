@@ -2,20 +2,20 @@
 // build() makes the room's group (added to `world`) and is only run the first time she goes there.
 // Only the room she's in is in the scene, so taps, walking and bubbles only see that room.
 // A door (objects/door.js) calls goToRoom(); arrivalFrom() says where she appears when she comes in.
-import { world, camera, controls, homePosition, HOME_TARGET } from './engine.js';
+import { world, camera, controls, homePosition, homeTarget, setRoomView, freeCamera } from './engine.js';
 import { tween } from './tween.js';
 import { game } from './state.js';
 import { setStationRoom } from './stations.js';
 import { useNavRoom } from '../nav/nav.js';
-import { placeGirl } from '../girl/girl.js';
+import { placeGirl, setFloor } from '../girl/girl.js';
 
 const rooms = {};
 let current = null;
 const fade = document.getElementById('fade');
 
-/** id: 'bedroom', 'living'... build(): makes the room and returns its group. */
-export function registerRoom(id, build) {
-  rooms[id] = { id, build, group: null, arrivals: {} };
+/** id: 'bedroom', 'living'... build(): makes the room and returns its group. view: its own camera, if any (core/engine.js). */
+export function registerRoom(id, build, view = null) {
+  rooms[id] = { id, build, view, group: null, arrivals: {} };
 }
 export const currentRoom = () => current;
 
@@ -31,13 +31,17 @@ function show(id) {
   const r = rooms[id];
   useNavRoom(id);
   setStationRoom(id);
+  setRoomView(r.view);
+  setFloor(0);
   if (!r.group) r.group = r.build();
   else world.add(r.group);
   const a = prev && r.arrivals[prev];
   if (a) placeGirl(a.spot, a.face);
+  if (r.view) r.view.enter();
   camera.position.copy(homePosition());
-  controls.target.copy(HOME_TARGET);
-  controls.update();
+  controls.target.copy(homeTarget());
+  freeCamera();
+  if (controls.enabled) controls.update();
 }
 
 /** Show the first room straight away (no fade). */

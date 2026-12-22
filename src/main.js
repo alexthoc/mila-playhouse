@@ -5,6 +5,7 @@
 //   customize/  clothes, hair and their panels (catalogue data in customize/catalog/)
 //   objects/    things she can use (closet, dressing table...), one file each
 //   rooms/      rooms, one folder each
+//   mall/       the shopping mall, seen from the side, with one folder per shop
 //   ui/         the side panel and tap handling
 // See CLAUDE.md for how to add things without stepping on other work.
 import * as THREE from 'three';
@@ -25,6 +26,7 @@ import { buildBathroom } from './rooms/bathroom/index.js';
 import { buildKitchen } from './rooms/kitchen/index.js';
 import { buildHall } from './rooms/hall/index.js';
 import { buildSchool } from './rooms/school/index.js';
+import { buildMall, mallView } from './mall/index.js';
 
 // rooms (one line each; the first one is where she starts)
 registerRoom('bedroom', buildBedroom);
@@ -33,6 +35,7 @@ registerRoom('bathroom', buildBathroom);
 registerRoom('kitchen', buildKitchen);
 registerRoom('hall', buildHall);
 registerRoom('school', buildSchool);
+registerRoom('mall', buildMall, mallView);
 
 startRoom('bedroom');
 renderPanel('closet');

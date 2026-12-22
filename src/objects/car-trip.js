@@ -1,5 +1,5 @@
-// The drive to school and back: when she goes out of the front door to school, and when she goes
-// home from the classroom door, a short scene plays first: the family's grey SUV (a low-poly Omoda C9: coupe-style sloping roof, a big
+// The drive to school or the mall and back: when she goes out of the front door to one of them, and when
+// she goes home (the classroom door, the car parked at the mall), a short scene plays first: the family's grey SUV (a low-poly Omoda C9: coupe-style sloping roof, a big
 // dark grille and light bars across the front and back) drives along a sunny road for 5 seconds.
 // The scene is built once, far below the house (out of the camera's reach), and the camera visits
 // it while the car drives. Then the front door goes on to the room as usual.
@@ -16,7 +16,7 @@ const LANE_Z = 0.9;
 // ---------------------------------------------------------------------------
 // The SUV, built along +x (the way it drives)
 // ---------------------------------------------------------------------------
-function buildSUV() {
+export function buildSUV() {
   const car = new THREE.Group();
   const paint = mat('#9aa1a8', { metalness: 0.35, roughness: 0.35 });
   const dark = mat('#2b2f36', { roughness: 0.4 });
@@ -192,7 +192,7 @@ function beep(ctx, out, t) {
 
 let driving = false;
 /**
- * Play the drive (about 5 seconds): to school the car drives left to right, going home it drives
+ * Play the drive (about 5 seconds): on the way out the car drives left to right, going home it drives
  * back the other way. The caller fades away afterwards (goToRoom does).
  */
 export async function drive({ home = false } = {}) {

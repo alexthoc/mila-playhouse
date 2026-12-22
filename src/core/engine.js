@@ -19,10 +19,25 @@ export const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
 export const HOME_TARGET = new THREE.Vector3(-0.1, 0.9, -0.4);
 export const HOME_DIR = new THREE.Vector3(7.2, 6.0, 8.6).normalize();
 let homeDistance = 12.2;
+// A room can bring its own camera instead of the usual corner view (the mall is seen flat from the side).
+// view = { home(): { pos, target } for where she is now, panelDir: which way the camera looks at her from
+//   when a panel is open, held: true while something else (a panel, the car ride) moves the camera,
+//   enter(): she just came in, travel(spot): walk there her own way, tap(raycaster, showMarker): a tap on no object }
+let ownView = null;
+export const roomView = () => ownView;
+/** Called by core/rooms.js: the camera for the room she's in, or null for the usual one. */
+export function setRoomView(v) {
+  ownView = v;
+  if (!v) aimSun(0, 0);
+}
 /** Where the camera sits when nothing is open. */
 export function homePosition() {
+  if (ownView) return ownView.home().pos;
   return HOME_TARGET.clone().addScaledVector(HOME_DIR, homeDistance);
 }
+
+/** What the camera looks at when nothing is open. */
+export const homeTarget = () => (ownView ? ownView.home().target : HOME_TARGET.clone());
 
 export const controls = new OrbitControls(camera, canvas);
 controls.enablePan = false;
@@ -52,6 +67,15 @@ sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.02;
 sun.shadow.radius = 4;
 scene.add(sun, sun.target);
+/**
+ * Move the sun's shadow area to around (x, y): only needed by places wider than a room.
+ * front: shine from the front instead of the corner, for a room seen flat from the side.
+ */
+export function aimSun(x, y, front = false) {
+  if (front) sun.position.set(2.5 + x, 6 + y, 10);
+  else sun.position.set(6 + x, 9 + y, 6);
+  sun.target.position.set(x, y, -0.5);
+}
 const fill = new THREE.DirectionalLight('#cfe3ff', 0.45);
 fill.position.set(-4, 5, 7);
 scene.add(fill);
@@ -101,4 +125,14 @@ export function flyCamera(toPos, toTarget, dur, panelOpen) {
     view.offY = fromOff.offY + (toOff.offY - fromOff.offY) * k;
     applyView();
   });
+}
+
+/** Give the camera back to her finger (turning the room). A room with its own view does its own moving. */
+export function freeCamera() { controls.enabled = !ownView; }
+/** Fly back to the normal view of the room. */
+export async function flyHome(dur) {
+  const v = ownView;
+  if (v) v.held = true;
+  await flyCamera(homePosition(), homeTarget(), dur, false);
+  if (v) v.held = false;
 }

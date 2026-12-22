@@ -1,7 +1,7 @@
 // The front door: a brown door with a little window, out of the house. Tap it and a panel shows
 // the places she can go (pictures only). Like the other doors it has no bubble or glow.
 // A place with a `room` is a real room: she walks out of the door and the game fades to it
-// (school: rooms/school/). When she comes home from there she appears back at the front door.
+// (school: rooms/school/, the mall: mall/). When she comes home from there she appears back at the front door.
 // A place without one just sends her away for a while (a bubble of it floats over the door),
 // then she comes home again.
 import * as THREE from 'three';
@@ -46,9 +46,26 @@ function drawSchool(g) {
   g.fillStyle = '#7ccf70'; g.fillRect(-70, 56, 140, 8);
 }
 
+const MALL_SVG = `<svg viewBox="0 0 100 100">
+  <rect x="10" y="34" width="80" height="54" rx="4" fill="#8fd6cf"/><rect x="10" y="58" width="80" height="4" fill="#fff"/>
+  <rect x="16" y="40" width="20" height="16" rx="2" fill="#fff3c9"/><rect x="40" y="40" width="20" height="16" rx="2" fill="#ffd1e4"/><rect x="64" y="40" width="20" height="16" rx="2" fill="#fff3c9"/>
+  <rect x="16" y="66" width="22" height="22" fill="#ffd1e4"/><rect x="62" y="66" width="22" height="22" fill="#fff3c9"/><rect x="42" y="66" width="16" height="22" fill="#4a3560"/>
+  <path d="M34 14 H66 L70 36 H30 Z" fill="#ff74a6"/><path d="M42 18 V13 a8 8 0 0 1 16 0 V18" stroke="#fff" stroke-width="3" fill="none"/>
+  <path d="M50 25 C50 20 43 19 43 24 C43 28 50 31 50 33 C50 31 57 28 57 24 C57 19 50 20 50 25Z" fill="#fff"/>
+  <rect x="4" y="86" width="92" height="5" rx="2" fill="#7ccf70"/>
+</svg>`;
+function drawMall(g) {
+  g.fillStyle = '#8fd6cf'; g.fillRect(-60, -20, 120, 78);
+  g.fillStyle = '#fff3c9'; [-50, -14, 22].forEach((x) => g.fillRect(x, -10, 28, 24));
+  g.fillStyle = '#4a3560'; g.fillRect(-12, 26, 24, 32);
+  g.fillStyle = '#ff74a6'; g.beginPath(); g.moveTo(-22, -62); g.lineTo(22, -62); g.lineTo(28, -22); g.lineTo(-28, -22); g.closePath(); g.fill();
+  g.strokeStyle = '#ff74a6'; g.lineWidth = 5; g.beginPath(); g.arc(0, -62, 11, Math.PI, 0); g.stroke();
+}
+
 // a place to go: its panel button, and what happens there
 const PLACES = [
   { id: 'school', name: 'School', color: '#ffe1c9', svg: SCHOOL_SVG, draw: drawSchool, seconds: AWAY_SECONDS, room: 'school' },
+  { id: 'mall', name: 'Mall', color: '#c9f0ec', svg: MALL_SVG, draw: drawMall, seconds: AWAY_SECONDS, room: 'mall' },
 ];
 
 // ---------------------------------------------------------------------------

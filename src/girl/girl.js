@@ -118,6 +118,10 @@ blob.rotation.x = -Math.PI / 2;
 blob.position.y = 0.015;
 world.add(blob);
 
+let floorY = 0;
+/** How high the floor she stands on is (upstairs in the mall). Rooms are at 0. */
+export function setFloor(y) { floorY = y; }
+
 /** Put her somewhere (used by a room when it loads). */
 export function placeGirl(pos, rotY) {
   girl.position.copy(pos);
@@ -192,13 +196,13 @@ export async function sitDown(seat, dur = 0.6) {
 /** Get up from a seat and stand on the floor at p. */
 export async function standUp(p, dur = 0.5) {
   const from = girl.position.clone();
-  const to = new THREE.Vector3(p.x, 0, p.z);
+  const to = new THREE.Vector3(p.x, floorY, p.z);
   await tween(dur, (k) => {
     girl.position.lerpVectors(from, to, k);
     girl.position.y += Math.sin(k * Math.PI) * 0.12;
     sitAmt = 1 - k;
   });
-  girl.position.y = 0;
+  girl.position.y = floorY;
 }
 
 // ---------------------------------------------------------------------------
@@ -236,6 +240,6 @@ onTick((dt, elapsed) => {
   eyes.forEach((e) => { e.scale.y = blink; });
   if (blinkTimer < 0) blinkTimer = 2 + Math.random() * 3;
 
-  blob.position.set(girl.position.x, 0.015, girl.position.z);
+  blob.position.set(girl.position.x, floorY + 0.015, girl.position.z);
   blob.scale.setScalar(1 - body.position.y * 1.2);
 });

@@ -5,7 +5,7 @@
 // (sitting on the couch...) until the next tap anywhere, which plays leave() first.
 // Stations belong to the room that was being built when they registered; only that room's show.
 import * as THREE from 'three';
-import { camera, controls, screen, panelSize, flyCamera, homePosition, HOME_TARGET } from './engine.js';
+import { camera, controls, screen, panelSize, flyCamera, flyHome, freeCamera, homePosition, roomView } from './engine.js';
 import { tween, wait } from './tween.js';
 import { onTick } from './loop.js';
 import { burst } from './sparkles.js';
@@ -37,6 +37,9 @@ export function registerStation(def) {
   stations[def.id] = { phase: 0, targets: [], room: roomNow, ...def };
 }
 
+// walk to a spot; a room with its own view may know a better way (the mall's elevator)
+const goTo = (spot) => (roomView() ? roomView().travel(spot) : walkTo(spot));
+
 let activeStation = null;
 let stayingAt = null;
 /** The station she's staying at (sitting on the couch...), if any. */
@@ -45,9 +48,9 @@ async function getUp() {
   const st = stayingAt;
   if (!st) return;
   stayingAt = null;
-  flyCamera(homePosition(), HOME_TARGET.clone(), 1.2, false);
+  flyHome(1.2);
   if (st.leave) await st.leave();
-  controls.enabled = true;
+  freeCamera();
 }
 /** If she's staying somewhere (sitting...), she gets up. Taps call this before she walks off. */
 export async function leaveStay() {
@@ -65,7 +68,7 @@ export async function openStation(name) {
   await getUp();
   if (!st.panel) {
     controls.enabled = false;
-    await walkTo(st.spot);
+    await goTo(st.spot);
     await turnTo(st.face);
     if (st.stay) {
       stayingAt = st;
@@ -73,16 +76,17 @@ export async function openStation(name) {
       if (v) flyCamera(v.pos.clone(), v.target.clone(), 1.4, false);
     }
     if (st.arrive) await st.arrive();
-    if (!st.stay) controls.enabled = true;
+    if (!st.stay) freeCamera();
     game.state = 'idle';
     return;
   }
   activeStation = st;
   controls.enabled = false;
+  const own = roomView();
   const camGoal = st.spot.clone().add(new THREE.Vector3(3.3, 1.75, 2.6));
   const camTarget = st.spot.clone().add(new THREE.Vector3(-0.35, 0.85, 0));
-  flyCamera(camGoal, camTarget, 1.6, false);
-  await walkTo(st.spot);
+  if (!own) flyCamera(camGoal, camTarget, 1.6, false);
+  await goTo(st.spot);
   await turnTo(st.face);
   if (st.arrive) await st.arrive();
   await wait(0.25);
@@ -96,7 +100,8 @@ export async function openStation(name) {
   const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const dist = Math.max(st.frameH / (2 * halfTan * freeH), 1.25 / (2 * halfTan * freeW));
   const lookTarget = st.spot.clone().add(new THREE.Vector3(-0.1, st.targetY, 0));
-  const lookPos = lookTarget.clone().addScaledVector(new THREE.Vector3(2.2, 0.75, 2.1).normalize(), dist);
+  const lookPos = lookTarget.clone().addScaledVector((own ? own.panelDir.clone() : new THREE.Vector3(2.2, 0.75, 2.1)).normalize(), dist);
+  if (own) own.held = true;
   openPanel(st.panel);
   await flyCamera(lookPos, lookTarget, 0.9, true);
   const faceCam2 = Math.atan2(camera.position.x - girl.position.x, camera.position.z - girl.position.z);
@@ -108,13 +113,13 @@ export async function closeStation() {
   game.state = 'busy';
   closePanel();
   const homePos = homePosition();
-  flyCamera(homePos, HOME_TARGET.clone(), 1.4, false);
+  flyHome(1.4);
   if (activeStation && activeStation.leave) activeStation.leave();
   await twirl();
   burst(girl.position.clone().add(new THREE.Vector3(0, 0.3, 0)), 36);
   const faceHome = Math.atan2(homePos.x - girl.position.x, homePos.z - girl.position.z);
   await turnTo(faceHome, 0.4);
-  controls.enabled = true;
+  freeCamera();
   activeStation = null;
   game.state = 'idle';
 }
