@@ -1,15 +1,19 @@
 // The toy box under the bedroom window. She walks over, the lid opens, and the panel shows the toys she bought at
-// the mall: tap one to carry it in her right hand, or the empty hand to carry nothing. Stands with its back
-// against a wall, facing +z.
+// the mall: tap one to carry it in her right hand, or the empty hand to carry nothing. The pink ball is always
+// there: she takes it out, bounces it and puts it back. Stands with its back against a wall, facing +z.
 import * as THREE from 'three';
-import { mesh, rbox, starPath } from '../core/helpers.js';
-import { tween } from '../core/tween.js';
+import { mesh, rbox, canvasTex, starPath } from '../core/helpers.js';
+import { tween, angleLerp } from '../core/tween.js';
+import { camera, controls, flyCamera } from '../core/engine.js';
+import { onTick } from '../core/loop.js';
+import { game } from '../core/state.js';
+import { sfx, tone } from '../core/sound.js';
 import { burst } from '../core/sparkles.js';
-import { registerStation } from '../core/stations.js';
+import { registerStation, closeStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
-import { hop } from '../girl/girl.js';
-import { ui, registerPanel } from '../ui/panel.js';
-import { makeBadge } from './props.js';
+import { girl, body, arms, hop, turnTo } from '../girl/girl.js';
+import { ui, registerPanel, closePanel } from '../ui/panel.js';
+import { makeBadge, floatSmiley } from './props.js';
 import { carry, carried, myToys } from './carry.js';
 import { RUMI_SWORD, rumiSwordModel } from './rumi-sword.js';
 
@@ -21,30 +25,106 @@ const lid = new THREE.Group();
 lid.position.set(0, 0.43, -0.25);
 const lidTop = rbox(0.8, 0.08, 0.55, 0.04, '#ffb800'); lidTop.position.set(0, 0.02, 0.25);
 lid.add(lidTop);
-const ball = mesh(new THREE.SphereGeometry(0.12, 20, 16), '#ff6b8b'); ball.position.set(0.55, 0.12, 0.2);
 const block1 = rbox(0.16, 0.16, 0.16, 0.03, '#5ac8fa'); block1.position.set(-0.55, 0.08, 0.15); block1.rotation.y = 0.4;
 const block2 = rbox(0.16, 0.16, 0.16, 0.03, '#9b7bff'); block2.position.set(-0.5, 0.24, 0.12); block2.rotation.y = -0.3;
-box.add(crate, inside, lid, ball, block1, block2);
+box.add(crate, inside, lid, block1, block2);
 // her sword waits in the box, handle up, while she isn't carrying it
 const sword = rumiSwordModel();
-sword.position.set(0.1, 0.56, 0);
+sword.position.set(-0.06, 0.56, -0.02);
 sword.rotation.z = Math.PI - 0.6;
 sword.visible = false;
 box.add(sword);
 
+// ---------------------------------------------------------------------------
+// The pink ball: free, always in the box
+// ---------------------------------------------------------------------------
+const BALL_R = 0.12;
+const ballTex = canvasTex([128, 64], (g, w, h) => {
+  g.fillStyle = '#ff74a6'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#ffc2dc'; g.fillRect(0, h * 0.4, w, h * 0.2);
+  g.fillStyle = '#ffffff'; [16, 48, 80, 112].forEach((x) => starPath(g, x, h / 2, 8));
+});
+const ball = mesh(new THREE.SphereGeometry(BALL_R, 24, 18), new THREE.MeshStandardMaterial({ map: ballTex, roughness: 0.45 }));
+const SLOT = new THREE.Vector3(0.2, 0.47, 0.04); // where it lies in the box
+ball.position.copy(SLOT);
+ball.visible = false;
+box.add(ball);
+const boing = (ctx, out, t) => tone(ctx, out, t, { freq: 170, to: 420, type: 'triangle', gain: 0.2, decay: 0.2 });
+
+// her right hand reaches out over the ball and pats it down (laid over the idle pose each frame)
+let reach = 0, pat = 0;
+onTick(() => {
+  if (reach <= 0) return;
+  const r = arms[0].pivot.rotation;
+  r.x += (-1.25 + pat * 0.35 - r.x) * reach;
+  r.z += (-0.05 - r.z) * reach;
+});
+/** Where the ball is under her hand, `up` 0 (on the floor) .. 1 (at her hand), in the box's space. */
+const atHand = (up) => box.worldToLocal(girl.localToWorld(new THREE.Vector3(-0.21, 0.115 + up * 0.44, 0.4)));
+/** Fly the ball in an arc between the box and her hand. */
+const toss = (from, to) => tween(0.55, (k) => {
+  ball.position.lerpVectors(from, to, k);
+  ball.position.y += Math.sin(k * Math.PI) * 0.35;
+}, (t) => t);
+
+const BOUNCES = 6;
+let playing = false;
+async function playBall() {
+  if (playing || game.state !== 'panel') return;
+  playing = true;
+  closePanel();
+  // the whole of her in view, down to the floor where the ball bounces
+  const look = girl.position.clone().add(new THREE.Vector3(0, 1.0, 0));
+  const away = camera.position.clone().sub(controls.target);
+  flyCamera(look.clone().addScaledVector(away.normalize(), Math.max(4.6, away.length() * 1.3)), look, 0.6, false);
+  await turnTo(Math.PI); // to the box, to take it out
+  tween(0.4, (k) => { reach = k; });
+  await toss(SLOT.clone(), atHand(1));
+  const from = girl.rotation.y;
+  const turn = Math.atan2(camera.position.x - girl.position.x, camera.position.z - girl.position.z);
+  await tween(0.45, (k) => { girl.rotation.y = angleLerp(from, turn, k); ball.position.copy(atHand(1)); });
+  let hit = -1;
+  await tween(BOUNCES * 0.55, (k) => {
+    const n = Math.min(k * BOUNCES, BOUNCES - 1e-6), t = n % 1; // t: hand (0), floor (0.5), hand (1)
+    const up = Math.abs(2 * t - 1);
+    const fall = 1 - (1 - up) ** 2; // slow at her hand, fast at the floor
+    ball.position.copy(atHand(fall));
+    ball.rotation.x = k * 9;
+    pat = 1 - fall;
+    body.position.y = fall * 0.03;
+    if (t >= 0.5 && Math.floor(n) > hit) { hit = Math.floor(n); sfx(boing); }
+  }, (t) => t);
+  pat = 0;
+  const back = girl.rotation.y;
+  await tween(0.45, (k) => { girl.rotation.y = angleLerp(back, Math.PI, k); ball.position.copy(atHand(1)); });
+  tween(0.5, (k) => { reach = 1 - k; });
+  await toss(atHand(1), SLOT);
+  ball.rotation.x = 0;
+  burst(box.localToWorld(SLOT.clone()), 16);
+  await turnTo(turn);
+  hop();
+  await floatSmiley();
+  playing = false;
+  await closeStation(); // a happy twirl, and the lid shuts
+}
+
 let open = 0;
-function setLid(k) { open = k; lid.rotation.x = -1.6 * k; showSword(); }
+function setLid(k) { open = k; lid.rotation.x = -1.6 * k; showSword(); ball.visible = playing || open > 0.3; }
 function showSword() { sword.visible = open > 0.3 && carried() !== RUMI_SWORD.id && myToys().some((t) => t.id === RUMI_SWORD.id); }
 
 // an open, empty hand with a red no-entry sign: carry nothing
 const EMPTY_HAND = `<svg viewBox="0 0 100 100"><g fill="#f6c9a6" stroke="#dda27c" stroke-width="2.5" stroke-linejoin="round"><path d="M24 50 L10 36 Q5 30 10 26 Q15 22 20 27 L32 39 V16 Q32 9 38 9 Q44 9 44 16 V10 Q44 3 50 3 Q56 3 56 10 V16 Q56 10 62 10 Q68 10 68 17 V25 Q68 19 73.5 19 Q79 19 79 26 V56 Q79 86 52 86 Q36 86 30 68 Z"/><path d="M44 16 V38 M56 14 V38 M68 24 V40" fill="none" stroke-linecap="round"/></g>
   <circle cx="72" cy="72" r="26" fill="#fff"/><circle cx="72" cy="72" r="23" fill="#e8283c"/><rect x="57" y="67" width="30" height="10" rx="2.5" fill="#fff"/></svg>`;
+const BALL = {
+  id: 'ball', name: 'Pink ball', color: '#ff9ec4', play: playBall,
+  svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ff74a6"/><path d="M11 42 Q50 62 89 42 Q91 52 88 62 Q50 82 12 62 Q9 52 11 42Z" fill="#ffc2dc"/><path d="M50 57 l3.2 6.4 7 1 -5 5 1.2 7 -6.4 -3.3 -6.4 3.3 1.2 -7 -5 -5 7 -1z" fill="#fff"/><path d="M24 34 Q31 20 45 17" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".85"/></svg>`,
+};
 const NOTHING = { id: null, name: 'Nothing', color: '#e9dcfb', svg: EMPTY_HAND };
 
 function render() {
   ui.tabs.innerHTML = '';
   ui.grid.innerHTML = '';
-  [NOTHING, ...myToys()].forEach((t) => {
+  [NOTHING, BALL, ...myToys()].forEach((t) => {
     const b = document.createElement('button');
     b.className = 'item' + (carried() === t.id ? ' selected' : '');
     b.dataset.item = t.id || 'nothing';
@@ -52,6 +132,7 @@ function render() {
     b.style.setProperty('--c', t.color);
     b.innerHTML = `<div class="art">${t.svg}</div><div class="tick">✓</div>`;
     b.addEventListener('click', () => {
+      if (t.play) { t.play(); return; }
       if (carried() === t.id) return;
       carry(t.id);
       showSword();
@@ -73,8 +154,8 @@ const badge = makeBadge((g) => {
   g.fillStyle = '#ffffff'; starPath(g, 0, 33, 16);
 });
 
-// half-size floor footprint for walking around it (with the ball and blocks), relative to its position
-const FOOTPRINT = { x: [-0.67, 0.67], z: [-0.25, 0.27] };
+// half-size floor footprint for walking around it (with the blocks), relative to its position
+const FOOTPRINT = { x: [-0.67, 0.42], z: [-0.25, 0.27] };
 
 /** Put the toy box in a room with its back against the back wall at (x, z). */
 export function placeToyBox(parent, x, z) {

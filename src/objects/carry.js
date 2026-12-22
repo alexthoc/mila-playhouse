@@ -1,5 +1,5 @@
 // The toy she carries around in her right hand, in every room and at the mall. Picked at the toy box
-// (objects/toy-box.js) or bought in the toy shop. While that hand is busy (eating, brushing, petting a dog...) or
+// (objects/toy-box.js). While that hand is busy (eating, brushing, petting a dog...) or
 // she's sitting or lying somewhere, the toy is tucked away and comes back by itself afterwards.
 import { load, save } from '../core/save.js';
 import { onTick } from '../core/loop.js';

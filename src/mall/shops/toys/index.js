@@ -1,6 +1,6 @@
 // The toy shop: pick a teddy, a ball, a robot or a windmill and she plays with it right there.
-// The Rumi Sword costs coins: she buys it here once and walks out carrying it. From then on it is gone from the
-// shop and in the toy box in her bedroom (objects/toy-box.js).
+// The Rumi Sword costs coins: she buys it here once. From then on it is gone from the shop and waits
+// in the toy box in her bedroom (objects/toy-box.js).
 import * as THREE from 'three';
 import { mat, mesh, rbox, starPath } from '../../../core/helpers.js';
 import { tween, wait } from '../../../core/tween.js';
@@ -12,8 +12,7 @@ import { girl, body, arms, hop } from '../../../girl/girl.js';
 import { closePanel } from '../../../ui/panel.js';
 import { floatSmiley } from '../../../objects/props.js';
 import { frameHer } from '../../../objects/eating.js';
-import { RUMI_SWORD } from '../../../objects/rumi-sword.js';
-import { carry } from '../../../objects/carry.js';
+import { RUMI_SWORD, rumiSwordModel } from '../../../objects/rumi-sword.js';
 import { isLocked } from '../../../customize/shop.js';
 import { sfx, tone, noise } from '../../../core/sound.js';
 import { box, dot, poly } from '../../paper.js';
@@ -126,24 +125,33 @@ async function playWith(t) {
   playing = false;
   await closeStation();
 }
-// just bought: it goes straight into her hand, and she keeps it
-async function takeHome(t) {
+// just bought: she admires it in both hands, then it's off to the toy box at home
+async function sendHome(t) {
   if (playing || game.state !== 'panel') return;
   playing = true;
   closePanel();
   frameHer();
-  carry(t.id);
-  await wait(0.4);
-  burst(girl.localToWorld(new THREE.Vector3(-0.3, 0.8, 0.3)), 24);
+  const toy = rumiSwordModel();
+  toy.position.set(-0.15, HOLD_Y, 0.4);
+  toy.rotation.z = -Math.PI / 2 + 0.35;
+  toy.scale.setScalar(0.01);
+  body.add(toy);
+  await tween(0.5, (k) => { hold = k; toy.scale.setScalar(0.01 + k * 0.99); });
+  const at = girl.localToWorld(new THREE.Vector3(0, HOLD_Y, 0.4));
+  burst(at, 20);
   hop();
   await floatSmiley();
+  burst(at, 24);
+  await tween(0.4, (k) => { hold = 1 - k; toy.scale.setScalar(Math.max(0.01, 1 - k)); });
+  hold = 0;
+  body.remove(toy);
   playing = false;
   await closeStation();
 }
 shopPanel('mall-toys', {
   title: 'Play time!',
   items: () => TOYS.filter((t) => !t.price || isLocked(t.list, t)), // bought: it's at home now
-  onPick: (t) => (t.price ? takeHome(t) : playWith(t)),
+  onPick: (t) => (t.price ? sendHome(t) : playWith(t)),
 });
 
 function bear(g, x, y, s, c = '#c98a4e') {

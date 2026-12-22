@@ -10,7 +10,7 @@ A cosy, low-poly 3D house for Mila (7) to play in on the iPad. She walks from ro
 
 | Room | Door in the hall | What she can do there |
 |---|---|---|
-| Bedroom | pink, "MILA" | Closet (clothes), dressing table (hair and ribbons), bed (sleep, with a gentle snore), curtains (close them for bedtime), toy box (pick a toy to carry in her right hand, or nothing) |
+| Bedroom | pink, "MILA" | Closet (clothes), dressing table (hair and ribbons), bed (sleep, with a gentle snore), curtains (close them for bedtime), toy box (bounce the pink ball, or pick a bought toy to carry in her right hand) |
 | Living room | yellow | Sit on the couch and watch TV, tap the Christmas tree for carols and flashing lights |
 | Kitchen | green | Fridge snacks (cereal, sandwich, steak, and nachos once bought at the mall), sit on the green chair, wash the dishes at the sink |
 | Bathroom | purple | Take a bath, brush her teeth at the sink |
