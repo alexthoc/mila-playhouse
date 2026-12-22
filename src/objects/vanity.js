@@ -5,7 +5,7 @@ import { tween } from '../core/tween.js';
 import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
-import { makeBadge, makeGlow } from './props.js';
+import { makeBadge } from './props.js';
 
 const vanity = new THREE.Group();
 const VT_W = 1.0, VT_D = 0.48, VT_H = 0.72;
@@ -115,7 +115,6 @@ export function placeVanity(parent, x, z) {
   parent.add(vanity);
   addFootprint(vanity.position, FOOTPRINT);
   const frontX = vanity.position.x + VT_D / 2;
-  const glow = makeGlow(parent, frontX + 0.35, vanity.position.z);
   const badgeY = VT_H + 1.45;
   badge.position.set(vanity.position.x + 0.35, badgeY, vanity.position.z);
   parent.add(badge);
@@ -127,7 +126,7 @@ export function placeVanity(parent, x, z) {
     frameH: 1.75,
     targetY: 0.9,
     targets: [vanity],
-    badge, glow, badgeY, phase: 1.2, pulseMat: mirrorFrameMat,
+    badge, badgeY, phase: 1.2,
     async arrive() {
       await tween(0.5, (k) => { bulbMats.forEach((m) => { m.emissiveIntensity = 0.7 + k * 1.3; }); });
       burst(new THREE.Vector3(frontX - 0.1, VT_H + 0.6, vanity.position.z), 30);

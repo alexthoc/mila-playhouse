@@ -8,7 +8,7 @@ import { camera } from '../core/engine.js';
 import { registerStation } from '../core/stations.js';
 import { addObstacle } from '../nav/nav.js';
 import { body, sitDown, standUp } from '../girl/girl.js';
-import { makeBadge, makeGlow } from './props.js';
+import { makeBadge } from './props.js';
 import { tv, setTV } from './tv.js';
 
 // built facing +z (seat front at z = +CH_D / 2), turned into place by placeCouch
@@ -69,7 +69,6 @@ export function placeCouch(parent, x, z, rotY) {
   }
   const spot = at(0, CH_D / 2 + 0.55);
   const seat = at(0, 0.02, SEAT_Y);
-  const glow = makeGlow(parent, spot.x, spot.z);
   const badgeY = 1.75;
   badge.position.copy(at(0, 0.1, badgeY));
   parent.add(badge);
@@ -90,7 +89,7 @@ export function placeCouch(parent, x, z, rotY) {
     stay: true,
     view,
     targets: [couch, tv],
-    badge, glow, badgeY, phase: 0.6, pulseMat: fabric,
+    badge, badgeY, phase: 0.6,
     async arrive() {
       await sitDown(seat);
       setTV(true);

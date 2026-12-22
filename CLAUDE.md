@@ -36,7 +36,7 @@ src/customize/           everything about how she looks
   icons.js               the SVG pictures on panel buttons
   panels/                one panel per kind: closet.js, hair.js
   index.js               one import line per customisation kind
-src/objects/             things she can use, one file each: closet.js, vanity.js, props.js (bubble + glow)
+src/objects/             things she can use, one file each: closet.js, vanity.js, props.js (bubble + smiley)
   carry.js               the toy in her right hand (picked at toy-box.js): new carry toys go in its TOYS list
 src/pets/                the dogs: dog.js (model + poses), pets.js (what they do all day), index.js (the two dogs)
 src/rooms/<room>/        one folder per room: index.js places everything, shell.js (walls/floor), furniture.js
@@ -46,7 +46,7 @@ src/mall/                the shopping mall, seen flat from the side: view.js (ca
   shop.js                how a shop plugs in: placeShop(mall, slot, shop) and shopPanel()
   shops/<shop>/          one folder per shop: coffee, food, toys, clothes. shops/index.js says which slot each has
 src/ui/panel.js          the shared side panel. Each feature registers its own mode with registerPanel()
-src/ui/input.js          taps: object/bubble opens it, floor walks there
+src/ui/input.js          taps: the object opens it (its bubble does nothing), floor walks there
 index.html               page + all CSS
 coins-earned.js          coins Mila has earned for chores. Alex edits this by hand; published with the game
 VERSION                  the major version number. Every push to main is released as v<major>.<n> (n counts up, kept as git tags);
@@ -86,14 +86,14 @@ Rules:
 ## Design rules (from Alex)
 
 - For a 7-year-old: big tap targets, no reading-heavy menus, no instruction or hint text. Pictures over words.
-- Things she can use get a floating icon bubble above them and a glow on the floor (`objects/props.js`), registered with `registerStation()`. They open the shared side panel in their own mode. In the mall: bubbles only, no floor glow.
+- Things she can use get a floating icon bubble above them (`objects/props.js`), registered with `registerStation()`. They open the shared side panel in their own mode. The bubble is the only sign, no glow on the floor or on the object, and it is only to look at: tapping it does nothing, she taps the object itself. So `targets` must be easy to tap; give thin or small things an invisible `tapArea()` (`objects/props.js`).
 - Must run smoothly in iPad Safari: low-poly shapes, cached materials (`mat()`), no heavy post-processing.
 
 ## Adding things: quick recipes
 
 **A new piece of clothing:** add an entry at the end of the right list in `customize/catalog/clothes.js`. If it uses a new `style` or `pattern`, draw it in `customize/clothes.js` (3D) and `customize/icons.js` (button picture).
 
-**A new object she can use:** copy `objects/vanity.js` as a model. Build the mesh, give it a `FOOTPRINT`, a bubble icon, and export `placeX(parent, x, z)` that adds it, its footprint, glow and bubble, and calls `registerStation({ id, spot, face, panel, ... })`. If it has a panel, register it with `registerPanel(id, { title, render })`. Then add the `placeX` line to the room.
+**A new object she can use:** copy `objects/vanity.js` as a model. Build the mesh, give it a `FOOTPRINT`, a bubble icon, and export `placeX(parent, x, z)` that adds it, its footprint and bubble, and calls `registerStation({ id, spot, face, panel, ... })`. If it has a panel, register it with `registerPanel(id, { title, render })`. Then add the `placeX` line to the room.
 
 **A new thing in a shop:** add an entry to the list at the top of `src/mall/shops/<shop>/index.js` (panel picture + 3D model; a `price` locks it behind coins).
 

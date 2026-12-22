@@ -9,7 +9,7 @@ import { game } from '../core/state.js';
 import { registerStation, closeStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
 import { ui, registerPanel } from '../ui/panel.js';
-import { makeBadge, makeGlow } from './props.js';
+import { makeBadge } from './props.js';
 import { enjoy } from './eating.js';
 import { NACHOS, nachosModel } from './nachos.js';
 import { isLocked } from '../customize/shop.js';
@@ -231,7 +231,6 @@ export function placeFridge(parent, x, z) {
   parent.add(fridge);
   addFootprint(fridge.position, FOOTPRINT);
   const frontX = x + FD / 2;
-  const glow = makeGlow(parent, frontX + 0.5, z);
   const badgeY = FH + 0.75;
   badge.position.set(x + 0.3, badgeY, z);
   parent.add(badge);
@@ -243,7 +242,7 @@ export function placeFridge(parent, x, z) {
     frameH: 1.75,
     targetY: 0.9,
     targets: [fridge],
-    badge, glow, badgeY, phase: 0.6, pulseMat: doorMat,
+    badge, badgeY, phase: 0.6,
     async arrive() {
       await tween(0.55, (k) => setDoor(k));
       burst(new THREE.Vector3(frontX + 0.15, 0.9, z), 26);

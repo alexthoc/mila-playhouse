@@ -8,7 +8,7 @@ import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, sitDown, standUp, hop } from '../girl/girl.js';
-import { makeBadge, makeGlow, floatSmiley } from './props.js';
+import { makeBadge, floatSmiley } from './props.js';
 
 const WHITE = '#ffffff';
 const GOLD = '#ffd23f';
@@ -135,7 +135,6 @@ export function placeBath(parent, x, z) {
   parent.add(bath);
   addFootprint(bath.position, { x: [-L / 2, L / 2], z: [-D / 2 - 0.02, D / 2] });
   const spot = new THREE.Vector3(x + SEAT_X + 0.1, 0, z + D / 2 + 0.6);
-  const glow = makeGlow(parent, spot.x, spot.z - 0.05);
   const badgeY = 1.75;
   badge.position.set(x, badgeY, z + 0.1);
   parent.add(badge);
@@ -149,7 +148,7 @@ export function placeBath(parent, x, z) {
     stay: true,
     view: { pos: new THREE.Vector3(x + 1.9, 2.5, z + 3.3), target: new THREE.Vector3(x - 0.05, 0.7, z) },
     targets: [bath],
-    badge, glow, badgeY, phase: 1.9, pulseMat: bodyMat,
+    badge, badgeY, phase: 1.9,
     async arrive() {
       // a big hop over the side, turning to lean back by the taps, then sink into the bubbles
       const p0 = girl.position.clone();

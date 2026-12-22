@@ -8,7 +8,7 @@ import { burst } from '../core/sparkles.js';
 import { registerStation, leaveStay } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, setEyesClosed } from '../girl/girl.js';
-import { makeBadge, makeGlow } from './props.js';
+import { makeBadge } from './props.js';
 import { loopSound, tone, noise } from '../core/sound.js';
 
 const bed = new THREE.Group();
@@ -167,7 +167,6 @@ export function placeBed(parent, x, z) {
   zzz.forEach((s) => parent.add(s));
   const at = (p) => new THREE.Vector3(x + p.x, p.y, z + p.z);
   const spot = new THREE.Vector3(x - 1.05, 0, z + 0.6);
-  const glow = makeGlow(parent, spot.x + 0.1, spot.z);
   const badgeY = 1.95;
   badge.position.set(x, badgeY, z + 0.1);
   parent.add(badge);
@@ -181,7 +180,7 @@ export function placeBed(parent, x, z) {
     stay: true,
     view: { pos: new THREE.Vector3(x - 1.6, 2.9, z + 2.6), target: new THREE.Vector3(x - 0.1, 0.75, z - 0.35) },
     targets: [bed],
-    badge, glow, badgeY, phase: 2.4, pulseMat: hbMat,
+    badge, badgeY, phase: 2.4,
     async arrive() {
       // turn the blanket back, hop up onto the bed facing the foot, then flop back onto the pillow
       await blendTo(POSES.open, 0.45);

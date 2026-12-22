@@ -1,4 +1,4 @@
-// The bedroom curtains: tap them (or the moon bubble) and she walks to the window and pulls them
+// The bedroom curtains: tap them (or the window between them) and she walks to the window and pulls them
 // shut. The room goes dim for night time, with the fairy lights still twinkling. Tap again (the sun
 // bubble) and she opens them. They hang from the rod over the window on the back wall.
 import * as THREE from 'three';
@@ -10,7 +10,7 @@ import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
 import { currentRoom } from '../core/rooms.js';
 import { arms } from '../girl/girl.js';
-import { makeBadge, makeGlow, floatSmiley } from './props.js';
+import { makeBadge, floatSmiley, tapArea } from './props.js';
 
 const DAY = renderer.toneMappingExposure;
 const NIGHT = DAY * 0.25; // how dark the room gets with the curtains shut
@@ -118,12 +118,12 @@ export function placeCurtains(parent, x, wallZ, y = 2.57) {
   const left = makePanel(-1), right = makePanel(1);
   left.set(0); right.set(0);
   left.m.position.y = right.m.position.y = -DROP / 2 + 0.02;
-  group.add(left.m, right.m);
+  // the window between the open curtains counts as the curtains too: they are thin to tap on their own
+  group.add(left.m, right.m, tapArea(HALF * 2, DROP, 0.02, 0, 0.02 - DROP));
   group.position.set(x, y, wallZ + 0.17);
   parent.add(group);
 
   const spot = new THREE.Vector3(x, 0, wallZ + 0.95);
-  const glow = makeGlow(parent, spot.x, spot.z);
   const badgeY = 2.25;
   const badge = nightBadge;
   badge.position.set(x + 0.3, badgeY, wallZ + 0.45);
@@ -134,7 +134,7 @@ export function placeCurtains(parent, x, wallZ, y = 2.57) {
     spot,
     face: Math.PI,
     targets: [group],
-    badge, glow, badgeY, phase: 0.9,
+    badge, badgeY, phase: 0.9,
     async arrive() {
       const closing = shut < 0.5;
       await tween(0.3, (k) => { reach = k; });

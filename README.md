@@ -17,7 +17,7 @@ A cosy, low-poly 3D house for Mila (7) to play in on the iPad. She walks from ro
 | School | brown front door | A car ride to school, sit at her desk with classmates and a teacher, then drive home |
 | Mall | brown front door | A car ride to town, arriving in the parking lot. Hot chocolate and treats, pizza and ice cream, playing with toys, trying on and buying clothes, and an elevator between the floors. Tap the car to drive home |
 
-**Getting around.** Tap the floor and she walks there, finding her way around the furniture. Things she can use have a little picture bubble above them and a glow on the floor. Doors show a bubble only until she has been through them once. Drag to turn the room a little.
+**Getting around.** Tap the floor and she walks there, finding her way around the furniture. Things she can use have a little picture bubble above them; tap the thing itself, not the bubble. Doors show a bubble only until she has been through them once. Drag to turn the room a little.
 
 **Dressing up.** The closet has tops, pants, dresses and shoes in a picture grid. A dress replaces the top and pants. The dressing table has 5 hairstyles, 3 hair colours and 5 ribbon colours (or no ribbon). Her look is remembered on the device.
 

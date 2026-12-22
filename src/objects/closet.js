@@ -5,7 +5,7 @@ import { tween } from '../core/tween.js';
 import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
-import { makeBadge, makeGlow } from './props.js';
+import { makeBadge } from './props.js';
 
 const closet = new THREE.Group();
 const CL_W = 1.35, CL_H = 2.1, CL_D = 0.62;
@@ -94,7 +94,6 @@ export function placeCloset(parent, x, z) {
   parent.add(closet);
   addFootprint(closet.position, FOOTPRINT);
   const frontX = closet.position.x + CL_D / 2;
-  const glow = makeGlow(parent, frontX + 0.35, closet.position.z);
   const badgeY = CL_H + 0.95;
   badge.position.set(closet.position.x + 0.4, badgeY, closet.position.z);
   parent.add(badge);
@@ -106,7 +105,7 @@ export function placeCloset(parent, x, z) {
     frameH: 2.05,
     targetY: 0.74,
     targets: [closet],
-    badge, glow, badgeY, phase: 0, pulseMat: doorMat,
+    badge, badgeY, phase: 0,
     async arrive() {
       await tween(0.7, (k) => setDoors(k));
       burst(new THREE.Vector3(frontX + 0.1, 1.2, closet.position.z), 30);
