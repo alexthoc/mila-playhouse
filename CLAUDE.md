@@ -84,7 +84,7 @@ Rules:
 ## Design rules (from Alex)
 
 - For a 7-year-old: big tap targets, no reading-heavy menus, no instruction or hint text. Pictures over words.
-- Things she can use get a floating icon bubble above them and a glow on the floor (`objects/props.js`), registered with `registerStation()`. They open the shared side panel in their own mode.
+- Things she can use get a floating icon bubble above them and a glow on the floor (`objects/props.js`), registered with `registerStation()`. They open the shared side panel in their own mode. In the mall: bubbles only, no floor glow.
 - Must run smoothly in iPad Safari: low-poly shapes, cached materials (`mat()`), no heavy post-processing.
 
 ## Adding things: quick recipes
