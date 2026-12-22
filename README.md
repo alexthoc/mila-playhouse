@@ -12,7 +12,7 @@ A cosy, low-poly 3D house for Mila (7) to play in on the iPad. She walks from ro
 |---|---|---|
 | Bedroom | pink, "MILA" | Closet (clothes), dressing table (hair and ribbons), bed (sleep, with a gentle snore), curtains (close them for bedtime) |
 | Living room | yellow | Sit on the couch and watch TV, tap the Christmas tree for carols and flashing lights |
-| Kitchen | green | Fridge snacks (cereal, sandwich, steak, nachos), sit on the green chair, wash the dishes at the sink |
+| Kitchen | green | Fridge snacks (cereal, sandwich, steak, and nachos once bought at the mall), sit on the green chair, wash the dishes at the sink |
 | Bathroom | purple | Take a bath, brush her teeth at the sink |
 | School | brown front door | A car ride to school, sit at her desk with classmates and a teacher, then drive home |
 | Mall | brown front door | A car ride to town, arriving in the parking lot. Hot chocolate and treats, pizza and ice cream, playing with toys, trying on and buying clothes, and an elevator between the floors. Tap the car to drive home |
@@ -33,7 +33,7 @@ Mila earns coins for real chores. They show top right, and she spends them on lo
 
 | Item | Coins |
 |---|---|
-| Nachos (fridge) | 1 |
+| Nachos (the mall's pizza place, then in the fridge) | 1 |
 | Pop Star Top, Heart Leggings, Rumi Shorts, Rumi Boots | 2 |
 | Rumi Jacket, Pop Star Dress | 3 |
 | Ice Princess Dress, Long Braid | 4 |

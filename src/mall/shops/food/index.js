@@ -1,9 +1,12 @@
 // The food shop: pizza, a burger, fries and an ice cream. She eats it on the spot.
+// The nachos cost a coin: she buys them here once, and from then on they are in her fridge at home instead.
 import * as THREE from 'three';
 import { mesh } from '../../../core/helpers.js';
 import { game } from '../../../core/state.js';
 import { closeStation } from '../../../core/stations.js';
 import { enjoy } from '../../../objects/eating.js';
+import { NACHOS, nachosModel } from '../../../objects/nachos.js';
+import { isLocked } from '../../../customize/shop.js';
 import { box, dot, line, poly } from '../../paper.js';
 import { shopPanel } from '../../shop.js';
 
@@ -26,9 +29,11 @@ const FOODS = [
     id: 'icecream', name: 'Ice cream', color: '#ff9ec4',
     svg: `<svg viewBox="0 0 100 100"><path d="M30 52 L50 97 L70 52 Z" fill="#e3ad68"/><path d="M36 64 L62 56 M42 78 L66 62 M58 78 L36 60" stroke="#c4834f" stroke-width="2.5"/><circle cx="36" cy="44" r="16" fill="#8fe0d6"/><circle cx="64" cy="44" r="16" fill="#fff0b8"/><circle cx="50" cy="26" r="18" fill="#ff9ec4"/><circle cx="50" cy="8" r="6" fill="#ff4d6d"/><path d="M42 18 l5 3 M56 22 l4 -4 M46 32 l4 3" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
   },
+  NACHOS,
 ];
 
 function model(id) {
+  if (id === 'nachos') return nachosModel();
   const g = new THREE.Group();
   const add = (geo, color, x = 0, y = 0, z = 0) => { const m = mesh(geo, color); m.position.set(x, y, z); g.add(m); return m; };
   if (id === 'pizza') {
@@ -54,7 +59,7 @@ function model(id) {
 let busy = false;
 shopPanel('mall-food', {
   title: 'Yum yum!',
-  items: () => FOODS,
+  items: () => FOODS.filter((f) => !f.price || isLocked(f.list, f)), // bought: it's at home now
   async onPick(f) {
     if (busy || game.state !== 'panel') return;
     busy = true;
