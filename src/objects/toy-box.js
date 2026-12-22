@@ -13,7 +13,7 @@ import { registerStation, closeStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, body, arms, hop, turnTo } from '../girl/girl.js';
 import { ui, registerPanel, closePanel } from '../ui/panel.js';
-import { makeBadge, floatSmiley } from './props.js';
+import { makeBadge, tapArea, floatSmiley } from './props.js';
 import { carry, carried, myToys } from './carry.js';
 import { RUMI_SWORD, rumiSwordModel } from './rumi-sword.js';
 
@@ -165,6 +165,7 @@ export function placeToyBox(parent, x, z) {
   const badgeY = 1.05;
   badge.position.set(x, badgeY, z + 0.1);
   parent.add(badge);
+  box.add(tapArea(1.0, 0.75, 0.7));
   registerStation({
     id: 'toybox',
     spot: new THREE.Vector3(x, 0, z + 0.7),

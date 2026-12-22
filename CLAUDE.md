@@ -46,7 +46,7 @@ src/mall/                the shopping mall, seen flat from the side: view.js (ca
   shop.js                how a shop plugs in: placeShop(mall, slot, shop) and shopPanel()
   shops/<shop>/          one folder per shop: coffee, food, toys, clothes. shops/index.js says which slot each has
 src/ui/panel.js          the shared side panel. Each feature registers its own mode with registerPanel()
-src/ui/input.js          taps: object/bubble opens it, floor walks there
+src/ui/input.js          taps: the object opens it (its bubble does nothing), floor walks there
 index.html               page + all CSS
 coins-earned.js          coins Mila has earned for chores. Alex edits this by hand; published with the game
 VERSION                  the major version number. Every push to main is released as v<major>.<n> (n counts up, kept as git tags);
@@ -86,7 +86,7 @@ Rules:
 ## Design rules (from Alex)
 
 - For a 7-year-old: big tap targets, no reading-heavy menus, no instruction or hint text. Pictures over words.
-- Things she can use get a floating icon bubble above them (`objects/props.js`), registered with `registerStation()`. They open the shared side panel in their own mode. Bubbles only: no glow on the floor, anywhere.
+- Things she can use get a floating icon bubble above them (`objects/props.js`), registered with `registerStation()`. They open the shared side panel in their own mode. The bubble is the only sign, no glow on the floor or on the object, and it is only to look at: tapping it does nothing, she taps the object itself. So `targets` must be easy to tap; give thin or small things an invisible `tapArea()` (`objects/props.js`).
 - Must run smoothly in iPad Safari: low-poly shapes, cached materials (`mat()`), no heavy post-processing.
 
 ## Adding things: quick recipes

@@ -89,7 +89,7 @@ export function placeCouch(parent, x, z, rotY) {
     stay: true,
     view,
     targets: [couch, tv],
-    badge, badgeY, phase: 0.6, pulseMat: fabric,
+    badge, badgeY, phase: 0.6,
     async arrive() {
       await sitDown(seat);
       setTV(true);

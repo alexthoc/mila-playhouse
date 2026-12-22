@@ -224,7 +224,7 @@ export function placeChristmasTree(parent, x, z) {
     spot,
     face: -Math.PI / 2,
     targets: [tree],
-    badge, badgeY, phase: 0.3, pulseMat: potMat,
+    badge, badgeY, phase: 0.3,
     async arrive() {
       playSong();
       burst(new THREE.Vector3(x, 1.9, z), 24);

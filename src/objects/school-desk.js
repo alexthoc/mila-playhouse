@@ -9,7 +9,7 @@ import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
 import { addObstacle } from '../nav/nav.js';
 import { girl, sitDown, standUp } from '../girl/girl.js';
-import { makeBadge, floatSmiley } from './props.js';
+import { makeBadge, floatSmiley, tapArea } from './props.js';
 import { sfx, noise } from '../core/sound.js';
 
 // a desk unit is built facing +z: the chair at the origin, the desk in front of it (+z)
@@ -120,6 +120,7 @@ export function placeSchoolDesk(parent, x, z, rotY) {
   const badgeY = 1.55;
   badge.position.copy(at(0, DESK_Z * 0.5, badgeY));
   parent.add(badge);
+  group.add(tapArea(0.85, 1.0, 1.1, 0, 0, DESK_Z / 2));
   const slide = (from, to) => tween(0.35, (k) => { chair.position.z = from + (to - from) * k; });
   registerStation({
     id: 'school-desk',

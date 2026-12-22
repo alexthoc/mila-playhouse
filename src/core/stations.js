@@ -20,9 +20,8 @@ import { openPanel, closePanel, onDone } from '../ui/panel.js';
  *   panel: id of the panel to open (see ui/panel.js),
  *   frameH, targetY: how much of her the camera frames, and how high it looks,
  *   targets: [Object3D...] tapping any of these opens the station (the object itself),
- *   badge: the floating bubble (from objects/props.js),
+ *   badge: the floating bubble (from objects/props.js), only to look at: tapping it does nothing,
  *   badgeY: resting height of the bubble, phase: offset so bubbles don't bob in sync,
- *   pulseMat: optional material that gently glows pink while inviting,
  *   arrive(): async, plays when she gets there (open doors...), leave(): async, when she's done.
  *   No panel: stay: true keeps her there until the next tap; view: { pos, target } (or a function
  *   returning one, worked out when she gets there) is an optional camera while she stays.
@@ -125,18 +124,20 @@ export async function closeStation() {
 }
 onDone(closeStation);
 
-/** Which station a tap hit, if any. Bubbles win even when something is in front of them. */
-export function stationForTap(raycaster, worldHits) {
-  const list = here();
-  const badgeHit = raycaster.intersectObjects(list.map((s) => s.badge).filter(Boolean), false)[0];
-  if (badgeHit) return list.find((s) => s.badge === badgeHit.object);
-  if (!worldHits.length) return null;
-  const isIn = (o, things) => { for (; o; o = o.parent) if (things.includes(o)) return true; return false; };
-  return list.find((s) => isIn(worldHits[0].object, [...s.targets, s.badge].filter(Boolean))) || null;
+/** Did a tap land on a bubble? Those only show what can be used, so such a tap does nothing. (Just the round part counts.) */
+export function tappedBubble(raycaster) {
+  const badges = here().map((s) => s.badge).filter((b) => b && b.visible);
+  return raycaster.intersectObjects(badges, false).some((h) => Math.hypot(h.uv.x - 0.5, h.uv.y - 0.54) < 0.39);
 }
 
-// bubbles bob and the object itself glows a little while she's free to go there
-const PULSE = new THREE.Color('#ff7ab8');
+/** Which station a tap hit, if any: she has to tap the thing itself. */
+export function stationForTap(raycaster, worldHits) {
+  if (!worldHits.length) return null;
+  const isIn = (o, things) => { for (; o; o = o.parent) if (things.includes(o)) return true; return false; };
+  return here().find((s) => isIn(worldHits[0].object, s.targets)) || null;
+}
+
+// bubbles bob while she's free to go there
 onTick((dt, elapsed) => {
   const inviting = game.state === 'idle';
   for (const st of here()) {
@@ -145,10 +146,6 @@ onTick((dt, elapsed) => {
     if (st.badge) {
       st.badge.visible = show;
       st.badge.position.y = st.badgeY + wave * 0.08;
-    }
-    if (st.pulseMat) {
-      st.pulseMat.emissive.copy(PULSE);
-      st.pulseMat.emissiveIntensity = show ? 0.12 + wave * 0.1 : 0;
     }
   }
 });

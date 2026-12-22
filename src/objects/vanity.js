@@ -126,7 +126,7 @@ export function placeVanity(parent, x, z) {
     frameH: 1.75,
     targetY: 0.9,
     targets: [vanity],
-    badge, badgeY, phase: 1.2, pulseMat: mirrorFrameMat,
+    badge, badgeY, phase: 1.2,
     async arrive() {
       await tween(0.5, (k) => { bulbMats.forEach((m) => { m.emissiveIntensity = 0.7 + k * 1.3; }); });
       burst(new THREE.Vector3(frontX - 0.1, VT_H + 0.6, vanity.position.z), 30);

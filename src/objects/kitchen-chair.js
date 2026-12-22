@@ -7,7 +7,7 @@ import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
 import { addObstacle } from '../nav/nav.js';
 import { legs, sitDown, standUp } from '../girl/girl.js';
-import { makeBadge } from './props.js';
+import { makeBadge, tapArea } from './props.js';
 
 // built facing +z (the back is at -z), turned into place by placeKitchenChair
 const SEAT_Y = 0.42;
@@ -61,13 +61,14 @@ export function placeKitchenChair(parent, x, z, rotY) {
   const badgeY = 1.6;
   badge.position.copy(at(0, -0.05, badgeY));
   parent.add(badge);
+  chair.add(tapArea(0.7, 1.15, 0.7));
   registerStation({
     id: 'kitchen-chair',
     spot,
     face: rotY,
     stay: true,
     targets: [chair],
-    badge, badgeY, phase: 1.1, pulseMat: seatMat,
+    badge, badgeY, phase: 1.1,
     async arrive() {
       await sitDown(at(0, 0.03, SEAT_Y));
       burst(at(0, 0.1, 0.9), 18);

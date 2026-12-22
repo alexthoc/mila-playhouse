@@ -1,5 +1,5 @@
 // The elevator between the floors: a cabin in a shaft at the back, behind glass doors. She can walk past in
-// front of it on both floors. Tap the doors (or the bubble over them) and she steps in, rides up or down
+// front of it on both floors. Tap the doors and she steps in, rides up or down
 // looking out, and steps out again. Mom or Dad (parent.js) rides along beside her.
 import * as THREE from 'three';
 import { tween } from '../core/tween.js';

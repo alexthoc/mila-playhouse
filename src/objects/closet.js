@@ -105,7 +105,7 @@ export function placeCloset(parent, x, z) {
     frameH: 2.05,
     targetY: 0.74,
     targets: [closet],
-    badge, badgeY, phase: 0, pulseMat: doorMat,
+    badge, badgeY, phase: 0,
     async arrive() {
       await tween(0.7, (k) => setDoors(k));
       burst(new THREE.Vector3(frontX + 0.1, 1.2, closet.position.z), 30);

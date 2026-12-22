@@ -1,13 +1,13 @@
-// Taps on the 3D scene: a tap on an object (or its bubble) opens it, a tap on the floor walks there
-// (getting up first if she's sitting somewhere).
+// Taps on the 3D scene: a tap on an object opens it, a tap on its bubble does nothing,
+// a tap on the floor walks there (getting up first if she's sitting somewhere).
 // Drags are left to the orbit controls for turning the room.
 import * as THREE from 'three';
 import { canvas, camera, world, roomView } from '../core/engine.js';
 import { tween } from '../core/tween.js';
 import { game } from '../core/state.js';
-import { stationForTap, openStation, leaveStay } from '../core/stations.js';
+import { stationForTap, tappedBubble, openStation, leaveStay } from '../core/stations.js';
 import { NAV, walkableNear } from '../nav/nav.js';
-import { walkTo } from '../girl/girl.js';
+import { girl, walkTo } from '../girl/girl.js';
 
 // little ring that pops where you tap
 const markerMat = new THREE.MeshBasicMaterial({ color: '#ff74a6', transparent: true, depthWrite: false });
@@ -37,7 +37,10 @@ canvas.addEventListener('pointerup', async (e) => {
   pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
   if (game.state !== 'idle') return;
-  const hits = raycaster.intersectObjects([world], true).filter((h) => h.object !== marker && h.object.visible && !h.object.isLine);
+  if (tappedBubble(raycaster)) return;
+  // taps go through Mila herself, so she's never in the way of the thing behind her
+  const isHer = (o) => { for (; o; o = o.parent) if (o === girl) return true; return false; };
+  const hits = raycaster.intersectObjects([world], true).filter((h) => h.object !== marker && h.object.visible && !h.object.isLine && !h.object.isSprite && !isHer(h.object));
   const st = stationForTap(raycaster, hits);
   if (st) { openStation(st.id); return; }
   if (roomView()) { roomView().tap(raycaster, showMarker); return; }

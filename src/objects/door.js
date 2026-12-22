@@ -1,7 +1,7 @@
 // A door to another room. Tap it: she walks over, the door swings open, and the game fades into
 // the other room, where she appears at that room's door back. Doors stand flat against a wall.
 // A door she has never been through has a small bubble with a picture of the room it leads to
-// (and gently glows). Once she has gone through it (either way), it's just a door.
+// (just to look at). Once she has gone through it (either way), it's just a door.
 import * as THREE from 'three';
 import { mesh, rbox, canvasTex, heartPath, starPath } from '../core/helpers.js';
 import { tween, wait } from '../core/tween.js';
@@ -219,8 +219,6 @@ export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '', 
     plain() {
       const st = stations[id];
       if (st && st.badge) { parent.remove(st.badge); st.badge = null; }
-      if (st) st.pulseMat = null;
-      doorMat.emissiveIntensity = 0;
     },
   });
 
@@ -229,7 +227,7 @@ export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '', 
     spot,
     face: rotY + Math.PI,
     targets: [door],
-    badge, badgeY, phase: 2.1, pulseMat: badge ? doorMat : null,
+    badge, badgeY, phase: 2.1,
     async arrive() {
       markUsed(from, to);
       sfx(doorSound);

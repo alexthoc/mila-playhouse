@@ -11,8 +11,8 @@
 //
 // build(shop) gets: shop.group (0,0,0 is the middle of its floor, 4.6 wide; +z is towards us), and
 //   shop.counter(draw, w, h, dx)  a painted counter (just to look at, she walks past it)
-//   shop.keeper(look, dx)         a shopkeeper behind it (look as in family/person.js): tapping them, or the bubble
-//                                 over their head, is what opens the shop
+//   shop.keeper(look, dx)         a shopkeeper behind it (look as in family/person.js): tapping them is what
+//                                 opens the shop (the bubble over their head is only to look at)
 //   shop.station({ dx, panel, bubble, ... })  where she stands and what opens (see core/stations.js)
 import * as THREE from 'three';
 import { onTick } from '../core/loop.js';

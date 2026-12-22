@@ -242,7 +242,7 @@ export function placeFridge(parent, x, z) {
     frameH: 1.75,
     targetY: 0.9,
     targets: [fridge],
-    badge, badgeY, phase: 0.6, pulseMat: doorMat,
+    badge, badgeY, phase: 0.6,
     async arrive() {
       await tween(0.55, (k) => setDoor(k));
       burst(new THREE.Vector3(frontX + 0.15, 0.9, z), 26);

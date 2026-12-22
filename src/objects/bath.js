@@ -148,7 +148,7 @@ export function placeBath(parent, x, z) {
     stay: true,
     view: { pos: new THREE.Vector3(x + 1.9, 2.5, z + 3.3), target: new THREE.Vector3(x - 0.05, 0.7, z) },
     targets: [bath],
-    badge, badgeY, phase: 1.9, pulseMat: bodyMat,
+    badge, badgeY, phase: 1.9,
     async arrive() {
       // a big hop over the side, turning to lean back by the taps, then sink into the bubbles
       const p0 = girl.position.clone();

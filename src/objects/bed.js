@@ -180,7 +180,7 @@ export function placeBed(parent, x, z) {
     stay: true,
     view: { pos: new THREE.Vector3(x - 1.6, 2.9, z + 2.6), target: new THREE.Vector3(x - 0.1, 0.75, z - 0.35) },
     targets: [bed],
-    badge, badgeY, phase: 2.4, pulseMat: hbMat,
+    badge, badgeY, phase: 2.4,
     async arrive() {
       // turn the blanket back, hop up onto the bed facing the foot, then flop back onto the pillow
       await blendTo(POSES.open, 0.45);
