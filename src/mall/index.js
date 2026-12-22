@@ -4,6 +4,7 @@
 //   paper.js   the flat paper look   street.js    the town and the road
 //   parking.js the parking lot and the car home   stand.js  the "coming soon" stand
 //   building.js  floors, walls, roof, sign   elevator.js  the ride between the floors
+//   parent.js  Mom or Dad, who always comes along
 //   shop.js    how a shop plugs in   shops/       the shops, one folder each
 import * as THREE from 'three';
 import { world } from '../core/engine.js';
@@ -15,6 +16,7 @@ import { buildBuilding } from './building.js';
 import { buildParking } from './parking.js';
 import { buildStand } from './stand.js';
 import { buildElevator } from './elevator.js';
+import { buildParents } from './parent.js';
 import { placeShops } from './shops/index.js';
 
 export { mallView } from './view.js';
@@ -34,6 +36,7 @@ export function buildMall() {
   buildStand(mall);
   buildElevator(mall);
   placeShops(mall);
+  buildParents(mall);
 
   // out of the car, in the parking lot
   arrivalFrom('hall', new THREE.Vector3(PARK_R - 3.4, 0, LANE), 0);

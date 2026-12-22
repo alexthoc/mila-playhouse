@@ -40,6 +40,7 @@ src/objects/             things she can use, one file each: closet.js, vanity.js
 src/pets/                the dogs: dog.js (model + poses), pets.js (what they do all day), index.js (the two dogs)
 src/rooms/<room>/        one folder per room: index.js places everything, shell.js (walls/floor), furniture.js
 src/mall/                the shopping mall, seen flat from the side: view.js (camera, taps), paper.js (flat look), layout.js, elevator.js, parking.js...
+  parent.js              Mom or Dad, who always comes along: walks behind her, rides the elevator, drives home
   stand.js               the "coming soon" stand: the free place downstairs for the next shop
   shop.js                how a shop plugs in: placeShop(mall, slot, shop) and shopPanel()
   shops/<shop>/          one folder per shop: coffee, food, toys, clothes. shops/index.js says which slot each has
