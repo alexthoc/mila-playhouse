@@ -28,7 +28,8 @@ src/core/                shared engine. Change it only in its own small PR (see 
 src/nav/nav.js           walking grid + pathfinding. Furniture calls addObstacle() / addFootprint()
 src/girl/girl.js         her body, face, walk/idle/blink animation, walkTo, turnTo, hop, twirl
 src/customize/           everything about how she looks
-  catalog/               data: clothes.js, hair.js (add new items at the END of a list; `price: n` locks an item behind n coins)
+  catalog/               data: clothes.js, hair.js (add new items at the END of a list; `price: n` locks an item behind n coins;
+                         priced clothes are sold in the mall's clothes shop and only show in the closet once bought)
   shop.js                locked items in the panels: padlock, price, tap twice to buy
   look.js                the saved look (one object, one save key)
   clothes.js, hair.js    the 3D pieces, applyOutfit(), applyHair()
@@ -83,7 +84,7 @@ Rules:
 ## Design rules (from Alex)
 
 - For a 7-year-old: big tap targets, no reading-heavy menus, no instruction or hint text. Pictures over words.
-- Things she can use get a floating icon bubble above them and a glow on the floor (`objects/props.js`), registered with `registerStation()`. They open the shared side panel in their own mode.
+- Things she can use get a floating icon bubble above them and a glow on the floor (`objects/props.js`), registered with `registerStation()`. They open the shared side panel in their own mode. In the mall: bubbles only, no floor glow.
 - Must run smoothly in iPad Safari: low-poly shapes, cached materials (`mat()`), no heavy post-processing.
 
 ## Adding things: quick recipes

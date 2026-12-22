@@ -6,7 +6,7 @@ import { registerStation } from '../core/stations.js';
 import { goToRoom } from '../core/rooms.js';
 import { roomView } from '../core/engine.js';
 import { girl, hop } from '../girl/girl.js';
-import { makeBadge, makeGlow } from '../objects/props.js';
+import { makeBadge } from '../objects/props.js';
 import { buildSUV, drive } from '../objects/car-trip.js';
 import { heartPath } from '../core/helpers.js';
 import { sfx, noise } from '../core/sound.js';
@@ -60,13 +60,11 @@ export function buildParking(mall) {
   });
   badge.position.set(CAR_X, 2.35, 0.3);
   mall.add(badge);
-  const glow = makeGlow(mall, spot.x, spot.z);
-  glow.raycast = () => {}; // the pavement is for walking
   registerStation({
     id: 'mall-car',
     spot, face: Math.PI,
     targets: [car],
-    badge, badgeY: 2.35, phase: 1.7, glow,
+    badge, badgeY: 2.35, phase: 1.7,
     async arrive() {
       // in she gets
       const z = girl.position.z;

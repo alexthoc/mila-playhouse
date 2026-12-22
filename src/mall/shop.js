@@ -18,7 +18,7 @@ import * as THREE from 'three';
 import { onTick } from '../core/loop.js';
 import { registerStation } from '../core/stations.js';
 import { buildPerson } from '../family/person.js';
-import { makeBadge, makeGlow } from '../objects/props.js';
+import { makeBadge } from '../objects/props.js';
 import { ui, registerPanel } from '../ui/panel.js';
 import { shopButton, cancelAsking } from '../customize/shop.js';
 import { paper, paperFloor, box, dot } from './paper.js';
@@ -65,15 +65,13 @@ export function placeShop(mall, slot, def) {
       const badge = makeBadge(bubble);
       badge.position.set(bubbleX, badgeY, 0.2);
       group.add(badge);
-      const glow = makeGlow(group, dx, LANE);
-      glow.raycast = () => {}; // she walks along here: taps on the floor go past it
       registerStation({
         id: `mall-${def.id}`,
         spot: new THREE.Vector3(x + dx, y, LANE),
         face: Math.PI / 2, // towards the counter
         frameH: 2.2, targetY: 0.95,
         targets: [person],
-        badge, badgeY, glow, phase: slot * 1.3,
+        badge, badgeY, phase: slot * 1.3,
         ...more,
       });
     },
@@ -83,14 +81,16 @@ export function placeShop(mall, slot, def) {
 /**
  * A shop's panel: a grid of big pictures, no words. items(): [{ id, name, color, svg, price? }], a price locks
  * an item behind coins (customize/shop.js) under the key `list`:id. onPick(item) runs when she takes one.
- * tryOn(item): optional, runs on the first tap on a locked one.
+ * tryOn(item): optional, runs on the first tap on a locked one. empty: optional picture (svg) for when nothing is left.
  */
-export function shopPanel(id, { title, items, list = id, onPick, tryOn, isWorn = () => false }) {
+export function shopPanel(id, { title, items, list = id, onPick, tryOn, empty = '', isWorn = () => false }) {
   const render = () => {
     const scrolled = ui.grid.scrollTop; // stay where she was in the list
     ui.tabs.innerHTML = '';
     ui.grid.innerHTML = '';
-    items().forEach((item) => {
+    const all = items();
+    if (!all.length) ui.grid.innerHTML = `<div class="soldout">${empty}</div>`;
+    all.forEach((item) => {
       const b = document.createElement('button');
       b.className = 'item' + (isWorn(item) ? ' selected' : '');
       b.dataset.item = item.id;

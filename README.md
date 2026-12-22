@@ -29,7 +29,7 @@ A cosy, low-poly 3D house for Mila (7) to play in on the iPad. She walks from ro
 
 ## Reward coins
 
-Mila earns coins for real chores. They show top right, and she spends them on locked items (they have a padlock and price): tap once to see the buy button, tap again to buy.
+Mila earns coins for real chores. They show top right, and she spends them on locked items (they have a padlock and price): tap once to see the buy button, tap again to buy. Clothes are sold in the mall's clothes shop. Once bought, they are gone from the shop and in her closet at home. The Long Braid is at the dressing table.
 
 | Item | Coins |
 |---|---|
