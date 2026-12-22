@@ -38,6 +38,10 @@ src/customize/           everything about how she looks
 src/objects/             things she can use, one file each: closet.js, vanity.js, props.js (bubble + glow)
 src/pets/                the dogs: dog.js (model + poses), pets.js (what they do all day), index.js (the two dogs)
 src/rooms/<room>/        one folder per room: index.js places everything, shell.js (walls/floor), furniture.js
+src/mall/                the shopping mall, seen flat from the side: view.js (camera, taps), paper.js (flat look), layout.js, elevator.js, parking.js...
+  stand.js               the "coming soon" stand: the free place downstairs for the next shop
+  shop.js                how a shop plugs in: placeShop(mall, slot, shop) and shopPanel()
+  shops/<shop>/          one folder per shop: coffee, food, toys, clothes. shops/index.js says which slot each has
 src/ui/panel.js          the shared side panel. Each feature registers its own mode with registerPanel()
 src/ui/input.js          taps: object/bubble opens it, floor walks there
 index.html               page + all CSS
@@ -58,6 +62,8 @@ Work is split into slices. A thread owns its slice and only edits files in it. R
 | **A room** (one thread per room) | `src/rooms/<room>/**` | kitchen, garden, bathroom |
 | **An object** (one thread per object) | `src/objects/<object>.js` (+ its panel if it has one) | bed, toy box, bookshelf, a pet bowl |
 | **Pets** (one thread) | `src/pets/**` | the two schnauzers, new tricks, a pet bed |
+| **Mall** (one thread) | `src/mall/**` except `src/mall/shops/<shop>/` | street, elevator, look of the building |
+| **A shop** (one thread per shop) | `src/mall/shops/<shop>/**` | new treats, toys, a new shop |
 | **Core** (one change at a time) | `src/core/**`, `src/nav/**`, `src/girl/**`, `src/ui/**`, `src/main.js`, `index.html` | room switching, needs, sound |
 
 Rules:
@@ -85,5 +91,9 @@ Rules:
 **A new piece of clothing:** add an entry at the end of the right list in `customize/catalog/clothes.js`. If it uses a new `style` or `pattern`, draw it in `customize/clothes.js` (3D) and `customize/icons.js` (button picture).
 
 **A new object she can use:** copy `objects/vanity.js` as a model. Build the mesh, give it a `FOOTPRINT`, a bubble icon, and export `placeX(parent, x, z)` that adds it, its footprint, glow and bubble, and calls `registerStation({ id, spot, face, panel, ... })`. If it has a panel, register it with `registerPanel(id, { title, render })`. Then add the `placeX` line to the room.
+
+**A new thing in a shop:** add an entry to the list at the top of `src/mall/shops/<shop>/index.js` (panel picture + 3D model; a `price` locks it behind coins).
+
+**A new shop:** copy `src/mall/shops/coffee/`, paint its wall, floor and sign, and give it a slot in `shops/index.js`. The next one takes the place of the "coming soon" stand (`stand.js`): add that place to `SLOTS` in `layout.js`.
 
 **A new room:** make `src/rooms/<room>/` like the bedroom, with `buildX()` that calls `setRoomBounds()`, builds the shell and furniture, and places objects. Switching between rooms doesn't exist yet: the first room thread adds it as a core PR first.

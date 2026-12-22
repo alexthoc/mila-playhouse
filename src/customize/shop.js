@@ -15,19 +15,21 @@ export const isLocked = (list, item) => !!item.price && !isUnlocked(shopKey(list
  * Dress up a panel button `b` for a catalogue item. Returns true if the item is locked.
  * onPick() runs when she taps an unlocked item, or right after she buys a locked one.
  * redraw() re-renders the panel (to show or hide the buy button).
+ * tryOn(): optional (the mall's clothes shop). The first tap on a locked item shows it on her, enough coins or not.
  */
-export function shopButton(b, list, item, onPick, redraw) {
+export function shopButton(b, list, item, onPick, redraw, tryOn = null) {
   const key = shopKey(list, item);
   if (!isLocked(list, item)) {
     b.addEventListener('click', () => { asking = null; onPick(); });
     return false;
   }
   b.classList.add('locked');
-  if (asking === key) b.classList.add('asking');
+  if (asking === key && coins() >= item.price) b.classList.add('asking');
   b.insertAdjacentHTML('beforeend', `<div class="price">${COIN_SVG}<span>${item.price}</span></div><div class="lock">${LOCK_SVG}</div>`);
   b.addEventListener('click', () => {
+    if (tryOn && asking !== key) { asking = key; tryOn(); redraw(); return; }
     if (coins() < item.price) {
-      asking = null;
+      if (!tryOn) asking = null;
       shakeCoins();
       b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
       return;

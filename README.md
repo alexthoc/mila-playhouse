@@ -15,6 +15,7 @@ A cosy, low-poly 3D house for Mila (7) to play in on the iPad. She walks from ro
 | Kitchen | green | Fridge snacks (cereal, sandwich, steak, nachos), sit on the green chair, wash the dishes at the sink |
 | Bathroom | purple | Take a bath, brush her teeth at the sink |
 | School | brown front door | A car ride to school, sit at her desk with classmates and a teacher, then drive home |
+| Mall | brown front door | A car ride to town, arriving in the parking lot. Hot chocolate and treats, pizza and ice cream, playing with toys, trying on and buying clothes, and an elevator between the floors. Tap the car to drive home |
 
 **Getting around.** Tap the floor and she walks there, finding her way around the furniture. Things she can use have a little picture bubble above them and a glow on the floor. Doors show a bubble only until she has been through them once. Drag to turn the room a little.
 
@@ -67,4 +68,4 @@ How the code is organised, who owns which files and how to add rooms, objects an
 
 ## Ideas for later
 
-Ideas and bugs live in [GitHub issues](https://github.com/alexthoc/mila-playhouse/issues): a shopping mall, nicer sounds, coins from Home Assistant, saving her progress in the cloud so every device matches, and playing together on two iPads.
+Ideas and bugs live in [GitHub issues](https://github.com/alexthoc/mila-playhouse/issues): nicer sounds, coins from Home Assistant, saving her progress in the cloud so every device matches, and playing together on two iPads.

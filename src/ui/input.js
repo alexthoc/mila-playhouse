@@ -2,7 +2,7 @@
 // (getting up first if she's sitting somewhere).
 // Drags are left to the orbit controls for turning the room.
 import * as THREE from 'three';
-import { canvas, camera, world } from '../core/engine.js';
+import { canvas, camera, world, roomView } from '../core/engine.js';
 import { tween } from '../core/tween.js';
 import { game } from '../core/state.js';
 import { stationForTap, openStation, leaveStay } from '../core/stations.js';
@@ -16,7 +16,7 @@ marker.rotation.x = -Math.PI / 2;
 marker.visible = false;
 world.add(marker);
 function showMarker(p) {
-  marker.position.set(p.x, 0.025, p.z);
+  marker.position.set(p.x, p.y + 0.025, p.z);
   marker.visible = true;
   tween(0.7, (k) => { marker.scale.setScalar(0.6 + k * 0.8); markerMat.opacity = 1 - k; }, (t) => t).then(() => { if (markerMat.opacity <= 0.01) marker.visible = false; });
 }
@@ -40,6 +40,7 @@ canvas.addEventListener('pointerup', async (e) => {
   const hits = raycaster.intersectObjects([world], true).filter((h) => h.object !== marker && h.object.visible && !h.object.isLine);
   const st = stationForTap(raycaster, hits);
   if (st) { openStation(st.id); return; }
+  if (roomView()) { roomView().tap(raycaster, showMarker); return; }
   // otherwise walk to where the tap meets the floor
   const p = new THREE.Vector3();
   if (!raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p)) return;

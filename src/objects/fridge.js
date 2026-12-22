@@ -3,17 +3,14 @@
 // bites, then a green smiley floats up over her head. Stands with its back against a wall, facing +x.
 import * as THREE from 'three';
 import { mat, mesh, rbox, canvasTex, heartPath, starPath } from '../core/helpers.js';
-import { camera, controls, flyCamera } from '../core/engine.js';
-import { tween, wait } from '../core/tween.js';
-import { onTick } from '../core/loop.js';
+import { tween } from '../core/tween.js';
 import { burst } from '../core/sparkles.js';
 import { game } from '../core/state.js';
 import { registerStation, closeStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
-import { girl, arms, head, hop } from '../girl/girl.js';
-import { ui, registerPanel, closePanel } from '../ui/panel.js';
-import { makeBadge, makeGlow, floatSmiley } from './props.js';
-import { sfx, noise } from '../core/sound.js';
+import { ui, registerPanel } from '../ui/panel.js';
+import { makeBadge, makeGlow } from './props.js';
+import { enjoy } from './eating.js';
 import { shopButton, cancelAsking } from '../customize/shop.js';
 
 // ---------------------------------------------------------------------------
@@ -213,66 +210,16 @@ function foodModel(id) {
   return g;
 }
 
-// ---------------------------------------------------------------------------
-// Eating: her right arm lifts the food to her mouth (laid over the idle pose each frame)
-// ---------------------------------------------------------------------------
-const eatArm = arms[0]; // her right arm
-let eatAmt = 0; // 0 arm down .. 1 food at her mouth
-const ARM_UP_X = -2.1, ARM_UP_Z = -eatArm.side * 0.45;
-onTick(() => {
-  if (eatAmt <= 0) return;
-  const p = eatArm.pivot.rotation;
-  p.x += (ARM_UP_X - p.x) * eatAmt;
-  p.z += (ARM_UP_Z - p.z) * eatAmt;
-});
-
 let doorOpen = 0;
 const setDoor = (k) => { doorOpen = k; hinge.rotation.y = k * 1.5; insideMat.emissiveIntensity = 0.1 + k * 0.6; };
 const shutDoor = () => (doorOpen > 0 ? tween(0.4, ((from) => (k) => setDoor(from * (1 - k)))(doorOpen)) : Promise.resolve());
-
-// one bite: a soft thump and a few crispy crackles
-function crunch(ctx, out, t) {
-  noise(ctx, out, t, { gain: 0.2, decay: 0.08, filter: { type: 'lowpass', freq: 500 } });
-  for (let i = 0; i < 6; i++) {
-    noise(ctx, out, t + i * 0.035 + Math.random() * 0.02, {
-      gain: 0.32 - i * 0.03, decay: 0.025 + Math.random() * 0.03,
-      filter: { type: 'bandpass', freq: 1800 + Math.random() * 2500, q: 1.5 },
-    });
-  }
-}
 
 let eating = false;
 async function eat(food) {
   if (eating || game.state !== 'panel') return;
   eating = true;
-  closePanel();
   shutDoor();
-  // centre the camera on her again now the panel is gone, with room above her head for the smiley
-  const look = girl.position.clone().add(new THREE.Vector3(0, 1.3, 0));
-  const away = camera.position.clone().sub(controls.target);
-  const dist = Math.max(3.2, away.length() * 1.3);
-  flyCamera(look.clone().addScaledVector(away.normalize(), dist), look, 0.6, false);
-  const bite = foodModel(food.id);
-  bite.position.set(0, -0.42, 0.02);
-  bite.rotation.x = -ARM_UP_X; // upright once the arm is up
-  bite.scale.setScalar(0.01);
-  eatArm.pivot.add(bite);
-  tween(0.25, (k) => bite.scale.setScalar(0.01 + k * 0.99));
-  await tween(0.5, (k) => { eatAmt = k; });
-  const mouth = () => girl.localToWorld(new THREE.Vector3(0, 1.05, 0.3));
-  for (let i = 0; i < 3; i++) {
-    sfx(crunch, { delay: 0.12 });
-    await tween(0.3, (k) => { head.rotation.x = Math.sin(k * Math.PI) * 0.18; });
-    bite.scale.setScalar(1 - (i + 1) / 3.4);
-    burst(mouth(), 6);
-    await wait(0.2);
-  }
-  eatArm.pivot.remove(bite);
-  await tween(0.4, (k) => { eatAmt = 1 - k; });
-  eatAmt = 0;
-  head.rotation.x = 0;
-  hop();
-  await floatSmiley();
+  await enjoy(foodModel(food.id));
   eating = false;
   await closeStation(); // a happy twirl, and the camera goes back to the room
 }
