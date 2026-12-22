@@ -159,7 +159,7 @@ export default {
     for (let y = 0; y < 4; y++) for (let x = 0; x < w / 66; x++) { box(g, c[(x + y * 3) % 4], x * 66, y * 66, 66, 66); dot(g, c[(x + 1 + y * 3) % 4], x * 66 + 62, y * 66 + 33, 9); }
   },
   build(shop) {
-    const counter = shop.counter((g, w, h) => {
+    shop.counter((g, w, h) => {
       const top = 62;
       bear(g, 34, top, 0.72, '#e6b98a'); beachBall(g, 190, top - 20, 20);
       box(g, '#ff5a8f', 0, top, w, 14, 6); box(g, '#9b7bff', 6, top + 12, w - 12, h - top - 12, 4);
@@ -167,6 +167,6 @@ export default {
       for (let i = 0; i < 4; i++) { box(g, cols[i], 16 + i * 50, top + 26, 42, h - top - 42, 8); g.fillStyle = '#ffffff'; starPath(g, 37 + i * 50, top + 26 + (h - top - 42) / 2, 14); }
     }, 2.2, 1.58);
     shop.keeper({ skin: '#f8d2b4', hair: '#e8c15a', hairStyle: 'short', top: '#ffd23f', pants: '#4f78d1', shoes: '#e0533d', scale: 1.04 });
-    shop.station({ panel: 'mall-toys', targets: [counter], bubble(g) { bear(g, 0, 70, 1.75); } });
+    shop.station({ panel: 'mall-toys', bubble(g) { bear(g, 0, 70, 1.75); } });
   },
 };

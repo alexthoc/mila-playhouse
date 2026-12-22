@@ -10,9 +10,10 @@
 // and gets a place with one line in mall/shops/index.js: placeShop(mall, <slot 0-3>, coffee).
 //
 // build(shop) gets: shop.group (0,0,0 is the middle of its floor, 4.6 wide; +z is towards us), and
-//   shop.counter(draw, w, h, dx)  a painted counter to tap
-//   shop.keeper(look, dx)         a shopkeeper behind it (look as in family/person.js)
-//   shop.station({ dx, panel, bubble, targets, ... })  where she stands and what opens (see core/stations.js)
+//   shop.counter(draw, w, h, dx)  a painted counter (just to look at, she walks past it)
+//   shop.keeper(look, dx)         a shopkeeper behind it (look as in family/person.js): tapping them, or the bubble
+//                                 over their head, is what opens the shop
+//   shop.station({ dx, panel, bubble, ... })  where she stands and what opens (see core/stations.js)
 import * as THREE from 'three';
 import { onTick } from '../core/loop.js';
 import { registerStation } from '../core/stations.js';
@@ -22,6 +23,8 @@ import { ui, registerPanel } from '../ui/panel.js';
 import { shopButton, cancelAsking } from '../customize/shop.js';
 import { paper, paperFloor, box, dot } from './paper.js';
 import { BACK, FRONT, LANE, SHOP_W, SHOP_H, SLOTS } from './layout.js';
+
+const COUNTER_TOP = 0.98; // every counter is about this high
 
 export function placeShop(mall, slot, def) {
   const { x, y } = SLOTS[slot];
@@ -44,13 +47,17 @@ export function placeShop(mall, slot, def) {
     def.sign(g);
   });
 
+  // where a tap means the shopkeeper: the part of them you see over the counter
+  const person = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 1.0), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
   def.build({
     group,
-    counter(draw, w, h, dx = 0.85) { return paper(group, w, h, dx, 0, -0.35, draw, { tap: true }); },
+    counter(draw, w, h, dx = 0.85) { return paper(group, w, h, dx, 0, -0.35, draw); },
     keeper(look, dx = 0.95) {
       const { root, update } = buildPerson(look);
       root.position.set(dx, 0, -0.8);
       group.add(root);
+      person.position.set(dx, COUNTER_TOP + 0.5, -0.3);
+      group.add(person);
       onTick((dt, elapsed) => { if (mall.parent) update(dt, elapsed, false); });
       return root;
     },
@@ -65,6 +72,7 @@ export function placeShop(mall, slot, def) {
         spot: new THREE.Vector3(x + dx, y, LANE),
         face: Math.PI / 2, // towards the counter
         frameH: 2.2, targetY: 0.95,
+        targets: [person],
         badge, badgeY, glow, phase: slot * 1.3,
         ...more,
       });

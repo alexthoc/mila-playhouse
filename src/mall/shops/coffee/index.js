@@ -104,7 +104,7 @@ export default {
     for (let y = 0, r = 0; y < h; y += 31, r++) { line(g, '#c4834f', 2.5, 0, y, w, y); for (let x = (r % 2) * 60; x < w; x += 120) line(g, '#c4834f', 2.5, x, y, x, y + 31); }
   },
   build(shop) {
-    const counter = shop.counter((g, w, h) => {
+    shop.counter((g, w, h) => {
       const top = 66;
       // the coffee machine
       box(g, '#d8443c', 10, 8, 62, 58, 9); box(g, '#ffffff', 18, 16, 46, 13, 5); dot(g, '#ffd23f', 27, 22, 4); dot(g, '#6cc49a', 41, 22, 4); dot(g, '#4fb8d8', 55, 22, 4);
@@ -119,7 +119,7 @@ export default {
     }, 2.3, 1.62);
     shop.keeper({ skin: '#f2c09c', hair: '#6b4128', hairStyle: 'bob', top: '#4fae8b', pants: '#4a3f6b', shoes: '#4a3f6b', lashes: true, scale: 1.04 });
     shop.station({
-      panel: 'mall-coffee', targets: [counter],
+      panel: 'mall-coffee',
       bubble(g) { g.scale(2, 2); cup(g, -4, 24, 1.3); steam(g, -3, -13, 0.9); g.strokeStyle = '#e6a5c0'; steamLines(g); },
     });
   },

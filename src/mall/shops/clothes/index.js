@@ -82,7 +82,7 @@ export default {
     dot(g, '#ff9ec4', 155, 170, 95, 56); dot(g, '#ffc2dc', 155, 170, 76, 43); // a round rug where she stands
   },
   build(shop) {
-    const counter = shop.counter((g, w, h) => {
+    shop.counter((g, w, h) => {
       const top = 62;
       // the till and a shopping bag
       box(g, '#4a3f6b', 14, top - 34, 52, 34, 6); box(g, '#8fe0d6', 20, top - 50, 40, 20, 4); [24, 36, 48].forEach((x) => box(g, '#ffe066', x, top - 22, 8, 8, 2));
@@ -93,7 +93,7 @@ export default {
     }, 2.2, 1.58);
     shop.keeper({ skin: '#f6c9a6', hair: '#1d1a1c', hairStyle: 'long', top: '#ff74a6', dress: true, skirt: '#7b4dff', shoes: '#ffd23f', lashes: true, scale: 1.02 });
     shop.station({
-      panel: 'mall-clothes', targets: [counter], frameH: 2.0, targetY: 0.85, leave: backToOwn,
+      panel: 'mall-clothes', frameH: 2.0, targetY: 0.85, leave: backToOwn,
       bubble(g) { dress(g, 0, -82, '#ff74a6', '#ffd23f', 1.45); },
     });
   },

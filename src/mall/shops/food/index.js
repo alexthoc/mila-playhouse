@@ -93,7 +93,7 @@ export default {
     for (let y = 0; y < 5; y++) for (let x = 0; x < w / 50; x++) box(g, (x + y) % 2 ? '#ffd9a0' : '#fff6e2', x * 50, y * 50, 50, 50);
   },
   build(shop) {
-    const counter = shop.counter((g, w, h) => {
+    shop.counter((g, w, h) => {
       const top = 56;
       // a whole pizza on a stand, and ketchup and mustard
       box(g, '#c9ced6', 46, top - 12, 8, 12); dot(g, '#d9903f', 50, top - 15, 44, 9); dot(g, '#ffd23f', 50, top - 17, 38, 7); [28, 48, 70].forEach((x) => dot(g, '#e0533d', x, top - 17, 6, 3));
@@ -112,7 +112,7 @@ export default {
     hat.position.y = 1.76;
     cook.add(hat);
     shop.station({
-      panel: 'mall-food', targets: [counter], badgeY: 2.38,
+      panel: 'mall-food', badgeY: 2.38,
       bubble(g) { pizzaSlice(g, 0, 4, 1.55); },
     });
   },
