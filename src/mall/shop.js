@@ -75,9 +75,11 @@ export function placeShop(mall, slot, def) {
 /**
  * A shop's panel: a grid of big pictures, no words. items(): [{ id, name, color, svg, price? }], a price locks
  * an item behind coins (customize/shop.js) under the key `list`:id. onPick(item) runs when she takes one.
+ * tryOn(item): optional, runs on the first tap on a locked one.
  */
-export function shopPanel(id, { title, items, list = id, onPick, isWorn = () => false }) {
+export function shopPanel(id, { title, items, list = id, onPick, tryOn, isWorn = () => false }) {
   const render = () => {
+    const scrolled = ui.grid.scrollTop; // stay where she was in the list
     ui.tabs.innerHTML = '';
     ui.grid.innerHTML = '';
     items().forEach((item) => {
@@ -87,10 +89,11 @@ export function shopPanel(id, { title, items, list = id, onPick, isWorn = () => 
       b.setAttribute('aria-label', item.name);
       b.style.setProperty('--c', item.color);
       b.innerHTML = `<div class="art">${item.svg}</div><div class="tick">✓</div>`;
-      shopButton(b, item.list || list, item, () => onPick(item), render);
+      shopButton(b, item.list || list, item, () => onPick(item), render, tryOn && (() => tryOn(item)));
       ui.grid.appendChild(b);
     });
+    ui.grid.scrollTop = scrolled;
   };
-  registerPanel(id, { title, className: id, onOpen: cancelAsking, render });
+  registerPanel(id, { title, className: id, onOpen() { cancelAsking(); ui.grid.innerHTML = ''; }, render });
   return render;
 }

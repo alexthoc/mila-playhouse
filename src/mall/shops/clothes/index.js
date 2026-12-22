@@ -1,10 +1,13 @@
-// The clothes shop: everything in the closet that costs coins. She buys it here (the same locks and prices
-// as at home, so it is in her closet too) and puts it on straight away.
+// The clothes shop: everything in the closet that costs coins, to try on. She can buy it here too (the same
+// locks and prices as at home), and then it is in her closet.
+import * as THREE from 'three';
 import { OUTFITS } from '../../../customize/catalog/clothes.js';
-import { choose } from '../../../customize/panels/closet.js';
+import { applyOutfit } from '../../../customize/clothes.js';
 import { look } from '../../../customize/look.js';
 import { svgFor } from '../../../customize/icons.js';
 import { heartPath } from '../../../core/helpers.js';
+import { burst } from '../../../core/sparkles.js';
+import { girl, hop } from '../../../girl/girl.js';
 import { box, dot, line, poly } from '../../paper.js';
 import { shopPanel } from '../../shop.js';
 
@@ -14,13 +17,29 @@ const items = () => Object.entries(KINDS).flatMap(([list, [kind]]) => OUTFITS[li
   .filter((item) => item.price));
 const isWorn = ({ list, index }) => look[KINDS[list][1]] === index && (look.dress < 0 || list === 'dresses' || list === 'shoes');
 
+// Trying on: she wears it only while the shop is open. It is never saved, and when she's done she is back in
+// her own clothes. What she buys waits for her in the closet at home.
+const WEAR = ['shirt', 'pants', 'dress', 'shoes'];
+let own = null; // what she came in wearing
+function tryOn({ list, index }) {
+  if (!own) own = Object.fromEntries(WEAR.map((k) => [k, look[k]]));
+  look[KINDS[list][1]] = index;
+  if (list === 'shirts' || list === 'pants') look.dress = -1;
+  applyOutfit();
+  burst(girl.position.clone().add(new THREE.Vector3(0, 0.05, 0)), 16);
+  hop();
+}
+function backToOwn() {
+  if (!own) return;
+  Object.assign(look, own);
+  own = null;
+  applyOutfit();
+}
+
 const render = shopPanel('mall-clothes', {
   title: 'So pretty!',
-  items, isWorn,
-  onPick(item) {
-    choose(item.list, item.index); // puts it on and saves it (and draws the closet's grid...)
-    render();                      // ...so draw ours again
-  },
+  items, isWorn, tryOn,
+  onPick(item) { tryOn(item); render(); },
 });
 
 function hanger(g, x, y) {
@@ -74,7 +93,7 @@ export default {
     }, 2.2, 1.58);
     shop.keeper({ skin: '#f6c9a6', hair: '#1d1a1c', hairStyle: 'long', top: '#ff74a6', dress: true, skirt: '#7b4dff', shoes: '#ffd23f', lashes: true, scale: 1.02 });
     shop.station({
-      panel: 'mall-clothes', targets: [counter], frameH: 2.0, targetY: 0.85,
+      panel: 'mall-clothes', targets: [counter], frameH: 2.0, targetY: 0.85, leave: backToOwn,
       bubble(g) { dress(g, 0, -82, '#ff74a6', '#ffd23f', 1.45); },
     });
   },
