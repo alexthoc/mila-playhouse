@@ -1,4 +1,5 @@
 // Locked clothes and hairstyles: a catalogue entry with a `price` (in coins) starts locked.
+// Locked clothes are sold in the mall's clothes shop (mall/shops/clothes/); the closet leaves them out until then.
 // In a panel, a locked item shows a padlock and its price. The first tap makes the price a big green "buy"
 // button on the item; tapping it again spends the coins, unlocks it for good and puts it on. Without enough
 // coins the item and the coin counter give a little shake. No words needed.
