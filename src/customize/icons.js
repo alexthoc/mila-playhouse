@@ -115,6 +115,10 @@ export function hairSvg(styleId, color, ribbon = '#ff74a6') {
     const plaits = [0, 1, 2, 3, 4, 5, 6].map((k) => `<ellipse cx="${72 + (k % 2 ? 3 : -3) + k * 0.6}" cy="${62 + k * 5.2}" rx="${6.5 - k * 0.45}" ry="4.4" transform="rotate(${k % 2 ? 25 : -25} ${72 + (k % 2 ? 3 : -3) + k * 0.6} ${62 + k * 5.2})" fill="${color}" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>`).join('');
     extra = plaits + (ribbon ? `<g fill="${pink}"><ellipse cx="70" cy="96" rx="5" ry="3.5"/><ellipse cx="80" cy="96" rx="5" ry="3.5"/><circle cx="75" cy="96" r="2.6"/></g>` : `<rect x="71" y="94" width="8" height="4" rx="2" fill="${color}" stroke="rgba(0,0,0,0.25)"/>`) + `<path d="M73 98 L71 100 M75 98 L75 100 M77 98 L79 100" stroke="${color}" stroke-width="2"/>`;
   }
+  if (styleId === 'bun') {
+    back = `<circle cx="50" cy="16" r="13" fill="${color}"/><path d="M39 19 Q50 27 61 17 M40 11 Q51 19 59 9 M46 6 Q51 10 55 6" stroke="rgba(0,0,0,0.2)" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    extra = bow(50, 28);
+  }
   return `<svg viewBox="0 0 100 100">${back}
     <rect x="44" y="70" width="12" height="12" fill="${skin}"/>
     <path d="M28 96 Q30 80 50 80 Q70 80 72 96 Z" fill="#ffb3d1"/>

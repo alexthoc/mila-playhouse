@@ -5,6 +5,7 @@ import { mat, mesh, rbox, canvasTex, heartPath, starPath } from '../core/helpers
 import { body, head, arms, legs, torso, torsoTopCap, SKIN } from '../girl/girl.js';
 import { OUTFITS } from './catalog/clothes.js';
 import { look } from './look.js';
+import { tuckBun } from './hair.js';
 
 // shirt sleeves and dress puffs
 arms.forEach((a) => {
@@ -444,6 +445,7 @@ export function applyOutfit() {
   Object.entries(skirts).forEach(([i, g]) => { g.visible = wearingDress && Number(i) === d; });
   tiara.visible = wearingDress && OUTFITS.dresses[d].style === 'gown';
   elfHat.visible = wearingDress ? OUTFITS.dresses[d].style === 'elf' : OUTFITS.shirts[look.shirt].pattern === 'elf';
+  tuckBun(elfHat.visible);
   const p = OUTFITS.pants[look.pants];
   Object.entries(pantsSkirts).forEach(([i, g]) => { g.visible = !wearingDress && Number(i) === look.pants; });
   hips.visible = !wearingDress;
