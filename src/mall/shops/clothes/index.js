@@ -1,9 +1,10 @@
-// The clothes shop: everything in the closet that costs coins, to try on. This is the only place to buy it,
-// and once bought it is in her closet at home.
+// The clothes shop: the clothes that cost coins, to try on. This is the only place to buy them, and once
+// bought they are gone from the shop and in her closet at home.
 import * as THREE from 'three';
 import { OUTFITS } from '../../../customize/catalog/clothes.js';
 import { applyOutfit } from '../../../customize/clothes.js';
 import { look } from '../../../customize/look.js';
+import { isLocked } from '../../../customize/shop.js';
 import { svgFor } from '../../../customize/icons.js';
 import { heartPath } from '../../../core/helpers.js';
 import { burst } from '../../../core/sparkles.js';
@@ -14,7 +15,7 @@ import { shopPanel } from '../../shop.js';
 const KINDS = { dresses: ['dress', 'dress'], shirts: ['shirt', 'shirt'], pants: ['pants', 'pants'], shoes: ['shoe', 'shoes'] }; // list: [picture, field in look]
 const items = () => Object.entries(KINDS).flatMap(([list, [kind]]) => OUTFITS[list]
   .map((item, i) => ({ ...item, list, index: i, svg: svgFor(kind, { ...item, rumi: false }) }))
-  .filter((item) => item.price));
+  .filter((item) => isLocked(item.list, item)));
 const isWorn = ({ list, index }) => look[KINDS[list][1]] === index && (look.dress < 0 || list === 'dresses' || list === 'shoes');
 
 // Trying on: she wears it only while the shop is open. It is never saved, and when she's done she is back in
@@ -36,9 +37,14 @@ function backToOwn() {
   applyOutfit();
 }
 
+// everything bought: an empty rail with a heart
+const SOLD_OUT = `<svg viewBox="0 0 200 150"><g fill="none" stroke="#b9a6d3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M20 142V22H180V142"/>${[60, 100, 140].map((x) => `<path stroke-width="4" d="M${x} 22v12l-16 12h32l-16-12"/>`).join('')}</g>
+  <path fill="#ff74a6" d="M100 128C70 106 66 94 66 84a17 17 0 0 1 34-5a17 17 0 0 1 34 5c0 10-4 22-34 44z"/></svg>`;
+
 const render = shopPanel('mall-clothes', {
   title: 'So pretty!',
-  items, isWorn, tryOn,
+  items, isWorn, tryOn, empty: SOLD_OUT,
   onPick(item) { tryOn(item); render(); },
 });
 

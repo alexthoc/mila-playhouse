@@ -81,14 +81,16 @@ export function placeShop(mall, slot, def) {
 /**
  * A shop's panel: a grid of big pictures, no words. items(): [{ id, name, color, svg, price? }], a price locks
  * an item behind coins (customize/shop.js) under the key `list`:id. onPick(item) runs when she takes one.
- * tryOn(item): optional, runs on the first tap on a locked one.
+ * tryOn(item): optional, runs on the first tap on a locked one. empty: optional picture (svg) for when nothing is left.
  */
-export function shopPanel(id, { title, items, list = id, onPick, tryOn, isWorn = () => false }) {
+export function shopPanel(id, { title, items, list = id, onPick, tryOn, empty = '', isWorn = () => false }) {
   const render = () => {
     const scrolled = ui.grid.scrollTop; // stay where she was in the list
     ui.tabs.innerHTML = '';
     ui.grid.innerHTML = '';
-    items().forEach((item) => {
+    const all = items();
+    if (!all.length) ui.grid.innerHTML = `<div class="soldout">${empty}</div>`;
+    all.forEach((item) => {
       const b = document.createElement('button');
       b.className = 'item' + (isWorn(item) ? ' selected' : '');
       b.dataset.item = item.id;
