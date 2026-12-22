@@ -1,5 +1,5 @@
-// The clothes shop: everything in the closet that costs coins, to try on. She can buy it here too (the same
-// locks and prices as at home), and then it is in her closet.
+// The clothes shop: everything in the closet that costs coins, to try on. This is the only place to buy it,
+// and once bought it is in her closet at home.
 import * as THREE from 'three';
 import { OUTFITS } from '../../../customize/catalog/clothes.js';
 import { applyOutfit } from '../../../customize/clothes.js';

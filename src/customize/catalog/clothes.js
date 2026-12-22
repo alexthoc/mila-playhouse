@@ -1,6 +1,6 @@
 // Everything she can wear from the closet. Add new items at the END of a list: saved outfits remember items by position.
 // `rumi: true` shows the Rumi girl picture on its button instead of the item.
-// An item with a `price` is locked until Mila buys it with coins (customize/shop.js).
+// An item with a `price` is locked until Mila buys it with coins in the mall's clothes shop. After that it's in her closet.
 // Each item's 'style' / 'pattern' must be one that customize/clothes.js (3D) and customize/icons.js (panel picture) know how to draw.
 
 export const OUTFITS = {
