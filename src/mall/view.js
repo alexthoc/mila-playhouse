@@ -9,7 +9,7 @@ import { game } from '../core/state.js';
 import { girl, walkTo, isWalking, setFloor } from '../girl/girl.js';
 import { stations, openStation } from '../core/stations.js';
 import { HALF, LANE, LIFT, RIGHT, UP, isUpstairs } from './layout.js';
-import { ride, resetElevator } from './elevator.js';
+import { ride, resetElevator, tappedElevator } from './elevator.js';
 
 const SEE_H = 5.7;   // how much the camera sees, in units high...
 const SEE_W = 5.4;   // ...and at least this much wide (iPad held upright)
@@ -34,7 +34,7 @@ function cameraFor(target) {
 
 /** Walk to a spot, by elevator if it's on the other floor. Resolves false if another tap changed her mind. */
 async function travel(spot) {
-  if (isUpstairs(spot.x) !== isUpstairs(girl.position.x)) {
+  if (isUpstairs(spot.y) !== isUpstairs(girl.position.y)) {
     if (!(await walkTo(stations['mall-elevator'].spot))) return false;
     await ride();
   }
@@ -53,14 +53,16 @@ export const mallView = {
   },
   travel,
   async tap(raycaster, showMarker) {
+    // the elevator's doors, also when she's standing in front of them
+    if (tappedElevator(raycaster)) { openStation('mall-elevator'); return; }
     const p = raycaster.ray.intersectPlane(laneFront, new THREE.Vector3());
     if (!p) return;
-    if (p.x > LIFT.x0 && p.x < LIFT.x1) { openStation('mall-elevator'); return; }
-    const up = isUpstairs(p.x);
-    const dest = new THREE.Vector3(THREE.MathUtils.clamp(p.x, -HALF + 0.6, RIGHT - 0.5), 0, LANE);
-    dest.x = up ? Math.max(dest.x, LIFT.x1 + 0.35) : Math.min(dest.x, LIFT.x0 - 0.35);
-    showMarker(dest.clone().setY(up ? UP : 0));
-    if (up === isUpstairs(girl.position.x)) { walkTo(dest); return; }
+    const wasUp = isUpstairs(girl.position.y);
+    // the edge of the floor she's on counts as that floor
+    const up = p.y > UP + (wasUp ? -0.7 : 0.05) && (wasUp || p.x > LIFT.x0);
+    const dest = new THREE.Vector3(THREE.MathUtils.clamp(p.x, up ? LIFT.x0 + 0.5 : -HALF + 0.6, RIGHT - 0.5), up ? UP : 0, LANE);
+    showMarker(dest);
+    if (up === wasUp) { walkTo(dest); return; }
     game.state = 'busy'; // no changing her mind halfway up
     await travel(dest);
     game.state = 'idle';

@@ -38,7 +38,8 @@ src/customize/           everything about how she looks
 src/objects/             things she can use, one file each: closet.js, vanity.js, props.js (bubble + glow)
 src/pets/                the dogs: dog.js (model + poses), pets.js (what they do all day), index.js (the two dogs)
 src/rooms/<room>/        one folder per room: index.js places everything, shell.js (walls/floor), furniture.js
-src/mall/                the shopping mall, seen flat from the side: view.js (camera, taps), paper.js (flat look), layout.js, elevator.js...
+src/mall/                the shopping mall, seen flat from the side: view.js (camera, taps), paper.js (flat look), layout.js, elevator.js, parking.js...
+  stand.js               the "coming soon" stand: the free place downstairs for the next shop
   shop.js                how a shop plugs in: placeShop(mall, slot, shop) and shopPanel()
   shops/<shop>/          one folder per shop: coffee, food, toys, clothes. shops/index.js says which slot each has
 src/ui/panel.js          the shared side panel. Each feature registers its own mode with registerPanel()
@@ -93,6 +94,6 @@ Rules:
 
 **A new thing in a shop:** add an entry to the list at the top of `src/mall/shops/<shop>/index.js` (panel picture + 3D model; a `price` locks it behind coins).
 
-**A new shop:** copy `src/mall/shops/coffee/`, paint its wall, floor and sign, and give it a slot in `shops/index.js` (more than four needs a wider `layout.js`).
+**A new shop:** copy `src/mall/shops/coffee/`, paint its wall, floor and sign, and give it a slot in `shops/index.js`. The next one takes the place of the "coming soon" stand (`stand.js`): add that place to `SLOTS` in `layout.js`.
 
 **A new room:** make `src/rooms/<room>/` like the bedroom, with `buildX()` that calls `setRoomBounds()`, builds the shell and furniture, and places objects. Switching between rooms doesn't exist yet: the first room thread adds it as a core PR first.
