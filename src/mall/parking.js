@@ -10,6 +10,7 @@ import { makeBadge } from '../objects/props.js';
 import { buildSUV, drive } from '../objects/car-trip.js';
 import { heartPath } from '../core/helpers.js';
 import { sfx, noise } from '../core/sound.js';
+import { parentTo, parentStep, parentHide } from './parent.js';
 import { paper, paperFloor, box, dot, line, poly } from './paper.js';
 import { BACK, FRONT, LANE, LEFT, PARK_R, SHOP_H, CAR_X } from './layout.js';
 
@@ -71,6 +72,11 @@ export function buildParking(mall) {
       hop();
       await tween(0.45, (k) => { girl.position.z = z - 0.75 * k; });
       girl.visible = false;
+      sfx(carDoor);
+      // then Mom or Dad, at the wheel
+      await parentTo(CAR_X - 0.6);
+      await parentStep(CAR_X - 0.6, -0.25, Math.PI, 0.45);
+      parentHide();
       sfx(carDoor);
       await tween(0.5, (k) => { car.position.y = Math.sin(k * Math.PI * 2) * 0.025; });
       const view = roomView();

@@ -21,7 +21,7 @@ A cosy, low-poly 3D house for Mila (7) to play in on the iPad. She walks from ro
 
 **Dressing up.** The closet has tops, pants, dresses and shoes in a picture grid. A dress replaces the top and pants. The dressing table has 5 hairstyles, 3 hair colours and 5 ribbon colours (or no ribbon). Her look is remembered on the device.
 
-**Family and pets.** Mom and Dad come and go through the front door and spend time in the rooms. The two schnauzers, Snowy (black) and Chippie (salt and pepper), wander the house every few minutes. Tap one to pet it.
+**Family and pets.** Mom and Dad come and go through the front door and spend time in the rooms. One of them always comes along when she goes to the mall, on both floors, and is home again when she is. The two schnauzers, Snowy (black) and Chippie (salt and pepper), wander the house every few minutes. Tap one to pet it.
 
 **Mood.** Her face and a bar top left show how happy she is. Every activity ends with a floating green smiley and a tinkle, which cheers her up. Her mood drifts down slowly while she plays.
 

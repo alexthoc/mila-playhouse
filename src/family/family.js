@@ -7,6 +7,7 @@
 // Rooms let them in with placeFamily(room, id) (one line in the room's index.js, id as in
 // registerRoom). Like the dogs, they only walk around in the room that's on screen; anywhere else
 // they move straight to where they're going and are found settled there when Mila comes in.
+// When Mila goes to the mall one of them comes along (mall/parent.js) and isn't home until she's back.
 import * as THREE from 'three';
 import { onTick } from '../core/loop.js';
 import { angleLerp } from '../core/tween.js';
@@ -31,6 +32,7 @@ const people = [];
 const clock = { speed: 1 }; // tests can speed time up
 let decideIn = DECIDE_EVERY;
 let lastChoice = null;
+let outWithMila = null; // who is at the mall with her
 
 function onScreen(group) {
   let o = group;
@@ -80,10 +82,28 @@ function attach(p) {
 function decide(choice = pick(['both', 'mom', 'dad', 'none'])) {
   lastChoice = choice;
   people.forEach((p) => {
-    const want = choice === 'both' || choice === p.id;
+    const want = p.id !== outWithMila && (choice === 'both' || choice === p.id);
     if (want !== p.wantHome && p.rest) p.rest.t = Math.min(p.rest.t, rand(2, 20)); // set off soon, not both at once
     p.wantHome = want;
   });
+}
+
+/** Mila goes to the mall: who comes along? Someone who's home if there is anyone. Returns their id (one of ids). */
+export function takeParent(ids) {
+  const home = people.filter((p) => p.wantHome).map((p) => p.id);
+  outWithMila = pick(home.length ? home : ids);
+  const p = people.find((o) => o.id === outWithMila);
+  if (p) { p.wantHome = false; if (p.rest) p.rest.t = 0; }
+  return outWithMila;
+}
+/** Back from the mall: they came in with her and are in the hall. */
+export function parentBack() {
+  const p = people.find((o) => o.id === outWithMila);
+  outWithMila = null;
+  if (!p) return;
+  decideIn = DECIDE_EVERY; // home for a while first
+  p.wantHome = true;
+  if (p.where === OUT) { p.where = HUB; attach(p); p.needsSpot = true; }
 }
 
 // ---------------------------------------------------------------------------

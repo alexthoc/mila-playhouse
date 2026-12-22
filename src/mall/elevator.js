@@ -1,12 +1,13 @@
 // The elevator between the floors: a cabin in a shaft at the back, behind glass doors. She can walk past in
 // front of it on both floors. Tap the doors (or the bubble over them) and she steps in, rides up or down
-// looking out, and steps out again.
+// looking out, and steps out again. Mom or Dad (parent.js) rides along beside her.
 import * as THREE from 'three';
 import { tween } from '../core/tween.js';
 import { registerStation, stations } from '../core/stations.js';
 import { girl, turnTo } from '../girl/girl.js';
 import { makeBadge } from '../objects/props.js';
 import { sfx, tone, noise } from '../core/sound.js';
+import { parentSide, parentTo, parentStep, parentHeight, parentFree } from './parent.js';
 import { flat, paper, paperFloor, block, box, line, poly } from './paper.js';
 import { BACK, FRONT, LANE, LIFT, UP, isUpstairs } from './layout.js';
 
@@ -14,6 +15,7 @@ const RIDE_SECONDS = 2.4;
 const W = LIFT.x1 - LIFT.x0;
 const DOOR_W = 1.3, DOOR_H = 2.1; // also how big the place to tap is
 const INSIDE = (BACK + LIFT.front) / 2; // where she stands in the cabin (z)
+const BESIDE = 0.31; // she and her parent each stand this far from the middle of the cabin
 const cabin = new THREE.Group();
 const floors = []; // downstairs, upstairs: { doors: [left, right], lamp, pad }
 
@@ -39,26 +41,34 @@ function setDoors(f, k) { // 0 shut .. 1 open
 }
 const openDoors = (f) => { sfx(swish); return tween(0.35, (k) => setDoors(f, k)); };
 const shutDoors = (f) => { sfx(swish); return tween(0.35, (k) => setDoors(f, 1 - k)); };
-const step = async (z) => { const z0 = girl.position.z; await tween(0.6, (k) => { girl.position.z = z0 + (z - z0) * k; }); };
+const step = async (x, z) => {
+  const x0 = girl.position.x, z0 = girl.position.z;
+  await tween(0.6, (k) => { girl.position.x = x0 + (x - x0) * k; girl.position.z = z0 + (z - z0) * k; });
+};
 
 /** From in front of the elevator on this floor to in front of it on the other floor. */
 export async function ride() {
   const up = !isUpstairs(girl.position.y);
   const from = up ? 0 : UP, to = up ? UP : 0;
   const here = floors[up ? 0 : 1], there = floors[up ? 1 : 0];
-  await Promise.all([turnTo(Math.PI, 0.3), openDoors(here)]);
-  await step(INSIDE);
-  await Promise.all([turnTo(0, 0.35), shutDoors(here)]);
+  const side = parentSide(LIFT.x); // they get in on the side they're on, she takes the other
+  const herX = LIFT.x - side * BESIDE, theirX = LIFT.x + side * BESIDE;
+  await Promise.all([turnTo(Math.PI, 0.3), openDoors(here), parentTo(LIFT.x + side * 0.7)]);
+  await Promise.all([step(herX, INSIDE + 0.12), parentStep(theirX, INSIDE - 0.14, Math.PI)]);
+  await Promise.all([turnTo(0, 0.35), parentStep(theirX, INSIDE - 0.14, 0, 0.35), shutDoors(here)]);
   sfx(hum);
   await tween(RIDE_SECONDS, (k) => {
     cabin.position.y = from + (to - from) * k;
     girl.position.y = cabin.position.y;
+    parentHeight(cabin.position.y);
   });
   girl.position.y = to;
+  parentHeight(to);
   light(up);
   sfx(ding);
   await openDoors(there);
-  await step(LANE);
+  await Promise.all([step(herX, LANE), parentStep(LIFT.x + side * 0.5, LANE - 0.2, 0)]);
+  parentFree();
   shutDoors(there);
 }
 

@@ -9,6 +9,7 @@ import { game } from '../core/state.js';
 import { girl, walkTo, isWalking, setFloor } from '../girl/girl.js';
 import { stations, openStation } from '../core/stations.js';
 import { HALF, LANE, LIFT, RIGHT, UP, isUpstairs } from './layout.js';
+import { parentArrives } from './parent.js';
 import { ride, resetElevator, tappedElevator } from './elevator.js';
 
 const SEE_H = 5.7;   // how much the camera sees, in units high...
@@ -49,6 +50,7 @@ export const mallView = {
   enter() {
     this.held = false;
     resetElevator();
+    parentArrives();
     at.copy(findGoal());
   },
   travel,
