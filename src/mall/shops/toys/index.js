@@ -1,4 +1,6 @@
 // The toy shop: pick a teddy, a ball, a robot or a windmill and she plays with it right there.
+// The Rumi Sword costs coins: she buys it here once and walks out carrying it. From then on it is gone from the
+// shop and in the toy box in her bedroom (objects/toy-box.js).
 import * as THREE from 'three';
 import { mat, mesh, rbox, starPath } from '../../../core/helpers.js';
 import { tween, wait } from '../../../core/tween.js';
@@ -10,6 +12,9 @@ import { girl, body, arms, hop } from '../../../girl/girl.js';
 import { closePanel } from '../../../ui/panel.js';
 import { floatSmiley } from '../../../objects/props.js';
 import { frameHer } from '../../../objects/eating.js';
+import { RUMI_SWORD } from '../../../objects/rumi-sword.js';
+import { carry } from '../../../objects/carry.js';
+import { isLocked } from '../../../customize/shop.js';
 import { sfx, tone, noise } from '../../../core/sound.js';
 import { box, dot, poly } from '../../paper.js';
 import { shopPanel } from '../../shop.js';
@@ -42,6 +47,7 @@ const TOYS = [
     play(toy, k) { toy.userData.spin.rotation.z = -k * Math.PI * 6; },
     svg: `<svg viewBox="0 0 100 100"><rect x="47" y="40" width="6" height="58" rx="3" fill="#a8643c"/><path d="M50 40 L50 6 Q74 10 50 40Z" fill="#ff74a6"/><path d="M50 40 L84 40 Q80 64 50 40Z" fill="#ffd23f"/><path d="M50 40 L50 74 Q26 70 50 40Z" fill="#4fb8d8"/><path d="M50 40 L16 40 Q20 16 50 40Z" fill="#9b7bff"/><circle cx="50" cy="40" r="6" fill="#fff"/></svg>`,
   },
+  RUMI_SWORD,
 ];
 
 const HOLD_Y = 0.68;
@@ -120,7 +126,25 @@ async function playWith(t) {
   playing = false;
   await closeStation();
 }
-shopPanel('mall-toys', { title: 'Play time!', items: () => TOYS, onPick: playWith });
+// just bought: it goes straight into her hand, and she keeps it
+async function takeHome(t) {
+  if (playing || game.state !== 'panel') return;
+  playing = true;
+  closePanel();
+  frameHer();
+  carry(t.id);
+  await wait(0.4);
+  burst(girl.localToWorld(new THREE.Vector3(-0.3, 0.8, 0.3)), 24);
+  hop();
+  await floatSmiley();
+  playing = false;
+  await closeStation();
+}
+shopPanel('mall-toys', {
+  title: 'Play time!',
+  items: () => TOYS.filter((t) => !t.price || isLocked(t.list, t)), // bought: it's at home now
+  onPick: (t) => (t.price ? takeHome(t) : playWith(t)),
+});
 
 function bear(g, x, y, s, c = '#c98a4e') {
   g.save(); g.translate(x, y); g.scale(s, s);

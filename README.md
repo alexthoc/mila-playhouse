@@ -10,7 +10,7 @@ A cosy, low-poly 3D house for Mila (7) to play in on the iPad. She walks from ro
 
 | Room | Door in the hall | What she can do there |
 |---|---|---|
-| Bedroom | pink, "MILA" | Closet (clothes), dressing table (hair and ribbons), bed (sleep, with a gentle snore), curtains (close them for bedtime) |
+| Bedroom | pink, "MILA" | Closet (clothes), dressing table (hair and ribbons), bed (sleep, with a gentle snore), curtains (close them for bedtime), toy box (pick a toy to carry in her right hand, or nothing) |
 | Living room | yellow | Sit on the couch and watch TV, tap the Christmas tree for carols and flashing lights |
 | Kitchen | green | Fridge snacks (cereal, sandwich, steak, and nachos once bought at the mall), sit on the green chair, wash the dishes at the sink |
 | Bathroom | purple | Take a bath, brush her teeth at the sink |
@@ -35,7 +35,7 @@ Mila earns coins for real chores. They show top right, and she spends them on lo
 |---|---|
 | Nachos (the mall's pizza place, then in the fridge) | 1 |
 | Pop Star Top, Heart Leggings, Rumi Shorts, Rumi Boots | 2 |
-| Rumi Jacket, Pop Star Dress | 3 |
+| Rumi Jacket, Pop Star Dress, Rumi Sword (the mall's toy shop, then in the toy box) | 3 |
 | Ice Princess Dress, Long Braid | 4 |
 
 **Giving coins:** raise the number in [`coins-earned.js`](coins-earned.js) on `main` (only ever add to it). The game shows earned minus what she has spent on her iPad. For testing on the PC, an untracked `coins-local.js` with `window.MILA_COINS_LOCAL = 999;` overrides the number locally and is never published.

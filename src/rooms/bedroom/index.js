@@ -8,6 +8,7 @@ import { placeVanity } from '../../objects/vanity.js';
 import { placeBed } from '../../objects/bed.js';
 import { placeDoor } from '../../objects/door.js';
 import { placeCurtains } from '../../objects/curtains.js';
+import { placeToyBox } from '../../objects/toy-box.js';
 import { placePets } from '../../pets/index.js';
 import { ROOM, buildShell } from './shell.js';
 import { buildFurniture } from './furniture.js';
@@ -25,6 +26,7 @@ export function buildBedroom() {
   placeBed(room, 1.85, -1.82);
   placeDoor(room, -ROOM, 1.6, Math.PI / 2, 'hall', '#ffb3d1');
   placeCurtains(room, -0.85, -ROOM);
+  placeToyBox(room, -0.85, -2.6);
 
   // the dogs can come in here
   placePets(room, 'bedroom');

@@ -37,6 +37,7 @@ src/customize/           everything about how she looks
   panels/                one panel per kind: closet.js, hair.js
   index.js               one import line per customisation kind
 src/objects/             things she can use, one file each: closet.js, vanity.js, props.js (bubble + glow)
+  carry.js               the toy in her right hand (picked at toy-box.js): new carry toys go in its TOYS list
 src/pets/                the dogs: dog.js (model + poses), pets.js (what they do all day), index.js (the two dogs)
 src/rooms/<room>/        one folder per room: index.js places everything, shell.js (walls/floor), furniture.js
 src/mall/                the shopping mall, seen flat from the side: view.js (camera, taps), paper.js (flat look), layout.js, elevator.js, parking.js...
