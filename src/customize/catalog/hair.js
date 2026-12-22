@@ -9,13 +9,14 @@ export const HAIR = {
     { id: 'short', name: 'Short' },
     { id: 'long', name: 'Long' },
     { id: 'braid', name: 'Long Braid', price: 4, twirl: true }, // twirl: she spins round to show it off
+    { id: 'bun', name: 'Bun' },
   ],
   colors: [
     { id: 'blond', name: 'Blond', color: '#f2c463' },
     { id: 'brown', name: 'Brown', color: '#6b3a22' },
     { id: 'black', name: 'Black', color: '#2b2226' },
   ],
-  // ribbon and bow colours (bows on pigtails and ponytail, a hair clip on short and long hair)
+  // ribbon and bow colours (bows on pigtails, ponytail and bun, a hair clip on short and long hair)
   ribbons: [
     { id: 'pink', name: 'Pink', color: '#ff74a6' },
     { id: 'red', name: 'Red', color: '#e8364f' },

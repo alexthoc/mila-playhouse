@@ -27,7 +27,7 @@ head.add(backHair);
   bang.rotateZ((i - 2.5) * 0.28);
   head.add(bang);
 });
-const hairStyles = { pigtails: new THREE.Group(), ponytail: new THREE.Group(), short: new THREE.Group(), long: new THREE.Group(), braid: new THREE.Group() };
+const hairStyles = { pigtails: new THREE.Group(), ponytail: new THREE.Group(), short: new THREE.Group(), long: new THREE.Group(), braid: new THREE.Group(), bun: new THREE.Group() };
 Object.values(hairStyles).forEach((g) => head.add(g));
 // short side locks over the ears (pigtails, short, long)
 function sideLocks() {
@@ -80,6 +80,8 @@ hairStyles.pigtails.add(sideLocks());
 });
 let scrunchie;
 let braidTie;
+let bunTie;
+let topBun;
 // ponytail: tied high on the crown and flipping out to one side, so you can see it from the front
 {
   const pony = new THREE.Group();
@@ -159,6 +161,36 @@ let braidTie;
   braidTie = tie;
   swingers.push({ obj: braid, axis: 'z', base: 0, amp: 0.08, phase: 0.5 });
 }
+// bun: hair swept up into a round twisted bun on top of her head, with a ribbon round it and a bow in front
+{
+  const bun = new THREE.Group();
+  const R = 0.12;
+  const ball = mesh(new THREE.SphereGeometry(R, 24, 18), hairMat);
+  ball.scale.y = 0.88;
+  // one strand, mostly sunk into the ball, coiled from the bottom of the bun up to the top
+  const coil = [];
+  const C = R - 0.018;
+  const TURNS = 2.6, STEPS = 48;
+  for (let k = 0; k <= STEPS; k++) {
+    const t = k / STEPS;
+    const up = -0.4 + t * 1.9; // angle above the middle of the bun
+    const a = t * TURNS * Math.PI * 2;
+    coil.push(new THREE.Vector3(Math.cos(a) * Math.cos(up) * C, Math.sin(up) * C * 0.88, Math.sin(a) * Math.cos(up) * C));
+  }
+  const strand = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coil), 72, 0.03, 8), hairMat);
+  bunTie = mesh(new THREE.TorusGeometry(0.095, 0.022, 10, 28), bowMat);
+  bunTie.rotation.x = Math.PI / 2;
+  bunTie.position.y = -0.07;
+  const bunBow = hairBow(0, -0.055, 0.12, 0.8);
+  bunBow.rotation.y = Math.PI / 2;
+  bun.add(ball, strand, bunTie, bunBow);
+  bun.position.set(0, 0.35, -0.07);
+  bun.rotation.x = -0.18; // sits a little towards the back
+  hairStyles.bun.add(sideLocks(), bun);
+  topBun = bun;
+}
+/** Tuck the bun away while she wears a hat, so it doesn't poke through. */
+export function tuckBun(tucked) { topBun.visible = !tucked; }
 export function applyHair() {
   const style = HAIR.styles[look.hair] || HAIR.styles[0];
   Object.entries(hairStyles).forEach(([id, g]) => { g.visible = id === style.id; });
@@ -167,6 +199,7 @@ export function applyHair() {
   bows.forEach((b) => { b.visible = !!ribbon; });
   scrunchie.material = ribbon ? bowMat : hairMat; // no ribbon: a hair tie the colour of her hair
   braidTie.material = ribbon ? bowMat : hairMat;
+  bunTie.material = ribbon ? bowMat : hairMat;
   if (ribbon) bowMat.color.set(ribbon);
 }
 
