@@ -12,7 +12,7 @@ import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
 import { currentRoom } from '../core/rooms.js';
 import { girl, arms, head, hop, turnTo } from '../girl/girl.js';
-import { makeBadge, makeGlow, floatSmiley } from './props.js';
+import { makeBadge, floatSmiley } from './props.js';
 import { loopSound, noise, sfx, tone } from '../core/sound.js';
 
 // sizes shared with the counter in rooms/kitchen/furniture.js
@@ -165,7 +165,6 @@ export function placeKitchenSink(parent, x, zWall) {
   parent.add(sink);
   // the counter's obstacle (in the room's furniture) already keeps her out of the sink
   const spot = new THREE.Vector3(x, 0, zWall + CT_D + 0.24);
-  const glow = makeGlow(parent, spot.x, spot.z + 0.1);
   const badgeY = 1.75;
   badge.position.set(x, badgeY, zWall + cz + 0.1);
   parent.add(badge);
@@ -176,7 +175,7 @@ export function placeKitchenSink(parent, x, zWall) {
     spot,
     face: Math.PI,
     targets: [sink],
-    badge, glow, badgeY, phase: 0.3, pulseMat: rimMat,
+    badge, badgeY, phase: 0.3, pulseMat: rimMat,
     async arrive() {
       // come in close from the left side, so her face, her hands and the sink all show
       const look = W(0.1, CT_H + 0.55, cz + 0.45);

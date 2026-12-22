@@ -19,8 +19,8 @@ import { openPanel, closePanel, onDone } from '../ui/panel.js';
  *   spot: Vector3 where she stands, face: which way she faces when she arrives (radians),
  *   panel: id of the panel to open (see ui/panel.js),
  *   frameH, targetY: how much of her the camera frames, and how high it looks,
- *   targets: [Object3D...] tapping any of these opens the station (the object itself, its glow),
- *   badge, glow: the floating bubble and the floor glow (from objects/props.js),
+ *   targets: [Object3D...] tapping any of these opens the station (the object itself),
+ *   badge: the floating bubble (from objects/props.js),
  *   badgeY: resting height of the bubble, phase: offset so bubbles don't bob in sync,
  *   pulseMat: optional material that gently glows pink while inviting,
  *   arrive(): async, plays when she gets there (open doors...), leave(): async, when she's done.
@@ -132,10 +132,10 @@ export function stationForTap(raycaster, worldHits) {
   if (badgeHit) return list.find((s) => s.badge === badgeHit.object);
   if (!worldHits.length) return null;
   const isIn = (o, things) => { for (; o; o = o.parent) if (things.includes(o)) return true; return false; };
-  return list.find((s) => isIn(worldHits[0].object, [...s.targets, s.badge, s.glow].filter(Boolean))) || null;
+  return list.find((s) => isIn(worldHits[0].object, [...s.targets, s.badge].filter(Boolean))) || null;
 }
 
-// bubbles bob, glows pulse and the object itself glows a little while she's free to go there
+// bubbles bob and the object itself glows a little while she's free to go there
 const PULSE = new THREE.Color('#ff7ab8');
 onTick((dt, elapsed) => {
   const inviting = game.state === 'idle';
@@ -145,10 +145,6 @@ onTick((dt, elapsed) => {
     if (st.badge) {
       st.badge.visible = show;
       st.badge.position.y = st.badgeY + wave * 0.08;
-    }
-    if (st.glow) {
-      st.glow.visible = show;
-      st.glow.material.opacity = 0.55 + wave * 0.35;
     }
     if (st.pulseMat) {
       st.pulseMat.emissive.copy(PULSE);

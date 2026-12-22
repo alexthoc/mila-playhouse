@@ -165,7 +165,6 @@ export function placeToyBox(parent, x, z) {
   const badgeY = 1.05;
   badge.position.set(x, badgeY, z + 0.1);
   parent.add(badge);
-  // no floor glow of its own: the curtains' glow is on the same bit of floor, so it is shared
   registerStation({
     id: 'toybox',
     spot: new THREE.Vector3(x, 0, z + 0.7),

@@ -9,7 +9,7 @@ import { registerStation } from '../core/stations.js';
 import { sfx, tone, noise } from '../core/sound.js';
 import { addObstacle } from '../nav/nav.js';
 import { twirl } from '../girl/girl.js';
-import { makeBadge, makeGlow } from './props.js';
+import { makeBadge } from './props.js';
 
 // ---------------------------------------------------------------------------
 // The tree: three green tiers on a trunk in a red pot, a glowing star on top,
@@ -215,7 +215,6 @@ export function placeChristmasTree(parent, x, z) {
   addObstacle([x - 0.65, x + 0.6, z - 0.6, z + 0.65]); // tree and presents
 
   const spot = new THREE.Vector3(x + 0.95, 0, z + 0.1);
-  const glow = makeGlow(parent, spot.x, spot.z);
   const badgeY = 2.45;
   badge.position.set(x, badgeY, z);
   parent.add(badge);
@@ -225,7 +224,7 @@ export function placeChristmasTree(parent, x, z) {
     spot,
     face: -Math.PI / 2,
     targets: [tree],
-    badge, glow, badgeY, phase: 0.3, pulseMat: potMat,
+    badge, badgeY, phase: 0.3, pulseMat: potMat,
     async arrive() {
       playSong();
       burst(new THREE.Vector3(x, 1.9, z), 24);

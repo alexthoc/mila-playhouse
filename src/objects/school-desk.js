@@ -9,7 +9,7 @@ import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
 import { addObstacle } from '../nav/nav.js';
 import { girl, sitDown, standUp } from '../girl/girl.js';
-import { makeBadge, makeGlow, floatSmiley } from './props.js';
+import { makeBadge, floatSmiley } from './props.js';
 import { sfx, noise } from '../core/sound.js';
 
 // a desk unit is built facing +z: the chair at the origin, the desk in front of it (+z)
@@ -117,7 +117,6 @@ export function placeSchoolDesk(parent, x, z, rotY) {
   const at = (lx, lz, y = 0) => group.localToWorld(new THREE.Vector3(lx, y, lz));
   const OUT = 0.32; // how far the chair slides out
   const spot = at(0, -0.62 - OUT);
-  const glow = makeGlow(parent, spot.x, spot.z);
   const badgeY = 1.55;
   badge.position.copy(at(0, DESK_Z * 0.5, badgeY));
   parent.add(badge);
@@ -130,7 +129,7 @@ export function placeSchoolDesk(parent, x, z, rotY) {
     // while she sits: look back at her from the board, so she and her classmates face the camera
     view: () => ({ pos: at(3.0, 4.6, 3.6), target: at(-0.5, 0.6, 0.3) }),
     targets: [group],
-    badge, glow, badgeY, phase: 1.3,
+    badge, badgeY, phase: 1.3,
     async arrive() {
       sfx(scrape);
       await slide(0, -OUT);

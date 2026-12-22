@@ -204,7 +204,7 @@ export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '', 
 
   const from = currentRoom();
   const id = `door-${from}-${to}`;
-  // a new door gets a small bubble (no floor glow on doors)
+  // a new door gets a small bubble
   let badge = null;
   const badgeY = DOOR_H + 0.42;
   if (!isUsed(from, to)) {

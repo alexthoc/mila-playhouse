@@ -10,7 +10,7 @@ import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
 import { currentRoom } from '../core/rooms.js';
 import { arms } from '../girl/girl.js';
-import { makeBadge, makeGlow, floatSmiley } from './props.js';
+import { makeBadge, floatSmiley } from './props.js';
 
 const DAY = renderer.toneMappingExposure;
 const NIGHT = DAY * 0.25; // how dark the room gets with the curtains shut
@@ -123,7 +123,6 @@ export function placeCurtains(parent, x, wallZ, y = 2.57) {
   parent.add(group);
 
   const spot = new THREE.Vector3(x, 0, wallZ + 0.95);
-  const glow = makeGlow(parent, spot.x, spot.z);
   const badgeY = 2.25;
   const badge = nightBadge;
   badge.position.set(x + 0.3, badgeY, wallZ + 0.45);
@@ -134,7 +133,7 @@ export function placeCurtains(parent, x, wallZ, y = 2.57) {
     spot,
     face: Math.PI,
     targets: [group],
-    badge, glow, badgeY, phase: 0.9,
+    badge, badgeY, phase: 0.9,
     async arrive() {
       const closing = shut < 0.5;
       await tween(0.3, (k) => { reach = k; });

@@ -9,7 +9,7 @@ import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, arms, head, hop, turnTo } from '../girl/girl.js';
-import { makeBadge, makeGlow, floatSmiley } from './props.js';
+import { makeBadge, floatSmiley } from './props.js';
 import { loopSound, noise } from '../core/sound.js';
 
 const WHITE = '#ffffff';
@@ -131,7 +131,6 @@ export function placeSink(parent, x, z) {
   foam.forEach((f) => parent.add(f));
   addFootprint(sink.position, { x: [0, 0.52], z: [-0.35, 0.35] });
   const spot = new THREE.Vector3(x + 0.95, 0, z);
-  const glow = makeGlow(parent, spot.x - 0.15, z);
   const badgeY = 2.55;
   badge.position.set(x + 0.4, badgeY, z);
   parent.add(badge);
@@ -142,7 +141,7 @@ export function placeSink(parent, x, z) {
     spot,
     face: -Math.PI / 2,
     targets: [sink],
-    badge, glow, badgeY, phase: 0.7, pulseMat: frameMat,
+    badge, badgeY, phase: 0.7, pulseMat: frameMat,
     async arrive() {
       // come in close, pick up the brush, squeeze on some toothpaste
       const look = new THREE.Vector3(spot.x - 0.15, 1.05, z);
