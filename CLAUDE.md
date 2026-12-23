@@ -37,6 +37,7 @@ src/customize/           everything about how she looks
   shop.js                locked items in the panels: padlock, price, tap twice to buy
   look.js                the saved look (one object, one save key)
   clothes.js, hair.js    the 3D pieces, applyOutfit(), applyHair()
+  shoes.js               the shoes made in code (all but the sneakers) and her bare feet
   icons.js               the SVG pictures on panel buttons
   panels/                one panel per kind: closet.js, hair.js
   index.js               one import line per customisation kind
@@ -95,7 +96,7 @@ Rules:
 
 ## Adding things: quick recipes
 
-**A new piece of clothing:** add an entry at the end of the right list in `customize/catalog/clothes.js`. Tops, shorts and trousers are pieces of her model with a fabric laid on them. If it uses a new `style` or `pattern`, draw it in `customize/clothes.js` (3D; a new shape goes on her skeleton with `wear()`) and `customize/icons.js` (button picture).
+**A new piece of clothing:** add an entry at the end of the right list in `customize/catalog/clothes.js`. Tops, shorts and trousers are pieces of her model with a fabric laid on them. If it uses a new `style` or `pattern`, draw it in `customize/clothes.js` or `customize/shoes.js` (3D; a new shape goes on her skeleton with `wear()`) and `customize/icons.js` (button picture).
 
 **A new object she can use:** copy `objects/vanity.js` as a model. Build the mesh, give it a `FOOTPRINT`, a bubble icon, and export `placeX(parent, x, z)` that adds it, its footprint and bubble, and calls `registerStation({ id, spot, face, panel, ... })`. If it has a panel, register it with `registerPanel(id, { title, render })`. Then add the `placeX` line to the room.
 

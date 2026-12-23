@@ -68,7 +68,7 @@ export function placeCouch(parent, x, z, rotY) {
     addObstacle([Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x)), Math.min(...pts.map((p) => p.z)), Math.max(...pts.map((p) => p.z))]);
   }
   const spot = at(0, CH_D / 2 + 0.55);
-  const seat = at(0, 0.02, SEAT_Y);
+  const seat = at(0, 0.17, SEAT_Y); // near the front edge, so her legs hang down in front of it
   const badgeY = 1.75;
   badge.position.copy(at(0, 0.1, badgeY));
   parent.add(badge);
