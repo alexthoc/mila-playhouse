@@ -129,7 +129,7 @@ export function fabric(m, texture) {
 }
 
 const plain = pictureMat();
-/** Her pieces by name: face, skin, feet, under, hair, tails, bows, shirt, shorts, leggings, jeans, shoes, lids. */
+/** Her pieces by name: face, skin, legs, feet, under, hair, tails, bows, shirt (with hem or tuck below it), shorts, leggings, jeans, shoes, lids. */
 export const pieces = {};
 gltf.nodes.forEach((n) => {
   if (n.mesh === undefined) return;

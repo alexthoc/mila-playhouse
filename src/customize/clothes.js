@@ -319,7 +319,7 @@ const shirtTex = OUTFITS.shirts.map((it) => fabricTexture(it, 'shirt'));
 const pantsTex = OUTFITS.pants.map((it) => { const t = fabricTexture(it, 'pants'); t.wrapS = THREE.RepeatWrapping; t.channel = 1; return t; });
 const pantsTrimMats = OUTFITS.pants.map((it) => mat(it.color2 || it.color, { roughness: 0.8, side: THREE.DoubleSide }));
 // how light her picture is on each piece, so a fabric keeps its own brightness
-const topMat = pieces.shirt.material = tintMat(0.372, { side: THREE.DoubleSide });
+const topMat = pieces.shirt.material = pieces.hem.material = pieces.tuck.material = tintMat(0.372, { side: THREE.DoubleSide });
 const shortsMat = pieces.shorts.material = tintMat(0.103, { side: THREE.DoubleSide });
 const trouserMat = pieces.jeans.material = pieces.leggings.material = new THREE.MeshLambertMaterial({ emissive: '#ffffff', emissiveIntensity: 0.3 });
 const sneakerMat = pieces.shoes.material = tintMat(0.27, { only: true });
@@ -469,6 +469,8 @@ export function applyOutfit() {
   tuckBun(elfHat.visible);
   const p = OUTFITS.pants[look.pants];
   Object.entries(pantsSkirts).forEach(([i, g]) => { g.visible = !wearingDress && Number(i) === look.pants; g.userData.sync(); });
+  pieces.tuck.visible = wearingDress || p.style === 'skirt'; // her top goes into a skirt, and hangs loose over trousers
+  pieces.hem.visible = !pieces.tuck.visible;
   pieces.jeans.visible = !wearingDress && p.style === 'long';
   pieces.leggings.visible = !wearingDress && p.style === 'slim';
   pieces.shorts.visible = !wearingDress && p.style === 'shorts';
