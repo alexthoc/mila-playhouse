@@ -1,43 +1,20 @@
-// The clothes she wears: sleeves, trousers, shoes, dress skirts, the tiara, and their materials.
+// The clothes she wears: tops, trousers, shoes, dress skirts, the tiara, and their materials.
+// T-shirt, shorts, trousers and sneakers are pieces of her 3D model (girl/model.js) with a fabric laid on them.
+// Skirts and the other shoes are made here and put on her skeleton with wear().
 // applyOutfit() shows the pieces that match the current look.
 import * as THREE from 'three';
 import { mat, mesh, rbox, canvasTex, heartPath, starPath } from '../core/helpers.js';
-import { body, head, arms, legs, torso, torsoTopCap, SKIN } from '../girl/girl.js';
+import { head, legs, SKIN } from '../girl/girl.js';
+import { pieces, rest, tintMat, tint, fabric, wear } from '../girl/model.js';
 import { OUTFITS } from './catalog/clothes.js';
 import { look } from './look.js';
 import { tuckBun } from './hair.js';
 
-// shirt sleeves and dress puffs
-arms.forEach((a) => {
-  const sleeve = mesh(new THREE.CylinderGeometry(0.075, 0.068, 0.15, 20), mat('#ffffff'));
-  sleeve.position.y = -0.055;
-  const puff = mesh(new THREE.SphereGeometry(0.09, 20, 14), mat('#ffffff'));
-  puff.scale.set(1, 0.85, 1);
-  puff.position.y = -0.03;
-  a.pivot.add(sleeve, puff);
-  Object.assign(a, { sleeve, puff });
-});
-
-// trousers and shoes on each leg
+// the shoes made here, on each foot
 legs.forEach((l) => {
-  const pivot = l.pivot;
-  const long = mesh(new THREE.CylinderGeometry(0.085, 0.077, 0.44, 20), mat('#ffffff'));
-  long.position.y = -0.2;
-  const slim = mesh(new THREE.CylinderGeometry(0.072, 0.066, 0.44, 20), mat('#ffffff'));
-  slim.position.y = -0.2;
-  const shorts = mesh(new THREE.CylinderGeometry(0.092, 0.09, 0.17, 20), mat('#ffffff'));
-  shorts.position.y = -0.065;
-  // shoes
+  const side = l.side < 0 ? 'Right' : 'Left';
   const shoe = new THREE.Group();
-  shoe.position.y = -0.44;
-  const sneaker = new THREE.Group();
-  const snUpper = rbox(0.14, 0.09, 0.22, 0.045, mat('#ffffff'));
-  snUpper.position.set(0, 0.0, 0.035);
-  const snSole = rbox(0.15, 0.04, 0.24, 0.018, '#ffffff');
-  snSole.position.set(0, -0.045, 0.035);
-  const snLace = rbox(0.08, 0.02, 0.08, 0.008, '#ffffff');
-  snLace.position.set(0, 0.045, 0.07);
-  sneaker.add(snUpper, snSole, snLace);
+  shoe.position.set(rest[`${side}Foot`].pos.x, 0.06, 0.02);
   const flat = new THREE.Group();
   const flUpper = rbox(0.13, 0.075, 0.21, 0.04, mat('#ffffff', { roughness: 0.25, metalness: 0.3 }));
   flUpper.position.set(0, -0.01, 0.035);
@@ -54,9 +31,6 @@ legs.forEach((l) => {
   const btRim = mesh(new THREE.TorusGeometry(0.088, 0.014, 8, 20), '#ffffff');
   btRim.rotation.x = Math.PI / 2; btRim.position.y = 0.2;
   boot.add(btLeg, btFoot, btRim);
-  // barefoot: a little skin-coloured foot so she doesn't stand on the round ends of her legs
-  const foot = rbox(0.12, 0.07, 0.19, 0.035, mat(SKIN, { roughness: 0.6 }));
-  foot.position.set(0, -0.01, 0.03);
   // elf shoes: a pointy toe that curls up, with a little gold bell on the tip
   const elf = new THREE.Group();
   const elUpper = rbox(0.13, 0.085, 0.2, 0.04, mat('#ffffff'));
@@ -76,7 +50,7 @@ legs.forEach((l) => {
   scStrap.position.set(0, 0.032, 0.03);
   const scBuckle = rbox(0.03, 0.03, 0.012, 0.005, mat('#d9dde6', { metalness: 0.7, roughness: 0.25 }));
   scBuckle.position.set(l.side * 0.074, 0.032, 0.03);
-  const scSole = rbox(0.145, 0.025, 0.225, 0.01, '#3a2a22');
+  const scSole = rbox(0.11, 0.025, 0.19, 0.01, '#3a2a22');
   scSole.position.set(0, -0.05, 0.035);
   const sock = mesh(new THREE.CylinderGeometry(0.067, 0.066, 0.17, 18), mat('#ffffff', { roughness: 0.95 }));
   sock.position.y = 0.09;
@@ -94,14 +68,61 @@ legs.forEach((l) => {
   const kbHeel = rbox(0.1, 0.035, 0.06, 0.01, '#111114');
   kbHeel.position.set(0, -0.055, -0.04);
   kneeboot.add(kbShaft, kbFoot, kbCuff, kbHeel);
-  shoe.add(sneaker, flat, boot, foot, elf, school, kneeboot);
-  pivot.add(long, slim, shorts, shoe);
-  Object.assign(l, { long, slim, shorts, sneaker, flat, boot, foot, elf, school, kneeboot, kbShaft, kbFoot, kbCuff, scUpper, scStrap, snUpper, flUpper, flStrap, btLeg, btFoot, elUpper, elToe });
+  shoe.add(flat, boot, elf, school, kneeboot);
+  // a boot's shaft goes with her lower leg, the rest with her foot
+  const sync = wear(shoe, (x, y) => { const k = THREE.MathUtils.smoothstep(y, 0.1, 0.17); return { [`${side}Foot`]: 1 - k, [`${side}Leg`]: k }; });
+  Object.assign(l, { syncShoes: sync, flat, boot, elf, school, kneeboot, kbShaft, kbFoot, kbCuff, scUpper, scStrap, flUpper, flStrap, btLeg, btFoot, elUpper, elToe });
 });
-// hip piece for trousers
-const hips = mesh(new THREE.CylinderGeometry(0.168, 0.165, 0.12, 28), mat('#ffffff'));
-hips.position.y = 0.47;
-body.add(hips);
+// Skirts are drawn round, but her waist is slim and a little flat: narrower at the top, full width at the hem.
+function toWaist(grp) {
+  grp.position.y = 0.025; // just under the hem of the top
+  grp.updateMatrixWorld(true);
+  const v = new THREE.Vector3(), back = new THREE.Matrix4();
+  grp.traverse((o) => {
+    if (!o.isMesh) return;
+    o.geometry = o.geometry.clone();
+    back.copy(o.matrixWorld).invert();
+    const p = o.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+      const k = THREE.MathUtils.smoothstep(v.y, 0.3, 0.56);
+      v.x *= 1 - 0.2 * k; v.z = v.z * (1 - 0.34 * k) + 0.032 * k; // her waist is a little in front of the middle
+      v.applyMatrix4(back);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+  });
+}
+// the hem follows her legs, the waist her hips and the top her chest
+function skirtWeights(x, y) {
+  const { smoothstep } = THREE.MathUtils;
+  const legs = (1 - smoothstep(y, 0.3, 0.56)) * 0.62, left = smoothstep(x, -0.13, 0.13);
+  const chest = smoothstep(y, 0.62, 0.8), hips = 1 - smoothstep(y, 0.52, 0.64), up = 1 - legs;
+  return { RightUpLeg: legs * (1 - left), LeftUpLeg: legs * left, Spine2: chest * up, Hips: hips * up, Spine1: (1 - chest - hips) * up };
+}
+// Sitting down, a skirt lies over her lap: flat around her thighs, and over her knees if they are bent. The bones
+// already turn each point part of the way (`legs` in skirtWeights), so this gives the point that ends up right after that.
+function skirtSeated(x, y, z, piece, bent) {
+  const { smoothstep, clamp, lerp } = THREE.MathUtils;
+  const hip = rest.LeftUpLeg.pos, thigh = hip.y - rest.LeftLeg.pos.y;
+  const legs = (1 - smoothstep(y, 0.3, 0.56)) * 0.62;
+  let ty, tz, tx = x;
+  if (piece.userData.cape) { // spread out behind her on the seat
+    ty = Math.max(y, hip.y - 0.03); tz = Math.max(z, -0.22);
+  } else {
+    // the back tucks in under her, so it doesn't stick out behind her or show between her legs
+    const back = z < hip.z, fall = hip.y - y;
+    const down = back ? fall * lerp(0.5, 1, smoothstep(fall, 0.25, 0.42)) : fall, over = clamp((z - hip.z) * 0.5, -0.075, 0.125);
+    const k = smoothstep(down, -0.08, 0.08), past = bent ? Math.max(0, down - thigh) : 0;
+    const turn = Math.min(past / 0.1, 1) * Math.PI / 2;
+    if (back) z = hip.z + (z - hip.z) * 0.6;
+    ty = lerp(y, hip.y + over * Math.cos(turn) - Math.max(0, past - 0.05), k);
+    tz = lerp(z, hip.z + Math.min(down, down - past + Math.min(past, 0.04)) + over * Math.sin(turn), k);
+    const wide = Math.abs(x);
+    tx = lerp(x, Math.sign(x) * Math.min(wide, 0.13 + (wide - 0.13) * 0.4), k);
+  }
+  const dy = ty - hip.y, dz = tz - hip.z, stay = 1 - legs, det = stay * stay + legs * legs;
+  return [tx, hip.y + (stay * dy - legs * dz) / det, hip.z + (legs * dy + stay * dz) / det];
+}
 
 // skirts for dresses (lathe profiles)
 function lathe(points, material) {
@@ -123,8 +144,8 @@ const skirtProfiles = {
   popstar: [[0.16, 0.6], [0.22, 0.52], [0.32, 0.42], [0.41, 0.33], [0.4, 0.31]],
   ice: [[0.16, 0.6], [0.185, 0.5], [0.23, 0.36], [0.3, 0.2], [0.37, 0.06], [0.36, 0.035]],
   iceCape: [[0.13, 0.87], [0.2, 0.76], [0.27, 0.56], [0.36, 0.3], [0.45, 0.06], [0.44, 0.03]],
-  tutuTop: [[0.16, 0.54], [0.25, 0.49], [0.31, 0.44], [0.3, 0.42]],
-  tutuBottom: [[0.18, 0.5], [0.28, 0.44], [0.35, 0.38], [0.34, 0.36]],
+  tutuTop: [[0.16, 0.58], [0.25, 0.52], [0.31, 0.46], [0.3, 0.44]],
+  tutuBottom: [[0.18, 0.52], [0.28, 0.46], [0.35, 0.39], [0.34, 0.37]],
 };
 const RAINBOW = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#b197fc'];
 // flip: skirts map the texture upside down compared with tops, so red still ends up on top
@@ -294,22 +315,25 @@ function fabricTexture(item, kind) {
     }
   });
 }
-const shirtMats = OUTFITS.shirts.map((it) => new THREE.MeshStandardMaterial({ map: fabricTexture(it, 'shirt'), roughness: 0.85 }));
-const shirtPlainMats = OUTFITS.shirts.map((it) => mat(it.pattern === 'stripes' ? it.color : it.color, { roughness: 0.85 }));
-const pantsMats = OUTFITS.pants.map((it) => new THREE.MeshStandardMaterial({ map: fabricTexture(it, 'pants'), roughness: 0.8 }));
+const shirtTex = OUTFITS.shirts.map((it) => fabricTexture(it, 'shirt'));
+const pantsTex = OUTFITS.pants.map((it) => { const t = fabricTexture(it, 'pants'); t.wrapS = THREE.RepeatWrapping; t.channel = 1; return t; });
 const pantsTrimMats = OUTFITS.pants.map((it) => mat(it.color2 || it.color, { roughness: 0.8, side: THREE.DoubleSide }));
+// how light her picture is on each piece, so a fabric keeps its own brightness
+const topMat = pieces.shirt.material = tintMat(0.372, { side: THREE.DoubleSide });
+const shortsMat = pieces.shorts.material = tintMat(0.103, { side: THREE.DoubleSide });
+const trouserMat = pieces.jeans.material = pieces.leggings.material = new THREE.MeshLambertMaterial({ emissive: '#ffffff', emissiveIntensity: 0.3 });
+const sneakerMat = pieces.shoes.material = tintMat(0.27, { only: true });
+const underMat = pieces.under.material = new THREE.MeshLambertMaterial({ emissiveIntensity: 0.3 });
 const pantsSkirtMats = OUTFITS.pants.map((it) => mat(it.color, { roughness: 0.8, side: THREE.DoubleSide }));
 const dressMats = OUTFITS.dresses.map((it) => new THREE.MeshStandardMaterial({ map: fabricTexture(it, 'dress'), roughness: 0.7, side: THREE.DoubleSide }));
 // ice princess bodice: pale crystal blue with little white glints
-const iceBodiceMat = new THREE.MeshStandardMaterial({
-  map: canvasTex([128, 128], (g, w, h) => {
+const iceBodice = canvasTex([128, 128], (g, w, h) => {
     g.fillStyle = '#a8e2ff'; g.fillRect(0, 0, w, h);
     g.fillStyle = 'rgba(255,255,255,0.9)';
     for (let i = 0; i < 30; i++) { const x = (i * 37 + 5) % w, y = (i * 23 + 9) % h, r = 2 + (i % 3); g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * 0.6, y); g.lineTo(x, y + r); g.lineTo(x - r * 0.6, y); g.fill(); }
-  }),
-  roughness: 0.35, metalness: 0.2,
-});
-const dressBodiceMats = OUTFITS.dresses.map((it, i) => (it.style === 'gingham' ? dressMats[i] : it.style === 'ice' ? iceBodiceMat : mat(it.style === 'gown' ? it.color2 : it.color, { roughness: 0.7 })));
+  });
+// the top of a dress: a fabric, or one colour
+const bodice = (it, i) => (it.style === 'gingham' ? dressMats[i].map : it.style === 'ice' ? iceBodice : it.style === 'gown' ? it.color2 : it.color);
 const dressTrimMats = OUTFITS.dresses.map((it) => mat(it.color2, { roughness: 0.7, side: THREE.DoubleSide }));
 
 OUTFITS.dresses.forEach((it, i) => {
@@ -330,8 +354,8 @@ OUTFITS.dresses.forEach((it, i) => {
   }
   if (it.style === 'gingham') {
     // round white school collar
-    const collar = mesh(new THREE.TorusGeometry(0.13, 0.03, 8, 32), mat('#ffffff', { roughness: 0.8 }));
-    collar.rotation.x = Math.PI / 2; collar.scale.z = 0.5; collar.position.y = 0.865;
+    const collar = mesh(new THREE.TorusGeometry(0.075, 0.022, 8, 32), mat('#ffffff', { roughness: 0.8 }));
+    collar.rotation.x = Math.PI / 2; collar.scale.z = 0.5; collar.position.y = 0.845;
     grp.add(collar);
   }
   if (it.style === 'popstar') {
@@ -354,6 +378,7 @@ OUTFITS.dresses.forEach((it, i) => {
     });
     const cape = new THREE.Mesh(new THREE.LatheGeometry(skirtProfiles.iceCape.map(([r, y]) => new THREE.Vector2(r, y)), 32, Math.PI * 0.62, Math.PI * 0.76), capeMat);
     cape.position.z = -0.03;
+    cape.userData.cape = true;
     const frost = mesh(new THREE.TorusGeometry(0.365, 0.016, 8, 44), mat('#ffffff', { roughness: 0.2, metalness: 0.3 }));
     frost.rotation.x = Math.PI / 2; frost.position.y = 0.045;
     grp.add(cape, frost);
@@ -370,8 +395,8 @@ OUTFITS.dresses.forEach((it, i) => {
   sash.rotation.x = Math.PI / 2;
   sash.position.y = 0.58;
   grp.add(sash);
-  grp.visible = false;
-  body.add(grp);
+  toWaist(grp);
+  grp.userData.sync = wear(grp, skirtWeights, skirtSeated);
   skirts[i] = grp;
 });
 // a flat five-point star shape (for 3D gold stars)
@@ -390,8 +415,8 @@ OUTFITS.pants.forEach((it, i) => {
   const grp = new THREE.Group();
   grp.add(lathe(skirtProfiles.tutuBottom, pantsTrimMats[i]));
   grp.add(lathe(skirtProfiles.tutuTop, pantsSkirtMats[i]));
-  grp.visible = false;
-  body.add(grp);
+  toWaist(grp);
+  grp.userData.sync = wear(grp, skirtWeights, skirtSeated);
   pantsSkirts[i] = grp;
 });
 
@@ -409,7 +434,7 @@ tiara.add(tBand);
 const tGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.025), new THREE.MeshStandardMaterial({ color: '#ff74a6', emissive: '#ff2a7a', emissiveIntensity: 0.5 }));
 tGem.position.set(0, 0.025, 0.17);
 tiara.add(tGem);
-tiara.position.set(0, 0.255, 0.04); tiara.rotation.x = -0.25;
+tiara.position.set(0, 0.185, 0.03); tiara.rotation.x = -0.1;
 tiara.visible = false;
 head.add(tiara);
 
@@ -426,46 +451,48 @@ hTip.position.set(0.07, 0.38, -0.02); hTip.rotation.z = -0.9;
 const hPom = mesh(new THREE.SphereGeometry(0.055, 14, 10), hatWhite);
 hPom.position.set(0.17, 0.42, -0.02);
 elfHat.add(hBrim, hCone, hTip, hPom);
-elfHat.position.set(0, 0.2, -0.02); elfHat.rotation.x = -0.18;
+elfHat.position.set(0, 0.16, -0.02); elfHat.rotation.x = -0.18;
 elfHat.visible = false;
 head.add(elfHat);
 
 export function applyOutfit() {
   const d = look.dress;
   const wearingDress = d >= 0;
-  const shirtM = shirtMats[look.shirt];
-  torso.material = wearingDress ? dressBodiceMats[d] : shirtM;
-  torsoTopCap.material = wearingDress ? dressBodiceMats[d] : shirtPlainMats[look.shirt];
-  arms.forEach((a) => {
-    a.sleeve.visible = !wearingDress;
-    a.sleeve.material = shirtPlainMats[look.shirt];
-    a.puff.visible = wearingDress;
-    if (wearingDress) a.puff.material = dressBodiceMats[d];
-  });
-  Object.entries(skirts).forEach(([i, g]) => { g.visible = wearingDress && Number(i) === d; });
+  if (!wearingDress) fabric(topMat, shirtTex[look.shirt]);
+  else {
+    const b = bodice(OUTFITS.dresses[d], d);
+    if (b.isTexture) fabric(topMat, b); else tint(topMat, b);
+  }
+  Object.entries(skirts).forEach(([i, g]) => { g.visible = wearingDress && Number(i) === d; g.userData.sync(); });
   tiara.visible = wearingDress && OUTFITS.dresses[d].style === 'gown';
   elfHat.visible = wearingDress ? OUTFITS.dresses[d].style === 'elf' : OUTFITS.shirts[look.shirt].pattern === 'elf';
   tuckBun(elfHat.visible);
   const p = OUTFITS.pants[look.pants];
-  Object.entries(pantsSkirts).forEach(([i, g]) => { g.visible = !wearingDress && Number(i) === look.pants; });
-  hips.visible = !wearingDress;
-  hips.material = pantsMats[look.pants];
+  Object.entries(pantsSkirts).forEach(([i, g]) => { g.visible = !wearingDress && Number(i) === look.pants; g.userData.sync(); });
+  pieces.jeans.visible = !wearingDress && p.style === 'long';
+  pieces.leggings.visible = !wearingDress && p.style === 'slim';
+  pieces.shorts.visible = !wearingDress && p.style === 'shorts';
+  pieces.under.visible = wearingDress || p.style === 'skirt';
+  underMat.color.set(wearingDress ? OUTFITS.dresses[d].color : p.color); // little shorts to match
+  underMat.emissive.copy(underMat.color);
+  pieces.legs.visible = !pieces.jeans.visible && !pieces.leggings.visible;
+  if (p.pattern) fabric(shortsMat, pantsTex[look.pants]); else tint(shortsMat, null); // plain denim: as in her picture
+  trouserMat.map = trouserMat.emissiveMap = pantsTex[look.pants];
+  trouserMat.needsUpdate = true;
   const sh = OUTFITS.shoes[look.shoes];
+  pieces.shoes.visible = sh.style === 'sneaker';
+  pieces.feet.visible = !['sneaker', 'boot', 'kneeboot'].includes(sh.style);
+  tint(sneakerMat, look.shoes === 0 ? null : sh.color); // the first pair is the pink one in her picture
   legs.forEach((l) => {
-    l.long.visible = !wearingDress && p.style === 'long';
-    l.slim.visible = !wearingDress && p.style === 'slim';
-    l.shorts.visible = !wearingDress && p.style === 'shorts';
-    l.long.material = l.slim.material = l.shorts.material = pantsMats[look.pants];
-    l.sneaker.visible = sh.style === 'sneaker';
     l.flat.visible = sh.style === 'flat';
     l.boot.visible = sh.style === 'boot';
-    l.foot.visible = sh.style === 'barefoot';
     l.elf.visible = sh.style === 'elf';
     l.school.visible = sh.style === 'school';
     l.kneeboot.visible = sh.style === 'kneeboot';
-    const sm = mat(sh.color, { roughness: sh.style === 'sneaker' ? 0.7 : 0.3, metalness: sh.style === 'flat' ? 0.25 : 0 });
-    l.snUpper.material = sm; l.flUpper.material = sm; l.flStrap.material = sm; l.btLeg.material = sm; l.btFoot.material = sm; l.elUpper.material = sm; l.elToe.material = sm;
+    const sm = mat(sh.color, { roughness: 0.3, metalness: sh.style === 'flat' ? 0.25 : 0 });
+    l.flUpper.material = sm; l.flStrap.material = sm; l.btLeg.material = sm; l.btFoot.material = sm; l.elUpper.material = sm; l.elToe.material = sm;
     if (sh.style === 'kneeboot') { const gloss = mat(sh.color, { roughness: 0.2, metalness: 0.15 }); l.kbShaft.material = gloss; l.kbFoot.material = gloss; l.kbCuff.material = gloss; }
     if (sh.style === 'school') { const gloss = mat(sh.color, { roughness: 0.18, metalness: 0.2 }); l.scUpper.material = gloss; l.scStrap.material = gloss; }
+    l.syncShoes();
   });
 }

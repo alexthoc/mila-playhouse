@@ -127,7 +127,7 @@ const badge = makeBadge((g) => {
 });
 
 // how deep she sits: her hips this high above the floor puts the water just under her chin
-const SEAT_Y = 0.11;
+const SEAT_Y = 0.25;
 
 /** Put the bath with its back against a back wall, centred at (x, z). */
 export function placeBath(parent, x, z) {

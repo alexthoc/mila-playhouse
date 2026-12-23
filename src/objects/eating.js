@@ -15,8 +15,11 @@ import { sfx, tone, noise } from '../core/sound.js';
 const eatArm = arms[0];
 let eatAmt = 0; // 0 arm down .. 1 food at her mouth
 const ARM_UP_X = -2.1, ARM_UP_Z = -eatArm.side * 0.45;
+const AT_MOUTH = new THREE.Vector3(-0.045, 0.85, 0.235); // her hand, with the snack just in front of her mouth
 onTick(() => {
   if (eatAmt <= 0) return;
+  eatArm.reach.amount = eatAmt;
+  eatArm.reach.at.copy(AT_MOUTH);
   const p = eatArm.pivot.rotation;
   p.x += (ARM_UP_X - p.x) * eatAmt;
   p.z += (ARM_UP_Z - p.z) * eatAmt;
@@ -56,7 +59,7 @@ export async function enjoy(bite, { drink = false } = {}) {
   eatArm.pivot.add(bite);
   tween(0.25, (k) => bite.scale.setScalar(0.01 + k * 0.99));
   await tween(0.5, (k) => { eatAmt = k; });
-  const mouth = () => girl.localToWorld(new THREE.Vector3(0, 1.05, 0.3));
+  const mouth = () => girl.localToWorld(new THREE.Vector3(0, 0.95, 0.3));
   for (let i = 0; i < 3; i++) {
     sfx(drink ? slurp : crunch, { delay: 0.12 });
     await tween(0.3, (k) => { head.rotation.x = Math.sin(k * Math.PI) * (drink ? -0.16 : 0.18); });
@@ -69,7 +72,7 @@ export async function enjoy(bite, { drink = false } = {}) {
     if (drink) bite.scale.setScalar(Math.max(0.01, 1 - k)); // all gone
   });
   eatArm.pivot.remove(bite);
-  eatAmt = 0;
+  eatAmt = eatArm.reach.amount = 0;
   head.rotation.x = 0;
   hop();
   await floatSmiley();
