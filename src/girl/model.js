@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import file from './mila.glb';
 import { readGlb } from './glb.js';
 
-const { gltf, accessor, shapeOf, walk, picture: herPicture } = readGlb(file, () => { model.visible = true; });
+const { gltf, accessor, shapeOf, motion, walk, picture: herPicture } = readGlb(file, () => { model.visible = true; });
 // the picture with all her colours
 export const picture = herPicture;
 
@@ -48,6 +48,8 @@ export function anotherBody() {
 
 /** Meshy's walk: { times, tracks: [{ bone, path, values }] }, one full step cycle. */
 export const walkClip = walk((i) => nodes[i].name);
+/** Her other motions from Meshy, by name (girl.js act() plays them). */
+export const motions = Object.fromEntries(['stomp', 'tantrum'].map((n) => [n, motion(n, (i) => nodes[i].name)]));
 
 // --- the pieces ---
 /** Put a shape on her skeleton. It needs skinIndex and skinWeight, in body units. */
@@ -131,6 +133,8 @@ const skirts = [];
 export function setSeated(straight, bent) {
   skirts.forEach((m) => { m.morphTargetInfluences[0] = straight; m.morphTargetInfluences[1] = bent; });
 }
+/** Is she wearing a skirt or a dress? */
+export const inSkirt = () => skirts.some((m) => m.visible);
 function addSeatShapes(g, seated) {
   const p = g.attributes.position, shapes = [], normals = [];
   [false, true].forEach((bent) => {

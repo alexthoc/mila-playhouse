@@ -2,7 +2,7 @@
 // doll with straight limbs. Here that becomes a real pose: her walk, breathing, bending knees and elbows.
 // Turns are around the body's own axes (x: forwards/backwards, y: left/right, z: sideways), from the pose she was modelled in.
 import * as THREE from 'three';
-import { bones, rest, model, walkClip, setSeated } from './model.js';
+import { bones, rest, model, walkClip, motions, setSeated, inSkirt } from './model.js';
 
 const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
 const euler = new THREE.Euler();
@@ -40,6 +40,37 @@ const soles = SIDES.flatMap(([side]) => {
   });
 });
 
+// Meshy's other motions (a stomp, a tantrum), read straight from the file at the moment they're at
+const readers = Object.fromEntries(Object.entries(motions).map(([name, clip]) => [name, clip.tracks.map((track) => {
+  const [bone, path] = track.name.split('.');
+  return { bone, path, read: track.createInterpolant() };
+})]));
+const BOTTOM = new THREE.Vector3(0, -0.115, -0.045); // the lowest point of her bottom, seen from her hips
+const readQuat = new THREE.Quaternion(), readPos = new THREE.Vector3();
+/** Lay a motion over the pose. at: seconds into it, amount: 0..1. */
+function playMotion({ name, at, amount }) {
+  readers[name].forEach(({ bone, path, read }) => {
+    const value = read.evaluate(at);
+    if (path === 'quaternion') bones[bone].quaternion.slerp(readQuat.fromArray(value), amount);
+    else bones[bone].position.lerp(readPos.fromArray(value), amount);
+  });
+}
+/**
+ * In a skirt her legs stay together: down on the floor they go straight out in front of her, the way the skirt lies when
+ * she sits, with little kicks. Standing, she lifts them less. down: how far she's down on the floor, 0..1.
+ */
+function legsInSkirt({ at, amount }, down) {
+  const local = (name, turn) => rest[parentOf[name]].quat.clone().invert().multiply(turn).multiply(rest[name].quat);
+  const much = amount * lerp(0.45, 1, down);
+  bones.Hips.quaternion.slerp(rest.Hips.quat, amount * down * 0.85);
+  SIDES.forEach(([side], i) => {
+    const kick = Math.max(0, Math.sin(at * 11 + i * Math.PI)) * 0.1 * down;
+    bones[`${side}UpLeg`].quaternion.slerp(local(`${side}UpLeg`, q(-Math.PI / 2 * down - kick)), much);
+    bones[`${side}Leg`].quaternion.slerp(local(`${side}Leg`, q(0.06)), amount * down);
+    bones[`${side}Foot`].quaternion.slerp(local(`${side}Foot`, q(0.12)), amount * down);
+  });
+}
+
 const kept = new Map(names.map((n) => [n, new THREE.Quaternion()]));
 const hipsKept = new THREE.Vector3(), v = new THREE.Vector3(), m = new THREE.Matrix4();
 const HAND = new THREE.Vector3(0, -0.34, 0); // where the doll's hand is on its straight arm
@@ -76,8 +107,9 @@ function reachTo(side, s, at, amount) {
 /**
  * arms/legs: { pivot, side, base } as in girl.js. base is the arm's own idle or walking turn this frame, so anything beyond
  * it is something she is doing with that arm. An arm's reach { at, amount } brings its hand exactly to a place instead. sit 0..1, knees 0..1: how far her lower legs hang down when she sits.
+ * motion: one of Meshy's motions she's in the middle of ({ name, at, amount }), or null.
  */
-export function pose(dt, { arms, legs, head, headY, walking, speed, sit, knees }) {
+export function pose(dt, { arms, legs, head, headY, walking, speed, sit, knees, motion }) {
   t += dt;
   W += ((walking ? 1 : 0) - W) * Math.min(1, dt * 9);
   if (W < 0.002) W = 0;
@@ -136,11 +168,20 @@ export function pose(dt, { arms, legs, head, headY, walking, speed, sit, knees }
   // stand on the floor, or rest on the seat
   model.position.y = 0;
   arms.forEach((a, i) => { if (a.reach.amount > 0) reachTo(...SIDES[i], a.reach.at, a.reach.amount); });
-  setSeated(sit * (1 - knees), sit * knees);
+  let onFloor = 0; // how far she's down on the floor in a motion
+  if (motion) {
+    playMotion(motion);
+    const skirt = inSkirt(), drop = rest.Hips.pos.y - bones.Hips.position.y;
+    onFloor = skirt ? smoothstep(drop, 0.02, 0.22) : 0; // only a skirt has to lie down with her
+    if (skirt) legsInSkirt(motion, onFloor);
+    head.quaternion.copy(bodyQuat('Head')).multiply(rest.Head.quat.clone().invert()); // what's on her head goes along
+  }
+  setSeated(Math.max(sit * (1 - knees), onFloor), sit * knees);
   model.updateMatrixWorld(true);
   const toBody = m.copy(model.parent.matrixWorld).invert();
   let low = Infinity;
   soles.forEach((p) => { low = Math.min(low, v.copy(p.at).applyMatrix4(p.bone.matrixWorld).applyMatrix4(toBody).y); });
+  if (motion) low = Math.min(low, v.copy(BOTTOM).applyQuaternion(bodyQuat('Hips').multiply(rest.Hips.quat.clone().invert())).add(bones.Hips.position).y);
   model.position.y = lerp(-low, SEAT_DROP, smoothstep(sit, 0, 1));
 
   // things in her hands and on her head go where her real hands and head are

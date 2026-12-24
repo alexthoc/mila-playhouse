@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { startLoop } from './core/loop.js';
 import './core/sound.js'; // sound effects + the mute button
 import './core/mood.js'; // how she feels: the face and bar top left
+import './girl/upset.js'; // she stomps, and later throws a tantrum, when her mood gets low
 import { game } from './core/state.js';
 import { openStation, closeStation, leaveStay, stayingStation } from './core/stations.js';
 import { registerRoom, startRoom, goToRoom, currentRoom } from './core/rooms.js';

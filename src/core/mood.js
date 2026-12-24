@@ -9,6 +9,8 @@
 //     are no alerts. Time away from the game does not count.
 //   - lowerMood(amount) is there for things that should make her sad (none yet).
 //
+//   - When it gets orange she stomps, and at the bottom of the drift she throws a tantrum (girl/upset.js).
+//
 // Other code: mood() (0..1), cheerUp(amount), lowerMood(amount), onMoodChange(fn).
 import { load, save } from './save.js';
 import { onTick } from './loop.js';
@@ -17,7 +19,8 @@ const KEY = 'milas-room-mood-v1';
 const state = load(KEY, { level: 0.7 });
 
 const DRIFT_PER_SECOND = 0.75 / (30 * 60); // full to near the floor in about 30 minutes of play
-const DRIFT_FLOOR = 0.15;                  // drifting alone never makes her completely sad
+/** Drifting alone never makes her completely sad: it stops here. */
+export const DRIFT_FLOOR = 0.15;
 const CHEER = 0.2;                         // one green smiley
 const listeners = [];
 
