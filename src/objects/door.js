@@ -100,6 +100,24 @@ const ICONS = {
     g.fillStyle = '#ff4d6d'; g.beginPath(); g.arc(4, -56, 13, 0, Math.PI * 2); g.fill();
     g.strokeStyle = '#5fbf74'; g.lineWidth = 4; g.beginPath(); g.moveTo(6, -66); g.quadraticCurveTo(12, -80, 22, -82); g.stroke();
   },
+  school(g) {
+    // the blackboard with a sum and a star, and a desk
+    g.fillStyle = '#c98f5d'; rr(g, -60, -68, 120, 78, 8); g.fill();
+    g.fillStyle = '#3f8a6a'; g.fillRect(-52, -60, 104, 62);
+    g.font = '900 34px "Arial Rounded MT Bold", "Trebuchet MS", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#ffffff'; g.fillText('1+2', -14, -28);
+    g.fillStyle = '#ffd23f'; starPath(g, 35, -28, 13);
+    g.fillStyle = '#e3b47c'; rr(g, -44, 26, 88, 12, 4); g.fill();
+    g.fillStyle = '#8a9bb0'; g.fillRect(-38, 38, 7, 26); g.fillRect(31, 38, 7, 26);
+  },
+  playground(g) {
+    // a slide on the grass in the sun
+    g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(42, -48, 15, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#7ccf70'; g.fillRect(-70, 50, 140, 10);
+    g.lineCap = 'round'; g.strokeStyle = '#7a5cc9'; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(-54, 48); g.lineTo(-42, -40); g.moveTo(-28, 48); g.lineTo(-22, -40); g.stroke();
+    g.strokeStyle = '#ff74a6'; g.lineWidth = 15; g.beginPath(); g.moveTo(-26, -38); g.bezierCurveTo(0, -34, 8, 38, 58, 42); g.stroke();
+  },
   home(g) {
     // a little house with a heart on the door
     g.fillStyle = '#ffe1c9'; g.fillRect(-48, -14, 96, 72);
@@ -163,7 +181,8 @@ function doorSound(ctx, out, t) {
  * to: the room it leads to. color: the door's colour.
  * name: optional word painted on the door in rainbow letters (e.g. 'MILA'), in place of the heart.
  * opts (optional): { icon: picture for its bubble (a key of ICONS) when it isn't the room it leads to,
- *   before: async function that plays after she steps through, before the fade (the drive home from school) }
+ *   before: async function that plays after she steps through, before the fade,
+ *   plain: true for just the colour, without the white panels and the heart }
  */
 export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '', opts = {}) {
   const icon = opts.icon || to;
@@ -189,7 +208,8 @@ export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '', 
   const heart = mesh(new THREE.ExtrudeGeometry(heartShape, { depth: 0.02, bevelEnabled: false }), '#ff74a6');
   heart.position.set(DOOR_W / 2, DOOR_H - 0.5, 0.06);
   const knob = mesh(new THREE.SphereGeometry(0.04, 14, 10), '#ffd23f'); knob.position.set(DOOR_W - 0.12, 0.98, 0.09);
-  hinge.add(leaf, panelTop, panelBot, name ? nameSign(name) : heart, knob);
+  hinge.add(leaf, knob);
+  if (!opts.plain) hinge.add(panelTop, panelBot, name ? nameSign(name) : heart);
   door.add(hinge);
   door.position.set(x, 0, z);
   door.rotation.y = rotY;

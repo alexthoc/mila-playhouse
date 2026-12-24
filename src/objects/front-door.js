@@ -1,7 +1,7 @@
 // The front door: a brown door with a little window, out of the house. Tap it and a panel shows
 // the places she can go (pictures only). Like the other doors it has no bubble or glow.
 // A place with a `room` is a real room: she walks out of the door and the game fades to it
-// (school: rooms/school/, the mall: mall/). When she comes home from there she appears back at the front door.
+// (school: its playground, rooms/playground/, the mall: mall/). When she comes home from there she appears back at the front door.
 // A place without one just sends her away for a while (a bubble of it floats over the door),
 // then she comes home again.
 import * as THREE from 'three';
@@ -64,7 +64,7 @@ function drawMall(g) {
 
 // a place to go: its panel button, and what happens there
 const PLACES = [
-  { id: 'school', name: 'School', color: '#ffe1c9', svg: SCHOOL_SVG, draw: drawSchool, seconds: AWAY_SECONDS, room: 'school' },
+  { id: 'school', name: 'School', color: '#ffe1c9', svg: SCHOOL_SVG, draw: drawSchool, seconds: AWAY_SECONDS, room: 'playground' },
   { id: 'mall', name: 'Mall', color: '#c9f0ec', svg: MALL_SVG, draw: drawMall, seconds: AWAY_SECONDS, room: 'mall' },
 ];
 
