@@ -5,13 +5,14 @@ import * as THREE from 'three';
 import { mesh, rbox, canvasTex, starPath } from '../core/helpers.js';
 import { tween, angleLerp } from '../core/tween.js';
 import { camera, controls, flyCamera } from '../core/engine.js';
-import { onTick } from '../core/loop.js';
+import { onTick, onLateTick } from '../core/loop.js';
 import { game } from '../core/state.js';
 import { sfx, tone } from '../core/sound.js';
 import { burst } from '../core/sparkles.js';
 import { registerStation, closeStation } from '../core/stations.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, body, arms, hop, turnTo } from '../girl/girl.js';
+import { model, bones, rest } from '../girl/model.js';
 import { ui, registerPanel, closePanel } from '../ui/panel.js';
 import { makeBadge, tapArea, floatSmiley } from './props.js';
 import { carry, carried, myToys } from './carry.js';
@@ -51,20 +52,55 @@ ball.visible = false;
 box.add(ball);
 const boing = (ctx, out, t) => tone(ctx, out, t, { freq: 170, to: 420, type: 'triangle', gain: 0.2, decay: 0.2 });
 
-// her right hand reaches out over the ball and pats it down (laid over the idle pose each frame)
+// Her right hand reaches out over the ball, palm down, and pats it (laid over her pose each frame).
+const HAND_AT = new THREE.Vector3(-0.2, 0.64, 0.27); // where her hand is, in body units
+const PAT = 0.1;                                     // how far it pushes down after the ball
+const PALM = 0.018;                                  // from the middle of her hand to the skin of her palm
 let reach = 0, pat = 0;
+let up = null; // the ball under her hand: 0 on the floor .. 1 against her palm, null when it's somewhere else
+const arm = arms[0];
 onTick(() => {
   if (reach <= 0) return;
-  const r = arms[0].pivot.rotation;
-  r.x += (-1.25 + pat * 0.35 - r.x) * reach;
-  r.z += (-0.05 - r.z) * reach;
+  arm.pivot.rotation.x += (-1.25 - arm.pivot.rotation.x) * reach; // her hand is busy (carry.js)
+  arm.reach.at.copy(HAND_AT);
+  arm.reach.at.y -= pat * PAT;
 });
-/** Where the ball is under her hand, `up` 0 (on the floor) .. 1 (at her hand), in the box's space. */
-const atHand = (up) => box.worldToLocal(girl.localToWorld(new THREE.Vector3(-0.21, 0.115 + up * 0.44, 0.4)));
-/** Fly the ball in an arc between the box and her hand. */
+/** How far her hand is out: 0 beside her .. 1 over the ball. */
+function setReach(k) { reach = arm.reach.amount = k; }
+
+const quatOf = (o) => o.getWorldQuaternion(new THREE.Quaternion());
+const posOf = (o) => o.getWorldPosition(new THREE.Vector3());
+/** Roll her arm so her palm faces the floor and her fingers point forwards. Half of the roll is in her forearm, or her wrist would look wrung out. */
+function palmDown() {
+  const { RightForeArm: fore, RightHand: hand } = bones;
+  const bodyQ = quatOf(model), handQ = quatOf(hand), foreQ = quatOf(fore);
+  const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(pat * 0.35, Math.PI / 2, 0)); // she was modelled with her arms out sideways, palms down
+  const goal = bodyQ.multiply(flat).multiply(rest.RightHand.quat);
+  const along = posOf(hand).sub(posOf(fore)).normalize();
+  const turn = goal.clone().multiply(handQ.clone().invert());
+  const roll = 2 * Math.atan2(along.dot(new THREE.Vector3(turn.x, turn.y, turn.z)), turn.w);
+  const half = Math.atan2(Math.sin(roll), Math.cos(roll)) * 0.5 * reach;
+  foreQ.premultiply(new THREE.Quaternion().setFromAxisAngle(along, half));
+  fore.quaternion.copy(quatOf(fore.parent).invert().multiply(foreQ));
+  hand.quaternion.copy(quatOf(hand.parent).invert().multiply(handQ.slerp(goal, reach)));
+}
+/** Where the ball is when it touches her palm, in the box's space. */
+function atPalm() {
+  const p = posOf(bones.RightHand).lerp(posOf(bones.RightHandMiddle4), 0.45);
+  p.y -= PALM + BALL_R;
+  return box.worldToLocal(p);
+}
+// after her pose, so the ball follows where her hand really is
+onLateTick(() => {
+  if (reach > 0) palmDown();
+  if (up === null) return;
+  ball.position.copy(atPalm());
+  ball.position.y = THREE.MathUtils.lerp(BALL_R, ball.position.y, up);
+});
+/** Fly the ball in an arc between two places (functions, because her hand moves). */
 const toss = (from, to) => tween(0.55, (k) => {
-  ball.position.lerpVectors(from, to, k);
-  ball.position.y += Math.sin(k * Math.PI) * 0.35;
+  ball.position.lerpVectors(from(), to(), k);
+  ball.position.y += Math.sin(k * Math.PI) * 0.1; // low, so it comes and goes under her palm
 }, (t) => t);
 
 const BOUNCES = 6;
@@ -78,27 +114,29 @@ async function playBall() {
   const away = camera.position.clone().sub(controls.target);
   flyCamera(look.clone().addScaledVector(away.normalize(), Math.max(4.6, away.length() * 1.3)), look, 0.6, false);
   await turnTo(Math.PI); // to the box, to take it out
-  tween(0.4, (k) => { reach = k; });
-  await toss(SLOT.clone(), atHand(1));
+  tween(0.4, setReach);
+  await toss(() => SLOT, atPalm);
+  up = 1;
   const from = girl.rotation.y;
   const turn = Math.atan2(camera.position.x - girl.position.x, camera.position.z - girl.position.z);
-  await tween(0.45, (k) => { girl.rotation.y = angleLerp(from, turn, k); ball.position.copy(atHand(1)); });
+  await tween(0.45, (k) => { girl.rotation.y = angleLerp(from, turn, k); });
   let hit = -1;
   await tween(BOUNCES * 0.55, (k) => {
     const n = Math.min(k * BOUNCES, BOUNCES - 1e-6), t = n % 1; // t: hand (0), floor (0.5), hand (1)
-    const up = Math.abs(2 * t - 1);
-    const fall = 1 - (1 - up) ** 2; // slow at her hand, fast at the floor
-    ball.position.copy(atHand(fall));
+    const high = Math.abs(2 * t - 1);
+    up = 1 - (1 - high) ** 2; // slow at her hand, fast at the floor
     ball.rotation.x = k * 9;
-    pat = 1 - fall;
-    body.position.y = fall * 0.03;
+    pat = 1 - up;
+    body.position.y = up * 0.03;
     if (t >= 0.5 && Math.floor(n) > hit) { hit = Math.floor(n); sfx(boing); }
   }, (t) => t);
   pat = 0;
   const back = girl.rotation.y;
-  await tween(0.45, (k) => { girl.rotation.y = angleLerp(back, Math.PI, k); ball.position.copy(atHand(1)); });
-  tween(0.5, (k) => { reach = 1 - k; });
-  await toss(atHand(1), SLOT);
+  await tween(0.45, (k) => { girl.rotation.y = angleLerp(back, Math.PI, k); });
+  up = null;
+  const letGo = ball.position.clone();
+  tween(0.5, (k) => setReach(1 - k));
+  await toss(() => letGo, () => SLOT);
   ball.rotation.x = 0;
   burst(box.localToWorld(SLOT.clone()), 16);
   await turnTo(turn);
