@@ -7,17 +7,11 @@ import { goToRoom } from '../core/rooms.js';
 import { roomView } from '../core/engine.js';
 import { girl, hop } from '../girl/girl.js';
 import { makeBadge } from '../objects/props.js';
-import { buildSUV, drive } from '../objects/car-trip.js';
-import { heartPath } from '../core/helpers.js';
-import { sfx, noise } from '../core/sound.js';
+import { buildSUV, carDoor, drawCarHome, drive } from '../objects/car-trip.js';
+import { sfx } from '../core/sound.js';
 import { parentTo, parentStep, parentHide } from './parent.js';
 import { paper, paperFloor, box, dot, line, poly } from './paper.js';
 import { BACK, FRONT, LANE, LEFT, PARK_R, SHOP_H, CAR_X } from './layout.js';
-
-function carDoor(ctx, out, t) {
-  noise(ctx, out, t, { gain: 0.3, decay: 0.09, filter: { type: 'lowpass', freq: 420 } });
-  noise(ctx, out, t, { gain: 0.1, decay: 0.03, filter: { type: 'bandpass', freq: 1800, q: 2 } });
-}
 
 // someone else's car, painted on the wall from the front
 function otherCar(g, x, ground, color) {
@@ -52,13 +46,7 @@ export function buildParking(mall) {
   car.rotation.y = Math.PI; // pointing home
   mall.add(car);
   const spot = new THREE.Vector3(CAR_X + 0.1, 0, LANE);
-  const badge = makeBadge((g) => {
-    // the car with a little house over it: home
-    box(g, '#9aa1a8', -64, 6, 128, 34, 12); poly(g, '#3c4a5c', -34, 8, -14, -20, 34, -20, 52, 8);
-    dot(g, '#1b1c20', -36, 42, 16); dot(g, '#1b1c20', 36, 42, 16); dot(g, '#c9ced6', -36, 42, 8); dot(g, '#c9ced6', 36, 42, 8);
-    box(g, '#ffe1c9', -20, -52, 40, 28); poly(g, '#ff7a9a', -28, -50, 0, -78, 28, -50);
-    g.fillStyle = '#ff74a6'; heartPath(g, 0, -48, 18);
-  });
+  const badge = makeBadge(drawCarHome);
   badge.position.set(CAR_X, 2.35, 0.3);
   mall.add(badge);
   registerStation({

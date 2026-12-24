@@ -49,10 +49,10 @@ export function frameHer() {
   return flyCamera(look.clone().addScaledVector(away.normalize(), dist), look, 0.6, false);
 }
 
-/** bite: a little 3D snack for her hand. drink: true for something she sips. */
-export async function enjoy(bite, { drink = false } = {}) {
+/** bite: a little 3D snack for her hand. drink: true for something she sips. seated: she stays in her seat, and the caller has framed her. */
+export async function enjoy(bite, { drink = false, seated = false } = {}) {
   closePanel();
-  frameHer();
+  if (!seated) frameHer();
   bite.position.set(0, -0.42, 0.02);
   bite.rotation.x = -ARM_UP_X; // upright once the arm is up
   bite.scale.setScalar(0.01);
@@ -74,6 +74,6 @@ export async function enjoy(bite, { drink = false } = {}) {
   eatArm.pivot.remove(bite);
   eatAmt = eatArm.reach.amount = 0;
   head.rotation.x = 0;
-  hop();
+  if (!seated) hop();
   await floatSmiley();
 }

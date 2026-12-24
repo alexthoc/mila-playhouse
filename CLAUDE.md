@@ -50,6 +50,8 @@ src/family/              Mom and Dad: index.js (who they are), family.js (their 
                          other hair and clothes colours: likeMom(), likeDad(); the teacher and the shopkeepers)
 src/pets/                the dogs: dog.js (model + poses), pets.js (what they do all day), index.js (the two dogs)
 src/rooms/<room>/        one folder per room: index.js places everything, shell.js (walls/floor), furniture.js
+src/rooms/playground/    the school playground, between the car and the classroom: seen flat from the side with its own view.js, painted with the
+                         mall's paper.js; the things to play on are in src/objects/ (slide, seesaw, bench, school-gate)
 src/mall/                the shopping mall, seen flat from the side: view.js (camera, taps), paper.js (flat look), layout.js, elevator.js, parking.js...
   parent.js              Mom or Dad, who always comes along: walks behind her, rides the elevator, drives home
   stand.js               the "coming soon" stand: the free place downstairs for the next shop

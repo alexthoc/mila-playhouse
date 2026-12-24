@@ -1,13 +1,14 @@
 // The drive to school or the mall and back: when she goes out of the front door to one of them, and when
-// she goes home (the classroom door, the car parked at the mall), a short scene plays first: the family's grey SUV (a low-poly Omoda C9: coupe-style sloping roof, a big
+// she goes home (the playground gate, the car parked at the mall), a short scene plays first: the family's grey SUV (a low-poly Omoda C9: coupe-style sloping roof, a big
 // dark grille and light bars across the front and back) drives along a sunny road for 5 seconds.
 // The scene is built once, far below the house (out of the camera's reach), and the camera visits
 // it while the car drives. Then the front door goes on to the room as usual.
 import * as THREE from 'three';
-import { mat, mesh, rbox, canvasTex } from '../core/helpers.js';
+import { mat, mesh, rbox, canvasTex, heartPath } from '../core/helpers.js';
 import { camera, controls, world } from '../core/engine.js';
 import { tween } from '../core/tween.js';
 import { sfx, tone, noise } from '../core/sound.js';
+import { box, dot, poly } from '../mall/paper.js';
 
 const FAR = new THREE.Vector3(0, -500, 0); // where the scene lives, out of sight of every room
 const DRIVE_SECONDS = 5;
@@ -228,6 +229,21 @@ export async function drive({ home = false } = {}) {
   sfx(beep);
   controls.enabled = wasEnabled;
   driving = false;
+}
+
+// ---- where the car is parked (the mall, the street at school)
+/** Its door shutting. */
+export function carDoor(ctx, out, t) {
+  noise(ctx, out, t, { gain: 0.3, decay: 0.09, filter: { type: 'lowpass', freq: 420 } });
+  noise(ctx, out, t, { gain: 0.1, decay: 0.03, filter: { type: 'bandpass', freq: 1800, q: 2 } });
+}
+/** The picture for its bubble. */
+export function drawCarHome(g) {
+  // the car with a little house over it: home
+  box(g, '#9aa1a8', -64, 6, 128, 34, 12); poly(g, '#3c4a5c', -34, 8, -14, -20, 34, -20, 52, 8);
+  dot(g, '#1b1c20', -36, 42, 16); dot(g, '#1b1c20', 36, 42, 16); dot(g, '#c9ced6', -36, 42, 8); dot(g, '#c9ced6', 36, 42, 8);
+  box(g, '#ffe1c9', -20, -52, 40, 28); poly(g, '#ff7a9a', -28, -50, 0, -78, 28, -50);
+  g.fillStyle = '#ff74a6'; heartPath(g, 0, -48, 18);
 }
 
 // hook for automated tests
