@@ -7,8 +7,10 @@ import { onTick } from '../core/loop.js';
 import { tween, angleLerp } from '../core/tween.js';
 import { currentRoom } from '../core/rooms.js';
 import { stations } from '../core/stations.js';
+import { game } from '../core/state.js';
 import { girl, isWalking } from '../girl/girl.js';
 import { FAMILY, buildParent } from '../family/index.js';
+import { itsTime } from '../family/every-minute.js';
 import { takeParent, parentBack } from '../family/family.js';
 import { HALF, LANE, LIFT, RIGHT, UP, isUpstairs } from './layout.js';
 
@@ -18,7 +20,7 @@ const NEAR = 0.75, FAR = 0.9;   // how close to her they stand
 const CLEAR = 0.9;              // how far they stay from the things she can tap
 const MAX_SPEED = 1.9;
 
-const parents = {}; // id -> { root, update }
+const parents = {}; // id -> their model (family/chibi.js) and what they do every minute
 let now = null;     // the one who came along this time
 let led = null;     // { x, resolve } while the elevator or the car says where to go; `true` while it moves them itself
 let moving = false;
@@ -30,15 +32,16 @@ export function buildParents(mall) {
     person.root.traverse((o) => { if (o.isMesh) o.raycast = () => {}; });
     person.root.visible = false;
     mall.add(person.root);
-    parents[look.id] = person;
+    parents[look.id] = { doll: person, does: look.does };
   });
 }
 
 /** She just got out of the car: someone gets out with her. */
 export function parentArrives() {
   const id = takeParent(FAMILY.map((look) => look.id));
-  Object.entries(parents).forEach(([key, p]) => { p.root.visible = key === id; });
-  now = { id, ...parents[id] };
+  Object.entries(parents).forEach(([key, p]) => { p.doll.root.visible = key === id; p.doll.stopActing(); });
+  const { doll, does } = parents[id];
+  now = { id, doll, does, root: doll.root, update: doll.update };
   now.root.position.set(girl.position.x - GAP, girl.position.y, Z);
   now.root.rotation.y = 0;
   led = null;
@@ -86,7 +89,7 @@ onTick((dt, elapsed) => {
   if (currentRoom() !== 'mall') { now = null; parentBack(); return; } // home again, together
   const dir = Math.sign(girl.position.x - lastX);
   lastX = girl.position.x;
-  const { root, update } = now;
+  const { root, update, doll } = now;
   if (led !== true) {
     const to = goalX(dir) - root.position.x, far = Math.abs(to);
     moving = far > (moving || led ? 0.02 : 0.12);
@@ -95,10 +98,11 @@ onTick((dt, elapsed) => {
     const close = girl.visible ? Math.max(0, 1 - Math.abs(girl.position.x - root.position.x) / NEAR) : 0;
     root.position.z += (Z - Math.min(0.25, close * 0.6) - root.position.z) * Math.min(1, dt * 8);
     // walking they look ahead, standing they look out at us, a bit towards her
-    const face = moving ? Math.sign(to) * Math.PI / 2 : Math.sign(girl.position.x - root.position.x) * 0.35;
+    const face = moving ? Math.sign(to) * Math.PI / 2 : doll.acting ? 0 : Math.sign(girl.position.x - root.position.x) * 0.35;
     root.rotation.y = angleLerp(root.rotation.y, face, Math.min(1, dt * 7));
     if (led && !moving) { const { resolve } = led; led = true; resolve(); }
   }
+  if (now.does && itsTime(now.id, dt, !led && !moving && root.visible && !isWalking() && game.state === 'idle')) doll.act(now.does);
   update(dt, elapsed, moving);
 });
 
@@ -133,5 +137,6 @@ window.__milasMallParent = {
   get id() { return now && now.id; },
   get visible() { return !!now && now.root.visible; },
   get walking() { return moving; },
+  get acting() { return !!now && now.doll.acting; },
   get pos() { return now && now.root.position.toArray().map((n) => +n.toFixed(2)); },
 };
