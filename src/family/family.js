@@ -2,15 +2,18 @@
 // or neither). They come in and go out through the front door in the hall (objects/front-door.js)
 // and walk between rooms through the doors, like the dogs. While home they hang out calmly in their
 // own rooms: standing for a good while, strolling a few steps now and then, and stepping out of
-// Mila's way when she walks up. No interaction yet: tapping them does nothing (taps go straight through).
+// Mila's way when she walks up, or when they hide her from the camera (see "keeping out of the camera's way"). No interaction yet: tapping them does nothing (taps go straight through).
 //
 // Rooms let them in with placeFamily(room, id) (one line in the room's index.js, id as in
 // registerRoom). Like the dogs, they only walk around in the room that's on screen; anywhere else
 // they move straight to where they're going and are found settled there when Mila comes in.
 // When Mila goes to the mall one of them comes along (mall/parent.js) and isn't home until she's back.
 import * as THREE from 'three';
+import { camera, controls, homePosition, homeTarget } from '../core/engine.js';
 import { onTick } from '../core/loop.js';
 import { angleLerp } from '../core/tween.js';
+import { currentRoom } from '../core/rooms.js';
+import { game } from '../core/state.js';
 import { stations } from '../core/stations.js';
 import { burst } from '../core/sparkles.js';
 import { findPath, cellOf, cellCenter, isFree, NAV } from '../nav/nav.js';
@@ -21,6 +24,7 @@ const DECIDE_EVERY = 5 * 60;   // seconds between deciding who's home
 const REST = [45, 120];        // seconds standing in one spot
 const ROOM_SWAP = [2 * 60, 4 * 60]; // seconds before maybe moving to their other room
 const WALK_SPEED = 0.8;
+const FADE = 0.25;             // seconds to fade out of a close-up
 const OUT = 'out';
 const HUB = 'hall';            // every room's door leads to the hall, and so does the front door
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -62,10 +66,14 @@ export function placeFamily(room, id, looks, build) {
 function makePerson(look, { root, update }) {
   root.traverse((o) => { if (o.isMesh) o.raycast = () => {}; }); // taps go through them
   root.visible = false;
+  const body = new THREE.Group(); // everything you see of them, to fade it without touching root
+  body.add(...root.children);
+  root.add(body);
   const p = {
     id: look.id, rooms: look.rooms, root, update,
     where: OUT, wantHome: false, clock: 0, swapAt: rand(...ROOM_SWAP),
     path: null, done: null, rest: null, faceTo: null, spot: null, needsSpot: false, makeWay: false,
+    body, mats: ownMaterials(body), seen: 1, hidingFor: 0,
   };
   people.push(p);
   live(p);
@@ -122,12 +130,83 @@ function follow(p, points) {
 const walkTo = (p, to) => follow(p, findPath(worldPos(p), to));
 
 // ---------------------------------------------------------------------------
+// keeping out of the camera's way
+// ---------------------------------------------------------------------------
+const TALL = 2, WIDE = 0.45;   // about the size of a grown-up (half as wide)
+const HER = 0.4;               // and half of Mila, pigtails and all
+const PANEL_SIDE = new THREE.Vector3(2.2, 0, 2.1).normalize(); // where the camera goes when a panel opens (core/stations.js)
+/** Is the camera close to her (a panel, eating, washing up...) instead of showing the whole room? */
+const closeUp = () => camera.position.distanceTo(controls.target) < homePosition().distanceTo(homeTarget()) * 0.75;
+/** Would someone standing at v cover her, seen from `eye`? */
+function hidesHer(v, eye) {
+  const dx = girl.position.x - eye.x, dz = girl.position.z - eye.z;
+  const far = Math.hypot(dx, dz);
+  const along = ((v.x - eye.x) * dx + (v.z - eye.z) * dz) / far;
+  if (along <= 0 || along > far - 0.2) return false; // behind the camera, or not in front of her
+  const aside = Math.abs((v.x - eye.x) * dz - (v.z - eye.z) * dx) / far;
+  const k = along / far;
+  const sight = eye.y + (girl.position.y + 0.3 - eye.y) * k; // how high the view of her legs passes there
+  return aside < WIDE + HER * k && sight < TALL;
+}
+const seenAt = new THREE.Vector3();
+/** In a close-up: covering her, on top of her, or in the picture nearer to the camera than she is (they'd fill half of it). */
+function inTheShot(v) {
+  if (hidesHer(v, camera.position) || Math.hypot(v.x - girl.position.x, v.z - girl.position.z) < 0.5) return true;
+  const deep = -seenAt.set(v.x, 1.3, v.z).applyMatrix4(camera.matrixWorldInverse).z;
+  if (deep < -WIDE || deep > camera.position.distanceTo(girl.position) - 0.5) return false;
+  if (deep < 0.6) return true;
+  const half = WIDE * camera.projectionMatrix.elements[0] / deep;
+  return Math.abs(seenAt.applyMatrix4(camera.projectionMatrix).x) < 1 + half;
+}
+/** In the picture in front of something with a panel, when that opens: about 1.2 to each side of it, narrower towards the camera. */
+function inCloseUp(v) {
+  return Object.values(stations).some((st) => {
+    if (!st.panel || !st.spot || st.room !== currentRoom()) return false;
+    const dx = v.x - st.spot.x, dz = v.z - st.spot.z;
+    const along = dx * PANEL_SIDE.x + dz * PANEL_SIDE.z;
+    return along > 0 && Math.abs(dx * PANEL_SIDE.z - dz * PANEL_SIDE.x) < WIDE + Math.max(HER, 1.2 * (1 - along / 4));
+  });
+}
+/** Their own copy of each material, so one of them can fade. */
+function ownMaterials(body) {
+  const copies = new Map();
+  body.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (!copies.has(m)) {
+      const c = m.clone();
+      c.onBeforeCompile = m.onBeforeCompile; // clone() leaves out the recolouring
+      c.customProgramCacheKey = m.customProgramCacheKey;
+      copies.set(m, c);
+    }
+    o.material = copies.get(m);
+  });
+  return [...copies.values()].map((m) => ({ m, opacity: m.opacity, transparent: m.transparent }));
+}
+/** seen: 1 = there, 0 = gone. */
+function fadeTo(p, seen) {
+  if (seen === p.seen) return;
+  p.seen = seen;
+  p.body.visible = seen > 0;
+  p.mats.forEach(({ m, opacity, transparent }) => {
+    const see = transparent || seen < 1;
+    if (m.transparent !== see) { m.transparent = see; m.needsUpdate = true; }
+    m.opacity = opacity * seen;
+  });
+}
+/** Don't come in or go out through a door while she's busy at it. */
+async function doorFree(p, w) {
+  while (shown(p) && game.state !== 'idle' && Math.hypot(w.spot.x - girl.position.x, w.spot.z - girl.position.z) < 1.2) await rest(p, 0.5);
+}
+
+// ---------------------------------------------------------------------------
 // where to stand
 // ---------------------------------------------------------------------------
 function okSpot(p, v) {
   if (!freeAt(v)) return false;
   if (v.x + v.z > 1.6) return false; // not between the camera and the room (grown-ups are tall)
   if (Math.hypot(v.x - girl.position.x, v.z - girl.position.z) < 1.1) return false;
+  if (hidesHer(v, homePosition()) || inCloseUp(v) || (closeUp() && inTheShot(v))) return false;
   // keep clear of the things she uses and the doors
   for (const st of Object.values(stations)) if (!st.pet && st.spot && st.room === p.where && Math.hypot(v.x - st.spot.x, v.z - st.spot.z) < 0.9) return false;
   for (const o of people) {
@@ -179,6 +258,7 @@ async function step(p, next) {
     if (w) {
       p.spot = w.spot;
       await walkTo(p, w.spot);
+      await doorFree(p, w);
       if (w.open) await w.open();
       await follow(p, [w.inside]);
       if (!w.open) burst(w.inside.clone().setY(0.9), 12);
@@ -192,7 +272,8 @@ async function step(p, next) {
   attach(p);
   if (next === OUT) return;
   const w = shown(p) && wayOut(next, from);
-  if (w) {
+  if (w) await doorFree(p, w);
+  if (w && shown(p)) {
     // walk in through the door she can see
     if (w.open) await w.open();
     p.root.position.copy(toLocal(p, w.inside));
@@ -299,11 +380,18 @@ onTick((realDt, elapsed) => {
       if (Math.abs(angleLerp(p.root.rotation.y, p.faceTo, 1) - p.root.rotation.y) < 0.01) p.faceTo = null;
     }
 
-    // standing: count down, or step aside when Mila walks right up
+    // in the camera's way: gone from a close-up straight away; hiding her in the whole room only counts after a moment
+    const here = onNow && p.root.visible;
+    const near = here && closeUp();
+    const inShot = near && inTheShot(worldPos(p));
+    p.hidingFor = here && !near && !isWalking() && hidesHer(worldPos(p), camera.position) ? p.hidingFor + realDt : 0;
+    fadeTo(p, here ? THREE.MathUtils.clamp(p.seen + (inShot ? -realDt : realDt) / FADE, 0, 1) : 1);
+
+    // standing: count down (no strolling through a close-up), or step aside when Mila walks right up or can't be seen
     if (p.rest) {
-      p.rest.t -= dt;
-      const inTheWay = onNow && !walking && p.root.visible && p.where !== OUT && isWalking()
-        && worldPos(p).distanceTo(girlFloor) < 0.75;
+      if (!near || game.state === 'idle') p.rest.t -= dt;
+      const inTheWay = here && !walking && (inShot || p.hidingFor > 1
+        || (isWalking() && worldPos(p).distanceTo(girlFloor) < 0.75));
       if (inTheWay) p.makeWay = true;
       if (p.rest.t <= 0 || inTheWay) { const r = p.rest; p.rest = null; r.resolve(); }
     }
@@ -316,9 +404,15 @@ onTick((realDt, elapsed) => {
 window.__milasFamily = {
   get people() {
     return people.map((p) => ({
-      id: p.id, room: p.where, wantHome: p.wantHome, walking: !!p.path, visible: p.root.visible,
+      id: p.id, room: p.where, wantHome: p.wantHome, walking: !!p.path, visible: p.root.visible, seen: p.seen,
       pos: [+p.root.position.x.toFixed(2), +p.root.position.z.toFixed(2)],
     }));
+  },
+  /** Stand someone at (x, z) in the room they're in. */
+  stand(id, x, z) {
+    const p = people.find((o) => o.id === id);
+    p.spot = new THREE.Vector3(x, 0, z);
+    p.root.position.copy(toLocal(p, p.spot));
   },
   get choice() { return lastChoice; },
   get speed() { return clock.speed; },
