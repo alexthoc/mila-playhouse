@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { onTick } from '../core/loop.js';
 import { angleLerp } from '../core/tween.js';
+import { currentRoom } from '../core/rooms.js';
 import { game } from '../core/state.js';
 import { stations, registerStation, openStation } from '../core/stations.js';
 import { burst } from '../core/sparkles.js';
@@ -361,6 +362,7 @@ window.__milasPets = {
     }));
   },
   get rooms() { return [...rooms.keys()]; },
+  get barkIn() { return barkIn; },
   bark: (id) => barkNow(id ? dogs.find((d) => d.id === id) : undefined),
   get speed() { return clock.speed; },
   set speed(v) { clock.speed = v; },
@@ -372,7 +374,7 @@ window.__milasPets = {
 
 // ---------------------------------------------------------------------------
 // barking: every two to five minutes one of the dogs gives a soft "ruff ruff"
-// (quieter when that dog is in another room)
+// (quieter when that dog is in another room). Only while Mila is home.
 // ---------------------------------------------------------------------------
 const BARK = [2 * 60, 5 * 60]; // seconds between barks
 /** A bark recipe for core/sound.js. size: the dog's size (smaller dog, higher voice). */
@@ -422,6 +424,8 @@ export function happyGrowl(size = 1) {
   };
 }
 let barkIn = rand(...BARK);
+// home is any room the dogs may come in; once she's out of the front door (in the car) she's hidden
+const milaIsHome = () => rooms.has(currentRoom()) && girl.visible;
 /** Make a dog bark now (tests use it; also handy for tricks later). */
 export function barkNow(dog = pick(dogs)) {
   if (!dog) return;
@@ -430,6 +434,8 @@ export function barkNow(dog = pick(dogs)) {
 }
 onTick((realDt) => {
   if (!dogs.length) return;
+  // while she's out the wait starts afresh, so nobody barks the moment she's back
+  if (!milaIsHome()) { barkIn = rand(...BARK); return; }
   barkIn -= realDt * clock.speed;
   if (barkIn > 0) return;
   barkIn = rand(...BARK);
