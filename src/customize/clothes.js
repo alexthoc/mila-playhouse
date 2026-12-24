@@ -10,6 +10,7 @@ import { OUTFITS } from './catalog/clothes.js';
 import { look } from './look.js';
 import { tuckBun } from './hair.js';
 import { showShoes } from './shoes.js';
+import { floppyCone } from './floppy-cone.js';
 
 // Skirts are drawn round, but her waist is slim and a little flat: narrower at the top, full width at the hem.
 function toWaist(grp) {
@@ -415,13 +416,10 @@ const hatRed = mat('#e0312f');
 const hatWhite = mat('#ffffff', { roughness: 0.95 });
 const hBrim = mesh(new THREE.TorusGeometry(0.215, 0.045, 10, 32), hatWhite);
 hBrim.rotation.x = Math.PI / 2;
-const hCone = mesh(new THREE.ConeGeometry(0.235, 0.36, 20), hatRed);
-hCone.position.set(0, 0.17, 0);
-const hTip = mesh(new THREE.ConeGeometry(0.08, 0.2, 12), hatRed);
-hTip.position.set(0.07, 0.38, -0.02); hTip.rotation.z = -0.9;
+const hCone = mesh(floppyCone(0.235, -0.01, 0.17, 0.42, -0.02), hatRed);
 const hPom = mesh(new THREE.SphereGeometry(0.055, 14, 10), hatWhite);
 hPom.position.set(0.17, 0.42, -0.02);
-elfHat.add(hBrim, hCone, hTip, hPom);
+elfHat.add(hBrim, hCone, hPom);
 elfHat.position.set(0, 0.16, -0.02); elfHat.rotation.x = -0.18;
 elfHat.visible = false;
 head.add(elfHat);
