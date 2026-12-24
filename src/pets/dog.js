@@ -3,6 +3,7 @@
 // What the dogs do all day lives in pets.js.
 import * as THREE from 'three';
 import { mat, mesh, rbox, canvasTex } from '../core/helpers.js';
+import { floppyCone } from '../customize/floppy-cone.js';
 
 // speckled "salt & pepper" fur, made once per colour pair
 const furCache = new Map();
@@ -136,13 +137,10 @@ export function buildDog(look) {
     const white = mat('#ffffff', { roughness: 0.95 });
     const brim = mesh(new THREE.TorusGeometry(0.068, 0.02, 8, 20), white);
     brim.rotation.x = Math.PI / 2;
-    const cone = mesh(new THREE.ConeGeometry(0.075, 0.16, 12), red);
-    cone.position.y = 0.08;
-    const tip = mesh(new THREE.ConeGeometry(0.03, 0.08, 8), red);
-    tip.position.set(0.025, 0.175, 0); tip.rotation.z = -0.9;
+    const cone = mesh(floppyCone(0.075, 0, 0.065, 0.19), red);
     const pom = mesh(new THREE.SphereGeometry(0.025, 10, 8), white);
     pom.position.set(0.065, 0.19, 0);
-    hat.add(brim, cone, tip, pom);
+    hat.add(brim, cone, pom);
     hat.position.set(0, 0.085, -0.01); hat.rotation.set(-0.15, 0, 0.2);
     head.add(hat);
   }
