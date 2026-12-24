@@ -1,6 +1,6 @@
 // A grown-up in the same cosy style as Mila: round head with her kind of face, a cylinder body,
 // capsule arms and legs, with one fixed outfit and hairstyle drawn straight onto the model.
-// Used for Mom and Dad (family/index.js says what they wear) and the teacher at school
+// Used for the shopkeepers at the mall (mall/shop.js) and the teacher at school
 // (rooms/school/teacher.js). Low-poly, cached materials.
 //
 // buildPerson(look) returns { root, update(dt, elapsed, walking) }. root stands on the floor at y = 0.

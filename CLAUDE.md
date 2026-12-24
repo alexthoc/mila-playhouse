@@ -44,8 +44,8 @@ src/customize/           everything about how she looks
   index.js               one import line per customisation kind
 src/objects/             things she can use, one file each: closet.js, vanity.js, props.js (bubble + smiley)
   carry.js               the toy in her right hand (picked at toy-box.js): new carry toys go in its TOYS list
-src/family/              Mom and Dad: index.js (who they are), family.js (their day), chibi.js + mom.glb (Mom's 3D model, same style as Mila;
-                         a new grown-up like that is one more .glb), person.js (the older, simple people: Dad, the teacher, shopkeepers)
+src/family/              Mom and Dad: index.js (who they are), family.js (their day), chibi.js + mom.glb, dad.glb (their 3D models, same style as Mila;
+                         a new grown-up like that is one more .glb), person.js (the older, simple people: the teacher, shopkeepers)
 src/pets/                the dogs: dog.js (model + poses), pets.js (what they do all day), index.js (the two dogs)
 src/rooms/<room>/        one folder per room: index.js places everything, shell.js (walls/floor), furniture.js
 src/mall/                the shopping mall, seen flat from the side: view.js (camera, taps), paper.js (flat look), layout.js, elevator.js, parking.js...
