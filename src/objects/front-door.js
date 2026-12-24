@@ -13,7 +13,7 @@ import { onTick } from '../core/loop.js';
 import { burst } from '../core/sparkles.js';
 import { game } from '../core/state.js';
 import { registerStation, closeStation } from '../core/stations.js';
-import { goToRoom, arrivalFrom } from '../core/rooms.js';
+import { goToRoom, arrivalFrom, currentRoom } from '../core/rooms.js';
 import { drive } from './car-trip.js';
 import { addFootprint } from '../nav/nav.js';
 import { girl, walkTo, turnTo, hop } from '../girl/girl.js';
@@ -130,10 +130,10 @@ function frontDoorSound(ctx, out, t) {
 }
 
 const setOpen = (k) => { hinge.rotation.y = -1.35 * k; };
-const openDoor = () => { sfx(frontDoorSound); return tween(0.55, setOpen); };
+const openDoor = (quiet = false) => { if (!quiet) sfx(frontDoorSound); return tween(0.55, setOpen); };
 const shutDoor = () => tween(0.45, (k) => setOpen(1 - k));
-/** For Mom and Dad (family/) coming and going: in the doorway, just in front, and the door itself. Null until the hall is built. */
-export const frontDoorWay = () => spot && { inside: door.position.clone().addScaledVector(fwd, -0.25), spot: spot.clone(), open: openDoor, shut: shutDoor };
+/** For Mom and Dad (family/) coming and going: in the doorway, just in front, and the door itself (silent if Mila isn't in the hall to hear it). Null until the hall is built. */
+export const frontDoorWay = () => spot && { inside: door.position.clone().addScaledVector(fwd, -0.25), spot: spot.clone(), open: () => openDoor(currentRoom() !== 'hall' || !girl.visible), shut: shutDoor };
 
 let spot = null;
 let face = 0;

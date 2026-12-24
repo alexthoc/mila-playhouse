@@ -8,7 +8,7 @@ import { burst } from '../core/sparkles.js';
 import { registerStation } from '../core/stations.js';
 import { sfx, tone, noise } from '../core/sound.js';
 import { addObstacle } from '../nav/nav.js';
-import { twirl } from '../girl/girl.js';
+import { girl, twirl } from '../girl/girl.js';
 import { makeBadge } from './props.js';
 
 // ---------------------------------------------------------------------------
@@ -169,6 +169,7 @@ const floaters = [0, 1, 2].map(() => {
 });
 
 onTick((dt, elapsed) => {
+  if (songEnd && !girl.visible) stopSong(); // she's gone out of the front door: the song stays at home
   const now = performance.now();
   const playing = now < songEnd;
   let lit = -1;
