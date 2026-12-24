@@ -5,6 +5,8 @@
 // point 0..1 lifts the left arm to point at something on that side. To turn them into somebody else (dress-up.js), give that function
 // { name, colours: { piece: changes for recolour() }, shapes: { piece: shape => shape }, head: meshes on the head }.
 // height: how tall they are, in the world. pace: how far a second of their walk takes them, in the file's own size.
+// motions: Meshy's other motions in the file, { name: how many times it goes round }. Each copy then also has act(name) to
+// play one (walking off ends it early), stopActing() to be done with it straight away, and `acting`: is one playing?
 import * as THREE from 'three';
 import { canvasTex } from '../core/helpers.js';
 import { onHead, readGlb, recolour, skeletonOf } from '../girl/glb.js';
@@ -32,14 +34,16 @@ const smile = drawn([160, 64], (g, w, h) => {
 });
 /** Where the coloured part of the eyes is, for recolour(): its middle and size in the model file. */
 export const iris = (x, y, rx, ry) => `(1.0 - smoothstep(0.85, 1.0, length(vec2((abs(vBody.x) - ${x}) / ${rx}, (vBody.y - ${y}) / ${ry})))) * step(0.03, vBody.z) * smoothstep(0.45, 0.7, strong) * smoothstep(0.02, 0.05, bright)`;
+const ACT_IN = 0.35, ACT_OUT = 0.5; // seconds to go into a motion, and back to standing
 const blobShape = new THREE.CircleGeometry(0.36, 28);
 const blobMat = new THREE.MeshBasicMaterial({ color: '#5a3d6b', transparent: true, opacity: 0.16, depthWrite: false });
 
-export function chibi(file, { height, pace }) {
+export function chibi(file, { height, pace, motions = {} }) {
   const waiting = [];
   let ready = false;
   const read = readGlb(file, () => { ready = true; waiting.forEach((o) => { o.visible = true; }); });
-  const { gltf, shapeOf, walk, picture } = read, { nameOf, rest, copy } = skeletonOf(read), clip = walk(nameOf);
+  const { gltf, shapeOf, motion, walk, picture } = read, { nameOf, rest, copy } = skeletonOf(read), clip = walk(nameOf);
+  const acts = Object.fromEntries(Object.keys(motions).map((name) => [name, motion(name, nameOf)]));
   const looks = { lids: closedEyes, smile };
   const plain = new THREE.MeshLambertMaterial({ map: picture, emissive: '#ffffff', emissiveMap: picture, emissiveIntensity: GLOW });
   const shapes = gltf.nodes.filter((n) => n.mesh !== undefined).map((n) => ({ name: n.name, shape: shapeOf(n.mesh), material: looks[n.name] || plain }));
@@ -78,6 +82,27 @@ export function chibi(file, { height, pace }) {
     }));
     const seed = Math.random() * 10, now = new THREE.Vector3(), last = new THREE.Vector3(), v = new THREE.Vector3(), toRoot = new THREE.Matrix4();
     let blend = 0, blinkIn = 1 + Math.random() * 3, look = 0, speed = 0.8;
+
+    // --- one of Meshy's motions, read straight from the file at the moment they're at
+    const readers = Object.fromEntries(Object.entries(acts).map(([name, { tracks }]) => [name, tracks.map((track) => {
+      const [bone, path] = track.name.split('.');
+      return { bone: bones[bone], path, read: track.createInterpolant() };
+    })]));
+    const readQuat = new THREE.Quaternion(), readPos = new THREE.Vector3();
+    let acting = null; // { name, at, amount, ending }
+    function playActing(dt, walking) {
+      const a = acting, { duration } = acts[a.name], end = duration * motions[a.name];
+      a.at = Math.min(a.at + dt, end);
+      if (walking || a.at >= end - ACT_OUT) a.ending = true;
+      a.amount = THREE.MathUtils.clamp(a.amount + (a.ending ? -dt / ACT_OUT : dt / ACT_IN), 0, 1);
+      const k = THREE.MathUtils.smoothstep(a.amount, 0, 1);
+      readers[a.name].forEach(({ bone, path, read }) => {
+        const value = read.evaluate(a.at % duration);
+        if (path === 'quaternion') bone.quaternion.slerp(readQuat.fromArray(value), k);
+        else bone.position.lerp(readPos.fromArray(value), k);
+      });
+      if (a.ending && a.amount === 0) acting = null;
+    }
 
     function update(dt, elapsed, walking, point = 0) {
       // how fast they are really going, so their feet don't slide
@@ -119,6 +144,7 @@ export function chibi(file, { height, pace }) {
       }
       look += ((walking ? 0 : Math.sin(t * 0.35) * 0.35) - look) * Math.min(1, dt * 3);
       turn('Head', q(0, look, Math.sin(t * 0.8) * 0.03));
+      if (acting) playActing(dt, walking);
       if (blend) {
         names.forEach((n) => { bones[n].quaternion.slerp(kept.get(n), blend); });
         bones.Hips.position.lerp(hips, blend);
@@ -137,6 +163,11 @@ export function chibi(file, { height, pace }) {
       if (blinkIn < 0) blinkIn = 2.5 + Math.random() * 3.5;
     }
     update(0, 0, false);
-    return { root, update };
+    return {
+      root, update,
+      act(name) { if (!acting) acting = { name, at: 0, amount: 0, ending: false }; },
+      stopActing() { acting = null; },
+      get acting() { return !!acting; },
+    };
   };
 }

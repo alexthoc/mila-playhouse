@@ -48,7 +48,7 @@ src/objects/             things she can use, one file each: closet.js, vanity.js
   carry.js               the toy in her right hand (picked at toy-box.js): new carry toys go in its TOYS list
 src/family/              Mom and Dad: index.js (who they are), family.js (their day), chibi.js + mom.glb, dad.glb (their 3D models, same style as Mila;
                          a new grown-up like that is one more .glb), dress-up.js (other grown-ups made from those two models with
-                         other hair and clothes colours: likeMom(), likeDad(); the teacher and the shopkeepers)
+                         other hair and clothes colours: likeMom(), likeDad(); the teacher and the shopkeepers), every-minute.js (when Dad dances and Mom waves)
 src/pets/                the dogs: dog.js (model + poses), pets.js (what they do all day), index.js (the two dogs)
 src/rooms/<room>/        one folder per room: index.js places everything, shell.js (walls/floor), furniture.js
 src/rooms/playground/    the school playground, between the car and the classroom: seen flat from the side with its own view.js, painted with the

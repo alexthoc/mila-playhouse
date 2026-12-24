@@ -18,6 +18,7 @@ import { stations } from '../core/stations.js';
 import { burst } from '../core/sparkles.js';
 import { findPath, cellOf, cellCenter, isFree, NAV } from '../nav/nav.js';
 import { girl, isWalking } from '../girl/girl.js';
+import { itsTime } from './every-minute.js';
 import { frontDoorWay } from '../objects/front-door.js';
 
 const DECIDE_EVERY = 5 * 60;   // seconds between deciding who's home
@@ -63,14 +64,15 @@ export function placeFamily(room, id, looks, build) {
   people.filter((p) => p.where === id && p.root.parent !== room).forEach((p) => { room.add(p.root); p.needsSpot = true; });
 }
 
-function makePerson(look, { root, update }) {
+function makePerson(look, doll) {
+  const { root, update } = doll;
   root.traverse((o) => { if (o.isMesh) o.raycast = () => {}; }); // taps go through them
   root.visible = false;
   const body = new THREE.Group(); // everything you see of them, to fade it without touching root
   body.add(...root.children);
   root.add(body);
   const p = {
-    id: look.id, rooms: look.rooms, root, update,
+    id: look.id, rooms: look.rooms, does: look.does, doll, root, update,
     where: OUT, wantHome: false, clock: 0, swapAt: rand(...ROOM_SWAP),
     path: null, done: null, rest: null, faceTo: null, spot: null, needsSpot: false, makeWay: false,
     body, mats: ownMaterials(body), seen: 1, hidingFor: 0,
@@ -389,12 +391,20 @@ onTick((realDt, elapsed) => {
 
     // standing: count down (no strolling through a close-up), or step aside when Mila walks right up or can't be seen
     if (p.rest) {
-      if (!near || game.state === 'idle') p.rest.t -= dt;
+      if ((!near || game.state === 'idle') && !p.doll.acting) p.rest.t -= dt;
       const inTheWay = here && !walking && (inShot || p.hidingFor > 1
         || (isWalking() && worldPos(p).distanceTo(girlFloor) < 0.75));
       if (inTheWay) p.makeWay = true;
       if (p.rest.t <= 0 || inTheWay) { const r = p.rest; p.rest = null; r.resolve(); }
     }
+
+    // time for Dad's dance or Mom's wave: when they're just standing there with her, in full view, turned towards us
+    if (here && p.does && itsTime(p.id, realDt, !walking && !near && !!p.rest && p.seen === 1 && game.state === 'idle')) {
+      const at = worldPos(p);
+      p.faceTo = Math.atan2(camera.position.x - at.x, camera.position.z - at.z);
+      p.doll.act(p.does);
+    }
+    if (!here) p.doll.stopActing();
 
     if (onNow && p.root.visible) p.update(realDt, elapsed, walking);
   }
@@ -404,7 +414,7 @@ onTick((realDt, elapsed) => {
 window.__milasFamily = {
   get people() {
     return people.map((p) => ({
-      id: p.id, room: p.where, wantHome: p.wantHome, walking: !!p.path, visible: p.root.visible, seen: p.seen,
+      id: p.id, room: p.where, wantHome: p.wantHome, walking: !!p.path, acting: p.doll.acting, visible: p.root.visible, seen: p.seen,
       pos: [+p.root.position.x.toFixed(2), +p.root.position.z.toFixed(2)],
     }));
   },
