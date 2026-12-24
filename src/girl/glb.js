@@ -133,7 +133,7 @@ export function recolour(material, name, changes) {
       .replace('#include <map_fragment>', `#include <map_fragment>
         vec3 own = texture2D(map, vMapUv).rgb;
         float bright = dot(own, vec3(0.2126, 0.7152, 0.0722)), strong = 1.0 - own.b / max(own.r, 0.001);
-        ${changes.map(({ light, where }, i) => `diffuseColor.rgb = mix(diffuseColor.rgb, min(uTone${i} * min(pow(bright / ${light.toFixed(4)}, 0.7), 1.4), vec3(1.0)), ${where});`).join('\n')}`)
+        ${changes.map(({ light, where }, i) => `diffuseColor.rgb = mix(diffuseColor.rgb, ${light ? `min(uTone${i} * min(pow(bright / ${light.toFixed(4)}, 0.7), 1.4), vec3(1.0))` : `uTone${i}`}, ${where});`).join('\n')}`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= diffuseColor.rgb;');
   };
   material.customProgramCacheKey = () => `recolour-${name}`;

@@ -6,6 +6,7 @@ import { closeStation } from '../../../core/stations.js';
 import { enjoy } from '../../../objects/eating.js';
 import { box, dot, line } from '../../paper.js';
 import { shopPanel } from '../../shop.js';
+import { likeMom } from '../../../family/dress-up.js';
 
 const TREATS = [
   {
@@ -117,7 +118,7 @@ export default {
       for (let x = 18; x < w - 40; x += 53) { box(g, '#d99467', x, top + 24, 42, h - top - 38, 8); }
       g.save(); g.translate(w / 2, top + 50); dot(g, '#fff3dc', 0, 0, 27); dot(g, '#7a4a30', 0, 0, 13, 18); line(g, '#fff3dc', 3, 3, -15, -4, 0, 3, 15); g.restore();
     }, 2.3, 1.62);
-    shop.keeper({ skin: '#f2c09c', hair: '#6b4128', hairStyle: 'bob', top: '#4fae8b', pants: '#4a3f6b', shoes: '#4a3f6b', lashes: true, scale: 1.04 });
+    shop.keeper(likeMom({ name: 'coffee', hair: '#96452a', style: 'bun', tie: '#4fae8b', dress: '#4fae8b', apron: '#fff3dc', eyes: '#5d9a5a' }));
     shop.station({
       panel: 'mall-coffee',
       bubble(g) { g.scale(2, 2); cup(g, -4, 24, 1.3); steam(g, -3, -13, 0.9); g.strokeStyle = '#e6a5c0'; steamLines(g); },

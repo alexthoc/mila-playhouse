@@ -1,9 +1,8 @@
-// A grown-up with a 3D model in the same style as Mila's (made with Meshy, like hers). Works like buildPerson() in
-// person.js and gives back the same things, so wherever Mom or Dad goes it doesn't matter which one made them.
+// A grown-up with a 3D model in the same style as Mila's (made with Meshy, like hers).
 //
 // chibi(file, { height, pace }) reads the model once. Call the function it returns for each copy of them (one at
 // home, one at the mall): it gives { root, update(dt, elapsed, walking, point) }. root stands on the floor at y = 0;
-// point 0..1 lifts the left arm to point at something on that side. To turn them into somebody else, give that function
+// point 0..1 lifts the left arm to point at something on that side. To turn them into somebody else (dress-up.js), give that function
 // { name, colours: { piece: changes for recolour() }, shapes: { piece: shape => shape }, head: meshes on the head }.
 // height: how tall they are, in the world. pace: how far a second of their walk takes them, in the file's own size.
 import * as THREE from 'three';

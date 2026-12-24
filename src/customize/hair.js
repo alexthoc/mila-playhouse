@@ -147,7 +147,7 @@ let topBun;
   topBun = bun;
 }
 // each colour: for the strands of her picture (null: as in the picture), and for the plain bits
-const shades = (colour) => [colour.id === 'brown' ? null : colour.id === 'black' ? '#453a44' : colour.color, new THREE.Color(colour.id === 'brown' ? '#5c3c2a' : colour.color).multiplyScalar(0.92)];
+const shades = (colour) => [colour.id === 'brown' ? null : colour.id === 'black' ? '#453a44' : colour.color, new THREE.Color({ brown: '#5c3c2a', black: '#3b323a' }[colour.id] || colour.color).multiplyScalar(0.92)];
 /**
  * A hairstyle for another child, in the colour with this id: { strands: the material for the hair on the head,
  * bits: the rest of the style, measured from the middle of the head }. ribbon: the colour of its ties and bows.
