@@ -6,7 +6,7 @@ import { onTick } from '../../core/loop.js';
 import { angleLerp } from '../../core/tween.js';
 import { game } from '../../core/state.js';
 import { leaveStay, stayingStation } from '../../core/stations.js';
-import { girl, walkTo, isWalking } from '../../girl/girl.js';
+import { girl, walkTo, isWalking, isActing } from '../../girl/girl.js';
 import { HALF, LANE, RIGHT } from './layout.js';
 
 const SEE_H = 5.3;   // how much the camera sees, in units high...
@@ -49,7 +49,7 @@ onTick((dt) => {
   if (roomView() !== playgroundView) return;
   aimSun(girl.position.x, 0, true);
   // standing around, she looks out at us
-  if (game.state === 'idle' && !isWalking() && !stayingStation()) girl.rotation.y = angleLerp(girl.rotation.y, 0, Math.min(1, dt * 6));
+  if (game.state === 'idle' && !isWalking() && !isActing() && !stayingStation()) girl.rotation.y = angleLerp(girl.rotation.y, 0, Math.min(1, dt * 6));
   if (playgroundView.held) { at.copy(controls.target); return; }
   at.lerp(findGoal(), 1 - Math.exp(-dt * 4));
   controls.target.copy(at);

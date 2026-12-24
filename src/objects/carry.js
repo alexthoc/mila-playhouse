@@ -1,11 +1,11 @@
 // The toy she carries around in her right hand, in every room and at the mall. Picked at the toy box
 // (objects/toy-box.js). While that hand is busy (eating, brushing, petting a dog...) or
-// she's sitting or lying somewhere, the toy is tucked away and comes back by itself afterwards.
+// she's sitting or lying somewhere, or stamping her feet, the toy is tucked away and comes back by itself afterwards.
 import { load, save } from '../core/save.js';
 import { onTick } from '../core/loop.js';
 import { stayingStation } from '../core/stations.js';
 import { sfx, tone } from '../core/sound.js';
-import { arms } from '../girl/girl.js';
+import { arms, isActing } from '../girl/girl.js';
 import { isLocked } from '../customize/shop.js';
 import { RUMI_SWORD, rumiSwordModel } from './rumi-sword.js';
 
@@ -36,7 +36,7 @@ let out = 0;             // 0 tucked away .. 1 in her hand
 let free = 0;            // seconds since the hand was last busy
 onTick((dt) => {
   const r = hand.pivot.rotation;
-  free = r.x < BUSY || stayingStation() ? 0 : free + dt;
+  free = r.x < BUSY || stayingStation() || isActing() ? 0 : free + dt;
   const id = carried();
   if (id && !models[id]) {
     const m = models[id] = TOYS.find((t) => t.id === id).model();

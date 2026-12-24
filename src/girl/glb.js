@@ -8,7 +8,7 @@ const NAMES = { POSITION: 'position', NORMAL: 'normal', TEXCOORD_0: 'uv', TEXCOO
 
 /**
  * file: the bytes. onPicture: called when the picture is unpacked (a moment later).
- * Returns { gltf, accessor(i), shapeOf(mesh), walk(nameOf), picture }.
+ * Returns { gltf, accessor(i), shapeOf(mesh), motion(name, nameOf), walk(nameOf), picture }.
  */
 export function readGlb(file, onPicture) {
   const view = new DataView(file.buffer, file.byteOffset, file.byteLength);
@@ -30,9 +30,12 @@ export function readGlb(file, onPicture) {
     g.setIndex(accessor(p.indices));
     return g;
   }
-  /** Meshy's walk, one full step cycle. nameOf(node index) is what the bone is called in the game. */
-  const walk = (nameOf) => new THREE.AnimationClip('walk', -1, gltf.animations[0].channels.map((c) => {
-    const s = gltf.animations[0].samplers[c.sampler], name = nameOf(c.target.node);
+  /** One of Meshy's motions in the file. nameOf(node index) is what the bone is called in the game. */
+  const motion = (called, nameOf) => clip(gltf.animations.find((a) => a.name === called), nameOf);
+  /** Meshy's walk, one full step cycle: always the first motion. */
+  const walk = (nameOf) => clip(gltf.animations[0], nameOf);
+  const clip = (animation, nameOf) => new THREE.AnimationClip(animation.name, -1, animation.channels.map((c) => {
+    const s = animation.samplers[c.sampler], name = nameOf(c.target.node);
     const times = accessor(s.input).array, values = accessor(s.output).array;
     return c.target.path === 'rotation'
       ? new THREE.QuaternionKeyframeTrack(`${name}.quaternion`, times, values)
@@ -49,7 +52,7 @@ export function readGlb(file, onPicture) {
   img.onload = () => { picture.image = img; picture.needsUpdate = true; URL.revokeObjectURL(url); onPicture(); };
   img.src = url;
 
-  return { gltf, accessor, shapeOf, walk, picture };
+  return { gltf, accessor, shapeOf, motion, walk, picture };
 }
 
 /**

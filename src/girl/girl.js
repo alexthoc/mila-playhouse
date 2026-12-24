@@ -6,7 +6,7 @@ import { canvasTex } from '../core/helpers.js';
 import { tween, angleLerp } from '../core/tween.js';
 import { onTick, onLateTick } from '../core/loop.js';
 import { findPath } from '../nav/nav.js';
-import { model, pieces } from './model.js';
+import { model, pieces, motions } from './model.js';
 import { pose } from './pose.js';
 
 export const SKIN = '#f6c9a6';
@@ -81,7 +81,8 @@ let walkPhase = 0;
 export const isWalking = () => walking;
 let walkSpeed = 1.45;
 let walkState = null; // { path, speed, resolve }
-export function walkTo(target, speed = 1.45) {
+export async function walkTo(target, speed = 1.45) {
+  if (acting) await stopActing();
   if (walkState) { walkState.resolve(false); walkState = null; }
   const path = findPath(girl.position, target);
   return new Promise((resolve) => {
@@ -153,6 +154,34 @@ export async function standUp(p, dur = 0.5) {
 }
 
 // ---------------------------------------------------------------------------
+// Acting: one of Meshy's motions (motions in model.js), played once. Walking off ends it early
+// ---------------------------------------------------------------------------
+const ACT_IN = 0.3, ACT_OUT = 0.55; // seconds to go into it, and back to standing
+let acting = null; // { name, at, amount, ending, done, resolve }
+export const isActing = () => !!acting;
+/** Play a motion once. The promise ends when she stands normally again. */
+export function act(name) {
+  if (acting) return acting.done;
+  acting = { name, at: 0, amount: 0, ending: false };
+  acting.done = new Promise((resolve) => { acting.resolve = resolve; });
+  return acting.done;
+}
+/** Let her stop what she's acting. The promise ends when she's standing again. */
+export function stopActing() {
+  if (!acting) return Promise.resolve();
+  acting.ending = true;
+  return acting.done;
+}
+function updateActing(dt) {
+  if (!acting) return;
+  const a = acting, length = motions[a.name].duration;
+  if (!a.ending) a.at += dt;
+  if (a.at >= length) { a.at = length; a.ending = true; }
+  a.amount = THREE.MathUtils.clamp(a.amount + (a.ending ? -dt / ACT_OUT : dt / ACT_IN), 0, 1);
+  if (a.ending && a.amount === 0) { acting = null; head.rotation.x = 0; a.resolve(); }
+}
+
+// ---------------------------------------------------------------------------
 // Idle / walk animation, blinking
 // ---------------------------------------------------------------------------
 let blinkTimer = 2.5;
@@ -160,7 +189,9 @@ let eyesClosed = false;
 /** Keep her eyes shut (sleeping) or let her blink again. */
 export function setEyesClosed(closed) { eyesClosed = closed; }
 onTick((dt, elapsed) => {
+  updateActing(dt);
   updateWalk(dt);
+  if (acting) head.rotation.x = 0; // the motion turned it
   // walking / idle animation
   if (walking) {
     walkPhase += dt * 9;
@@ -194,5 +225,6 @@ onTick((dt, elapsed) => {
 // after everything else has moved her joints
 onLateTick((dt) => {
   const seat = girl.position.y + HIP_Y - floorY;
-  pose(dt, { arms, legs, head, headY: HEAD_Y, walking, speed: walkSpeed, sit: sitAmt, knees: THREE.MathUtils.smoothstep(seat, 0.38, 0.46) });
+  pose(dt, { arms, legs, head, headY: HEAD_Y, walking, speed: walkSpeed, sit: sitAmt, knees: THREE.MathUtils.smoothstep(seat, 0.38, 0.46),
+    motion: acting && { name: acting.name, at: acting.at, amount: THREE.MathUtils.smoothstep(acting.amount, 0, 1) } });
 });

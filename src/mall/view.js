@@ -6,7 +6,7 @@ import { camera, controls, aimSun, roomView } from '../core/engine.js';
 import { onTick } from '../core/loop.js';
 import { angleLerp } from '../core/tween.js';
 import { game } from '../core/state.js';
-import { girl, walkTo, isWalking, setFloor } from '../girl/girl.js';
+import { girl, walkTo, isWalking, isActing, setFloor } from '../girl/girl.js';
 import { stations, openStation } from '../core/stations.js';
 import { HALF, LANE, LIFT, RIGHT, UP, isUpstairs } from './layout.js';
 import { parentArrives } from './parent.js';
@@ -76,7 +76,7 @@ onTick((dt) => {
   setFloor(girl.position.y);
   aimSun(girl.position.x, girl.position.y, true);
   // standing around, she looks out at us
-  if (game.state === 'idle' && !isWalking()) girl.rotation.y = angleLerp(girl.rotation.y, FACE_CAMERA, Math.min(1, dt * 6));
+  if (game.state === 'idle' && !isWalking() && !isActing()) girl.rotation.y = angleLerp(girl.rotation.y, FACE_CAMERA, Math.min(1, dt * 6));
   if (mallView.held) { at.copy(controls.target); return; }
   at.lerp(findGoal(), 1 - Math.exp(-dt * 4));
   controls.target.copy(at);

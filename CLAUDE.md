@@ -32,6 +32,7 @@ src/girl/mila.glb        her chibi 3D model (made with Meshy, cut into pieces: h
 src/girl/glb.js          reads our .glb character files (Mila's, Mom's)
 src/girl/model.js        reads mila.glb: pieces, bones; tint() / fabric() recolour a piece, wear() puts things made in code on her skeleton
 src/girl/child.js        other children, sitting (the class): girls are Mila's body with other hair, eyes and clothes, boys have boy.glb
+src/girl/upset.js        her stomp when her mood gets orange and her tantrum at the bottom (Meshy motions, played with act() in girl.js)
 src/girl/pose.js         turns the doll's joints into a real pose each frame: Meshy's walk, bent knees and elbows
 src/customize/           everything about how she looks
   catalog/               data: clothes.js, hair.js (add new items at the END of a list; `price: n` locks an item behind n coins;
