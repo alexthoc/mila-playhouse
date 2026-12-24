@@ -2,7 +2,9 @@
 // the places she can go (pictures only). Like the other doors it has no bubble or glow.
 // A place with a `room` is a real room: she walks out of the door and the game fades to it
 // (school: its playground, rooms/playground/, the mall: mall/). When she comes home from there she appears back at the front door.
-// A place without one just sends her away for a while (a bubble of it floats over the door),
+// A place with a `dress` (school) only lets her go in that dress: without it the button is grey, with a picture of
+// the dress on it, and just gives a little shake.
+// A place without a `room` just sends her away for a while (a bubble of it floats over the door),
 // then she comes home again.
 import * as THREE from 'three';
 import { mat, mesh, rbox, canvasTex } from '../core/helpers.js';
@@ -18,6 +20,9 @@ import { girl, walkTo, turnTo, hop } from '../girl/girl.js';
 import { ui, registerPanel } from '../ui/panel.js';
 import { makeBadge, floatSmiley } from './props.js';
 import { sfx, tone, noise } from '../core/sound.js';
+import { OUTFITS } from '../customize/catalog/clothes.js';
+import { svgFor } from '../customize/icons.js';
+import { look } from '../customize/look.js';
 
 const W = 0.92, H = 2.02;
 const AWAY_SECONDS = 30;
@@ -64,7 +69,7 @@ function drawMall(g) {
 
 // a place to go: its panel button, and what happens there
 const PLACES = [
-  { id: 'school', name: 'School', color: '#ffe1c9', svg: SCHOOL_SVG, draw: drawSchool, seconds: AWAY_SECONDS, room: 'playground' },
+  { id: 'school', name: 'School', color: '#ffe1c9', svg: SCHOOL_SVG, draw: drawSchool, seconds: AWAY_SECONDS, room: 'playground', dress: 'school' },
   { id: 'mall', name: 'Mall', color: '#c9f0ec', svg: MALL_SVG, draw: drawMall, seconds: AWAY_SECONDS, room: 'mall' },
 ];
 
@@ -181,6 +186,12 @@ async function choose(place) {
   await goOut(place);
 }
 
+/** The dress she still has to put on before she can go there, or null when she's ready. */
+function missingDress(place) {
+  if (!place.dress || OUTFITS.dresses[look.dress]?.id === place.dress) return null;
+  return OUTFITS.dresses.find((d) => d.id === place.dress);
+}
+
 function renderPlaces() {
   ui.tabs.innerHTML = '';
   ui.grid.innerHTML = '';
@@ -190,7 +201,15 @@ function renderPlaces() {
     b.dataset.place = p.id;
     b.style.setProperty('--c', p.color);
     b.innerHTML = `<div class="art">${p.svg}</div><div class="name">${p.name}</div><div class="tick">✓</div>`;
-    b.addEventListener('click', () => choose(p));
+    const dress = missingDress(p);
+    if (dress) {
+      b.classList.add('not-ready');
+      b.setAttribute('aria-disabled', 'true');
+      b.querySelector('.art').insertAdjacentHTML('beforeend', `<div class="needs">${svgFor('dress', dress)}</div>`);
+      b.addEventListener('click', () => { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); });
+    } else {
+      b.addEventListener('click', () => choose(p));
+    }
     ui.grid.appendChild(b);
   });
 }
