@@ -136,10 +136,10 @@ function school(yard) {
     for (let y = 0, r = 0; y < h; y += 22, r++) for (let x = r % 2 ? -24 : 0; x < W; x += 48) if ((x * 3 + r * 5) % 7 < 2) box(g, '#e6805f', x + 2, y + 2, 44, 18, 3);
     box(g, '#fff3dc', 0, h - 46, W, 46); box(g, '#e2cfae', 0, h - 50, W, 6); box(g, '#fff3dc', 0, 0, 14, h);
     const door = (SCHOOL.door - SCHOOL.left) * 100;
-    // the sign over the door
+    // the sign over the door, with the school's name
     box(g, '#ffffff', door - 118, 68, 236, 74, 20); box(g, '#3f7fd6', door - 110, 76, 220, 58, 14);
     g.font = '900 42px "Arial Rounded MT Bold", "Trebuchet MS", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    [...'SCHOOL'].forEach((c, i) => { g.fillStyle = ['#ffffff', '#ffe066'][i % 2]; g.fillText(c, door + (i - 2.5) * 33, 107); });
+    g.fillStyle = '#ffffff'; g.fillText('Hennops', door, 107);
     // windows with paper flowers stuck on them
     [door + 160, door + 330].forEach((x) => {
       box(g, '#ffffff', x - 62, 196, 124, 128, 8); box(g, '#bfe6ff', x - 53, 205, 106, 110, 4);
