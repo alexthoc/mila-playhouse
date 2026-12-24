@@ -146,15 +146,36 @@ let topBun;
   hairStyles.bun.add(bun);
   topBun = bun;
 }
+// each colour: for the strands of her picture (null: as in the picture), and for the plain bits
+const shades = (colour) => [colour.id === 'brown' ? null : colour.id === 'black' ? '#453a44' : colour.color, new THREE.Color(colour.id === 'brown' ? '#5c3c2a' : colour.color).multiplyScalar(0.92)];
+/**
+ * A hairstyle for another child, in the colour with this id: { strands: the material for the hair on the head,
+ * bits: the rest of the style, measured from the middle of the head }. ribbon: the colour of its ties and bows.
+ */
+export function hairFor(style, colourId, ribbon) {
+  const [drawn, plain] = shades(HAIR.colors.find((c) => c.id === colourId));
+  const strands = tintMat(0.057, { side: THREE.DoubleSide }), ties = tintMat(0.345, { side: THREE.DoubleSide });
+  tint(strands, drawn);
+  tint(ties, ribbon);
+  const flat = hairMat.clone(), band = bowMat.clone();
+  flat.color.copy(plain); flat.emissive.copy(plain);
+  band.color.set(ribbon); band.emissive.set(ribbon);
+  const own = new Map([[drawnHair, strands], [drawnBows, ties], [hairMat, flat], [bowMat, band]]);
+  const bits = hairStyles[style].clone(true);
+  bits.visible = true;
+  bits.traverse((o) => { if (o.isMesh) o.material = own.get(o.material) || o.material; o.visible = true; });
+  return { strands, bits };
+}
 /** Tuck the bun away while she wears a hat, so it doesn't poke through. */
 export function tuckBun(tucked) { topBun.visible = !tucked; }
 export function applyHair() {
   const style = HAIR.styles[look.hair] || HAIR.styles[0];
   Object.entries(hairStyles).forEach(([id, g]) => { g.visible = id === style.id; });
   const colour = (HAIR.colors[look.hairColor] || HAIR.colors[1]);
-  hairMat.color.set(colour.id === 'brown' ? '#5c3c2a' : colour.color).multiplyScalar(0.92);
-  hairMat.emissive.copy(hairMat.color);
-  tint(drawnHair, colour.id === 'brown' ? null : colour.id === 'black' ? '#453a44' : colour.color); // brown is the colour in her picture
+  const [drawn, plain] = shades(colour);
+  hairMat.color.copy(plain);
+  hairMat.emissive.copy(plain);
+  tint(drawnHair, drawn);
   pieces.tails.visible = style.id === 'pigtails';
   const ribbon = (HAIR.ribbons[look.ribbon] || HAIR.ribbons[0]).color;
   bows.forEach((b) => { b.visible = !!ribbon; });

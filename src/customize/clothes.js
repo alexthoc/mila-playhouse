@@ -426,6 +426,12 @@ elfHat.position.set(0, 0.16, -0.02); elfHat.rotation.x = -0.18;
 elfHat.visible = false;
 head.add(elfHat);
 
+/** A dress by its id, to put on another child: { top: fabric of the top, skirt: [{ geometry, material }] }. */
+export function dressParts(id) {
+  const i = OUTFITS.dresses.findIndex((it) => it.id === id);
+  return { top: bodice(OUTFITS.dresses[i], i), skirt: skirts[i].userData.sync.pairs.map(([o, m]) => ({ geometry: m.geometry, material: o.material })) };
+}
+
 export function applyOutfit() {
   const d = look.dress;
   const wearingDress = d >= 0;

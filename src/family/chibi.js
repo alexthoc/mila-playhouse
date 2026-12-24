@@ -2,11 +2,13 @@
 // person.js and gives back the same things, so wherever Mom or Dad goes it doesn't matter which one made them.
 //
 // chibi(file, { height, pace }) reads the model once. Call the function it returns for each copy of them (one at
-// home, one at the mall): it gives { root, update(dt, elapsed, walking) }. root stands on the floor at y = 0.
+// home, one at the mall): it gives { root, update(dt, elapsed, walking, point) }. root stands on the floor at y = 0;
+// point 0..1 lifts the left arm to point at something on that side. To turn them into somebody else, give that function
+// { name, colours: { piece: changes for recolour() }, shapes: { piece: shape => shape }, head: meshes on the head }.
 // height: how tall they are, in the world. pace: how far a second of their walk takes them, in the file's own size.
 import * as THREE from 'three';
 import { canvasTex } from '../core/helpers.js';
-import { readGlb } from '../girl/glb.js';
+import { onHead, readGlb, recolour, skeletonOf } from '../girl/glb.js';
 
 const GLOW = 0.42; // mostly the flat colours of the picture, like Mila
 const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
@@ -18,7 +20,7 @@ const drawn = (size, draw) => {
   map.flipY = false;
   return new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: GLOW, transparent: true, depthWrite: false });
 };
-const closedEyes = drawn([128, 128], (g, w, h) => {
+export const closedEyes = drawn([128, 128], (g, w, h) => {
   const skin = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
   skin.addColorStop(0, 'rgba(232,192,169,1)'); skin.addColorStop(0.9, 'rgba(232,192,169,1)'); skin.addColorStop(1, 'rgba(232,192,169,0)');
   g.fillStyle = skin; g.fillRect(0, 0, w, h);
@@ -35,17 +37,8 @@ const blobMat = new THREE.MeshBasicMaterial({ color: '#5a3d6b', transparent: tru
 export function chibi(file, { height, pace }) {
   const waiting = [];
   let ready = false;
-  const { gltf, accessor, shapeOf, walk, picture } = readGlb(file, () => { ready = true; waiting.forEach((o) => { o.visible = true; }); });
-  const skin = gltf.skins[0];
-  const nameOf = (i) => gltf.nodes[i].name.replace('mixamorig:', '');
-  const clip = walk(nameOf);
-  const inverse = accessor(skin.inverseBindMatrices);
-  const inverses = skin.joints.map((_, i) => new THREE.Matrix4().fromArray(inverse.array, i * 16));
-  const rest = {}; // where each bone is in the pose they were modelled in (standing, arms out)
-  skin.joints.forEach((j, i) => {
-    const r = rest[nameOf(j)] = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() };
-    inverses[i].clone().invert().decompose(r.pos, r.quat, new THREE.Vector3());
-  });
+  const read = readGlb(file, () => { ready = true; waiting.forEach((o) => { o.visible = true; }); });
+  const { gltf, shapeOf, walk, picture } = read, { nameOf, rest, copy } = skeletonOf(read), clip = walk(nameOf);
   const looks = { lids: closedEyes, smile };
   const plain = new THREE.MeshLambertMaterial({ map: picture, emissive: '#ffffff', emissiveMap: picture, emissiveIntensity: GLOW });
   const shapes = gltf.nodes.filter((n) => n.mesh !== undefined).map((n) => ({ name: n.name, shape: shapeOf(n.mesh), material: looks[n.name] || plain }));
@@ -53,41 +46,23 @@ export function chibi(file, { height, pace }) {
   shapes.forEach(({ shape }) => { shape.computeBoundingBox(); tall = Math.max(tall, shape.boundingBox.max.y); });
   const size = height / tall;
 
-  return function build() {
-    const root = new THREE.Group(), model = new THREE.Group();
+  return function build(change) {
+    const root = new THREE.Group(), { model, bones, names, parentOf, put, turn } = copy();
     model.scale.setScalar(size);
     model.visible = ready;
     if (!ready) waiting.push(model);
     root.add(model);
-
-    // --- their own skeleton
-    const all = gltf.nodes.map((n, i) => {
-      const o = skin.joints.includes(i) ? new THREE.Bone() : new THREE.Object3D();
-      o.name = nameOf(i);
-      return o;
-    });
-    gltf.nodes.forEach((n, i) => (n.children || []).forEach((c) => { if (gltf.nodes[c].mesh === undefined) all[i].add(all[c]); }));
-    const list = skin.joints.map((i) => all[i]), bones = Object.fromEntries(list.map((b) => [b.name, b]));
-    const names = list.map((b) => b.name);
-    const parentOf = Object.fromEntries(list.map((b) => [b.name, rest[b.parent.name] ? b.parent.name : null]));
-    list.forEach((b) => { // from the pose they were modelled in, not a frame of the walk
-      const r = rest[b.name], p = rest[parentOf[b.name]];
-      if (!p) { b.position.copy(r.pos); b.quaternion.copy(r.quat); return; }
-      const back = p.quat.clone().invert();
-      b.position.copy(r.pos).sub(p.pos).applyQuaternion(back);
-      b.quaternion.copy(back.multiply(r.quat));
-    });
-    model.add(bones.Hips);
-    const skeleton = new THREE.Skeleton(list, inverses);
     let lids;
     shapes.forEach(({ name, shape, material }) => {
-      const m = new THREE.SkinnedMesh(shape, material);
-      m.castShadow = material === plain;
-      m.frustumCulled = false;
-      model.add(m);
-      m.bind(skeleton, new THREE.Matrix4());
+      if (change && material === plain) {
+        material = change.colours[name] ? recolour(plain.clone(), `${change.name}-${name}`, change.colours[name]) : plain;
+        if (change.shapes?.[name]) shape = change.shapes[name](shape);
+      }
+      const m = put(shape, material);
+      m.castShadow = !looks[name];
       if (name === 'lids') lids = m;
     });
+    if (change?.head) onHead(bones, rest).add(change.head);
     const blob = new THREE.Mesh(blobShape, blobMat); // soft shadow on the floor
     blob.rotation.x = -Math.PI / 2;
     blob.position.y = 0.014;
@@ -96,13 +71,6 @@ export function chibi(file, { height, pace }) {
     // --- how they move
     const mixer = new THREE.AnimationMixer(model), step = mixer.clipAction(clip).play();
     const kept = new Map(names.map((n) => [n, new THREE.Quaternion()])), hips = new THREE.Vector3();
-    const turns = {};
-    /** Turn a joint around the body's own axes, from the pose they were modelled in. */
-    const turn = (name, by) => {
-      const p = parentOf[name], up = turns[p] || q();
-      turns[name] = up.clone().multiply(by);
-      bones[name].quaternion.copy((p ? up.clone().multiply(rest[p].quat) : q()).invert().multiply(turns[name].clone().multiply(rest[name].quat)));
-    };
     const soles = ['Left', 'Right'].flatMap((side) => [[`${side}Foot`, -0.03], [`${side}Foot`, 0.02], [`${side}ToeBase`, 0.05]].map(([name, dz]) => {
       const r = rest[name], foot = rest[`${side}Foot`].pos;
       return { bone: bones[name], at: new THREE.Vector3(foot.x, 0, foot.z + dz + (name.endsWith('Base') ? 0.02 : 0)).sub(r.pos).applyQuaternion(r.quat.clone().invert()) };
@@ -110,7 +78,7 @@ export function chibi(file, { height, pace }) {
     const seed = Math.random() * 10, now = new THREE.Vector3(), last = new THREE.Vector3(), v = new THREE.Vector3(), toRoot = new THREE.Matrix4();
     let blend = 0, blinkIn = 1 + Math.random() * 3, look = 0, speed = 0.8;
 
-    function update(dt, elapsed, walking) {
+    function update(dt, elapsed, walking, point = 0) {
       // how fast they are really going, so their feet don't slide
       root.getWorldPosition(now);
       const gone = Math.hypot(now.x - last.x, now.z - last.z) / Math.max(dt, 0.001);
@@ -134,12 +102,20 @@ export function chibi(file, { height, pace }) {
       turn('Spine1', q(breath * 0.008));
       turn('Spine2', q(breath * 0.008));
       turn('Neck', q());
+      let down;
       [['Right', -1], ['Left', 1]].forEach(([side, s]) => {
         turn(`${side}UpLeg`, q(0, 0, sway * 0.012 - s * 0.05)); turn(`${side}Leg`, q()); turn(`${side}Foot`, q(0, 0, s * 0.05)); turn(`${side}ToeBase`, q());
         turn(`${side}Shoulder`, q(0, 0, -s * 0.1));
-        turn(`${side}Arm`, new THREE.Quaternion().setFromAxisAngle(X, -0.06 + Math.sin(t * 1.3 + s) * 0.02).multiply(new THREE.Quaternion().setFromAxisAngle(Z, -s * (1.1 - breath * 0.01))));
+        const hang = new THREE.Quaternion().setFromAxisAngle(X, -0.06 + Math.sin(t * 1.3 + s) * 0.02).multiply(new THREE.Quaternion().setFromAxisAngle(Z, -s * (1.1 - breath * 0.01)));
+        turn(`${side}Arm`, hang);
+        if (s > 0) down = hang;
         turn(`${side}ForeArm`, q(0, -s * 0.24, 0)); turn(`${side}Hand`, q()); turn(`${side}HandMiddle4`, q());
       });
+      if (point) { // the left arm comes up, straight out to the side
+        turn('LeftShoulder', q(0, 0, -0.1 * (1 - point)));
+        turn('LeftArm', down.slerp(q(0, 0.1, 0.22), point));
+        turn('LeftForeArm', q(0, -0.24 * (1 - point), 0)); turn('LeftHand', q()); turn('LeftHandMiddle4', q());
+      }
       look += ((walking ? 0 : Math.sin(t * 0.35) * 0.35) - look) * Math.min(1, dt * 3);
       turn('Head', q(0, look, Math.sin(t * 0.8) * 0.03));
       if (blend) {

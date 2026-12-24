@@ -37,18 +37,27 @@ boneList.forEach((b, i) => {
   skeleton.boneInverses[i].clone().invert().decompose(r.pos, r.quat, new THREE.Vector3());
 });
 
+/** Another skeleton like hers, for another child (child.js): { model, bones, put(shape, material) }. */
+export function anotherBody() {
+  const own = new THREE.Group(), all = {};
+  own.add(bones.Hips.clone(true));
+  own.traverse((o) => { if (o.isBone) all[o.name] = o; });
+  const bind = new THREE.Skeleton(boneList.map((b) => all[b.name]), skeleton.boneInverses);
+  return { model: own, bones: all, put: (geometry, material) => onSkeleton(geometry, material, own, bind) };
+}
+
 /** Meshy's walk: { times, tracks: [{ bone, path, values }] }, one full step cycle. */
 export const walkClip = walk((i) => nodes[i].name);
 
 // --- the pieces ---
 /** Put a shape on her skeleton. It needs skinIndex and skinWeight, in body units. */
-function onSkeleton(geometry, material) {
+function onSkeleton(geometry, material, onto = model, bind = skeleton) {
   const m = new THREE.SkinnedMesh(geometry, material);
   m.castShadow = true;
   m.frustumCulled = false;
   m.raycast = () => {}; // taps go through her, to what she stands in front of (and testing every triangle is slow)
-  model.add(m);
-  m.bind(skeleton, new THREE.Matrix4());
+  onto.add(m);
+  m.bind(bind, new THREE.Matrix4());
   return m;
 }
 // Her own light: mostly the flat colours of the picture, with a little of the room's light on top.
@@ -136,7 +145,7 @@ const boneIndex = Object.fromEntries(boneList.map((b, i) => [b.name, i]));
 /**
  * Dress her in something made of ordinary meshes, placed in body units on `group` (which is not in the scene itself).
  * weights(x, y, z) says which bones move that point: { bone: amount }. Returns sync(): call it after changing
- * what is visible or which material a mesh has.
+ * what is visible or which material a mesh has. sync.pairs: each mesh in the group with the one on her skeleton.
  * seated(x, y, z, mesh, bent), for a skirt: where that point goes (before the bones move it) when she sits, with her
  * legs straight or with her knees bent. setSeated() blends to it.
  */
@@ -166,5 +175,6 @@ export function wear(group, weights, seated) {
     m.material = o.material;
   });
   sync();
+  sync.pairs = pairs;
   return sync;
 }

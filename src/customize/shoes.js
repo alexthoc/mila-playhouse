@@ -171,6 +171,15 @@ const feet = [-1, 1].map((s) => {
 });
 pieces.feet.visible = false;
 
+/** Shoes of one style (or 'barefoot'), to put on another child: [{ geometry, material }]. */
+export function shoeParts(style, colour) {
+  return feet.flatMap(({ styles, coloured, sync }) => {
+    const paints = new Map(coloured.map(([, m, paint]) => [m, paint(colour)]));
+    const worn = style === 'barefoot' ? [styles.skin, styles.toes] : [styles[style]];
+    return sync.pairs.filter(([o]) => worn.includes(o.parent)).map(([o, m]) => ({ geometry: m.geometry, material: paints.get(o) || o.material }));
+  });
+}
+
 export function showShoes(style, colour) {
   feet.forEach(({ styles, coloured, sync }) => {
     Object.entries(styles).forEach(([k, g]) => { g.visible = k === style; });

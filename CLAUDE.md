@@ -31,6 +31,7 @@ src/girl/girl.js         walkTo, turnTo, hop, twirl, sitting, blinking. Moves he
 src/girl/mila.glb        her chibi 3D model (made with Meshy, cut into pieces: hair, shirt, shorts, trousers, sneakers...), packed into game.js
 src/girl/glb.js          reads our .glb character files (Mila's, Mom's)
 src/girl/model.js        reads mila.glb: pieces, bones; tint() / fabric() recolour a piece, wear() puts things made in code on her skeleton
+src/girl/child.js        other children, sitting (the class): girls are Mila's body with other hair, eyes and clothes, boys have boy.glb
 src/girl/pose.js         turns the doll's joints into a real pose each frame: Meshy's walk, bent knees and elbows
 src/customize/           everything about how she looks
   catalog/               data: clothes.js, hair.js (add new items at the END of a list; `price: n` locks an item behind n coins;
@@ -45,7 +46,8 @@ src/customize/           everything about how she looks
 src/objects/             things she can use, one file each: closet.js, vanity.js, props.js (bubble + smiley)
   carry.js               the toy in her right hand (picked at toy-box.js): new carry toys go in its TOYS list
 src/family/              Mom and Dad: index.js (who they are), family.js (their day), chibi.js + mom.glb, dad.glb (their 3D models, same style as Mila;
-                         a new grown-up like that is one more .glb), person.js (the older, simple people: the teacher, shopkeepers)
+                         a new grown-up like that is one more .glb), person.js (the older, simple people: the shopkeepers).
+                         The teacher (rooms/school/teacher.js) is Mom's model with other hair and colours
 src/pets/                the dogs: dog.js (model + poses), pets.js (what they do all day), index.js (the two dogs)
 src/rooms/<room>/        one folder per room: index.js places everything, shell.js (walls/floor), furniture.js
 src/mall/                the shopping mall, seen flat from the side: view.js (camera, taps), paper.js (flat look), layout.js, elevator.js, parking.js...
