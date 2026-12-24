@@ -112,13 +112,17 @@ resize();
 camera.position.copy(homePosition());
 controls.update();
 
+let flight = 0;
+/** Move the camera. A new flight takes over from one that's still going (that one stops, but its promise still ends on time). */
 export function flyCamera(toPos, toTarget, dur, panelOpen) {
+  const mine = ++flight;
   const fromPos = camera.position.clone();
   const fromTarget = controls.target.clone();
   const fromOff = { ...view };
   const ps = panelSize();
   const toOff = panelOpen ? { offX: ps.x / 2, offY: ps.y / 2 } : { offX: 0, offY: 0 };
   return tween(dur, (k) => {
+    if (mine !== flight) return;
     camera.position.lerpVectors(fromPos, toPos, k);
     controls.target.lerpVectors(fromTarget, toTarget, k);
     view.offX = fromOff.offX + (toOff.offX - fromOff.offX) * k;
