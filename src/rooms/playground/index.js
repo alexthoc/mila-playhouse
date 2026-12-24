@@ -31,6 +31,6 @@ export function buildPlayground() {
   placeBench(yard, BENCH_X, THINGS);
   placeSlide(yard, SLIDE_X, THINGS);
   placeSeesaw(yard, SEESAW_X, THINGS);
-  placeDoor(yard, SCHOOL.door, SCHOOL.front, 0, 'school', '#8a5a3b');
+  placeDoor(yard, SCHOOL.door, SCHOOL.front, 0, 'school', '#8a5a3b', '', { plain: true });
   return yard;
 }

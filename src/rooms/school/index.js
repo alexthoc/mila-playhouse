@@ -21,7 +21,7 @@ export function buildSchool() {
 
   // things she can use (one line each)
   placeSchoolDesk(room, ROWS[MILA_DESK[0]], PLACES[MILA_DESK[1]], DESK_ROT);
-  placeDoor(room, 2.15, -ROOM, 0, 'playground', '#8a5a3b');
+  placeDoor(room, 2.15, -ROOM, 0, 'playground', '#8a5a3b', '', { plain: true });
 
   placeGirl(new THREE.Vector3(2.15, 0, -2.2), 0);
   return room;

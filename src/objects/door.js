@@ -181,7 +181,8 @@ function doorSound(ctx, out, t) {
  * to: the room it leads to. color: the door's colour.
  * name: optional word painted on the door in rainbow letters (e.g. 'MILA'), in place of the heart.
  * opts (optional): { icon: picture for its bubble (a key of ICONS) when it isn't the room it leads to,
- *   before: async function that plays after she steps through, before the fade }
+ *   before: async function that plays after she steps through, before the fade,
+ *   plain: true for just the colour, without the white panels and the heart }
  */
 export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '', opts = {}) {
   const icon = opts.icon || to;
@@ -207,7 +208,8 @@ export function placeDoor(parent, x, z, rotY, to, color = '#9fd8ff', name = '', 
   const heart = mesh(new THREE.ExtrudeGeometry(heartShape, { depth: 0.02, bevelEnabled: false }), '#ff74a6');
   heart.position.set(DOOR_W / 2, DOOR_H - 0.5, 0.06);
   const knob = mesh(new THREE.SphereGeometry(0.04, 14, 10), '#ffd23f'); knob.position.set(DOOR_W - 0.12, 0.98, 0.09);
-  hinge.add(leaf, panelTop, panelBot, name ? nameSign(name) : heart, knob);
+  hinge.add(leaf, knob);
+  if (!opts.plain) hinge.add(panelTop, panelBot, name ? nameSign(name) : heart);
   door.add(hinge);
   door.position.set(x, 0, z);
   door.rotation.y = rotY;
