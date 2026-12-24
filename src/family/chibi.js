@@ -30,6 +30,8 @@ const smile = drawn([160, 64], (g, w, h) => {
   g.strokeStyle = '#8a4638'; g.lineCap = 'round'; g.lineWidth = 7;
   g.beginPath(); g.moveTo(w * 0.17, h * 0.28); g.quadraticCurveTo(w * 0.5, h * 1.05, w * 0.83, h * 0.28); g.stroke();
 });
+/** Where the coloured part of the eyes is, for recolour(): its middle and size in the model file. */
+export const iris = (x, y, rx, ry) => `(1.0 - smoothstep(0.85, 1.0, length(vec2((abs(vBody.x) - ${x}) / ${rx}, (vBody.y - ${y}) / ${ry})))) * step(0.03, vBody.z) * smoothstep(0.45, 0.7, strong) * smoothstep(0.02, 0.05, bright)`;
 const blobShape = new THREE.CircleGeometry(0.36, 28);
 const blobMat = new THREE.MeshBasicMaterial({ color: '#5a3d6b', transparent: true, opacity: 0.16, depthWrite: false });
 

@@ -7,12 +7,12 @@
 import * as THREE from 'three';
 import { mesh } from '../core/helpers.js';
 import { loose, tint, tintMat } from '../girl/model.js';
-import { dadModel, momModel } from './index.js';
+import { iris } from './chibi.js';
+import { dadModel, momEyes, momModel } from './index.js';
 
 const { smoothstep } = THREE.MathUtils;
 const plain = (color) => new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.42 });
 // where things are, in the sizes of the two model files (for recolour() in girl/glb.js)
-const iris = (x, y, rx, ry) => `(1.0 - smoothstep(0.85, 1.0, length(vec2((abs(vBody.x) - ${x}) / ${rx}, (vBody.y - ${y}) / ${ry})))) * step(0.03, vBody.z) * smoothstep(0.45, 0.7, strong) * smoothstep(0.02, 0.05, bright)`;
 const bib = (low, waist, chest, top) => `step(0.0, vBody.z) * step(vBody.y, ${top}) * step(${low}, vBody.y) * max(step(abs(vBody.x), vBody.y < ${waist} ? 0.2 : 0.046) * step(vBody.y, ${chest}), step(abs(abs(vBody.x) - 0.04), 0.006))`;
 
 // ---- Mom's hair
@@ -80,7 +80,7 @@ export function likeMom({ name, hair, style, tie, dress, flowers = dress, apron,
         { colour: dress, light: 0.6, where: cloth },
         { colour: flowers, light: 0.33, where: `${cloth} * (1.0 - smoothstep(0.3, 0.4, own.g / max(own.r, 0.001)))` }, // they are orange
         ...(apron ? [{ colour: apron, where: bib('0.3', '0.5', '0.58', '0.66') }] : []),
-        ...(eyes ? [{ colour: eyes, light: 0.12, where: iris('0.0485', '0.755', '0.027', '0.032') }] : []),
+        ...(eyes ? [momEyes(eyes)] : []),
       ],
     },
     shapes: { hair: style === 'long' ? grown : sweptBack },
