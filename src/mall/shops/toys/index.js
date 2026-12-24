@@ -17,6 +17,7 @@ import { isLocked } from '../../../customize/shop.js';
 import { sfx, tone, noise } from '../../../core/sound.js';
 import { box, dot, poly } from '../../paper.js';
 import { shopPanel } from '../../shop.js';
+import { likeDad } from '../../../family/dress-up.js';
 
 // ---- sounds
 const squeak = (ctx, out, t) => { tone(ctx, out, t, { freq: 700, to: 1250, gain: 0.12, decay: 0.12 }); tone(ctx, out, t + 0.16, { freq: 1100, to: 640, gain: 0.12, decay: 0.16 }); };
@@ -198,7 +199,7 @@ export default {
       const cols = ['#ff74a6', '#ffd23f', '#8fe0d6', '#ff8a5c'];
       for (let i = 0; i < 4; i++) { box(g, cols[i], 16 + i * 50, top + 26, 42, h - top - 42, 8); g.fillStyle = '#ffffff'; starPath(g, 37 + i * 50, top + 26 + (h - top - 42) / 2, 14); }
     }, 2.2, 1.58);
-    shop.keeper({ skin: '#f8d2b4', hair: '#e8c15a', hairStyle: 'short', top: '#ffd23f', pants: '#4f78d1', shoes: '#e0533d', scale: 1.04 });
+    shop.keeper(likeDad({ name: 'toys', hair: '#e8b04e', shirt: '#ffcf33', braces: '#d23a34', trousers: '#4f78d1', shoes: '#d23a34', eyes: '#4f8fd0' }));
     shop.station({ panel: 'mall-toys', bubble(g) { bear(g, 0, 70, 1.75); } });
   },
 };

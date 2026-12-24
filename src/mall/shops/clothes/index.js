@@ -11,6 +11,7 @@ import { burst } from '../../../core/sparkles.js';
 import { girl, hop } from '../../../girl/girl.js';
 import { box, dot, line, poly } from '../../paper.js';
 import { shopPanel } from '../../shop.js';
+import { likeMom } from '../../../family/dress-up.js';
 
 const KINDS = { dresses: ['dress', 'dress'], shirts: ['shirt', 'shirt'], pants: ['pants', 'pants'], shoes: ['shoe', 'shoes'] }; // list: [picture, field in look]
 const items = () => Object.entries(KINDS).flatMap(([list, [kind]]) => OUTFITS[list]
@@ -97,7 +98,7 @@ export default {
       box(g, '#8f5cc4', 0, top, w, 14, 6); box(g, '#ffffff', 6, top + 12, w - 12, h - top - 12, 4);
       for (let i = 0; i < 3; i++) { box(g, '#f6e8ff', 16 + i * 66, top + 26, 56, h - top - 42, 12); g.fillStyle = i % 2 ? '#ff9ec4' : '#c3a2ff'; heartPath(g, 44 + i * 66, top + 40, 36); }
     }, 2.2, 1.58);
-    shop.keeper({ skin: '#f6c9a6', hair: '#1d1a1c', hairStyle: 'long', top: '#ff74a6', dress: true, skirt: '#7b4dff', shoes: '#ffd23f', lashes: true, scale: 1.02 });
+    shop.keeper(likeMom({ name: 'clothes', hair: '#453a44', style: 'long', dress: '#ff74a6', flowers: '#ffffff' }));
     shop.station({
       panel: 'mall-clothes', frameH: 2.0, targetY: 0.85, leave: backToOwn,
       bubble(g) { dress(g, 0, -82, '#ff74a6', '#ffd23f', 1.45); },

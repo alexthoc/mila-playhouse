@@ -11,13 +11,12 @@
 //
 // build(shop) gets: shop.group (0,0,0 is the middle of its floor, 4.6 wide; +z is towards us), and
 //   shop.counter(draw, w, h, dx)  a painted counter (just to look at, she walks past it)
-//   shop.keeper(look, dx)         a shopkeeper behind it (look as in family/person.js): tapping them is what
+//   shop.keeper(person, dx)       a shopkeeper behind it (made with family/dress-up.js): tapping them is what
 //                                 opens the shop (the bubble over their head is only to look at)
 //   shop.station({ dx, panel, bubble, ... })  where she stands and what opens (see core/stations.js)
 import * as THREE from 'three';
 import { onTick } from '../core/loop.js';
 import { registerStation } from '../core/stations.js';
-import { buildPerson } from '../family/person.js';
 import { makeBadge } from '../objects/props.js';
 import { ui, registerPanel } from '../ui/panel.js';
 import { shopButton, cancelAsking } from '../customize/shop.js';
@@ -52,16 +51,16 @@ export function placeShop(mall, slot, def) {
   def.build({
     group,
     counter(draw, w, h, dx = 0.85) { return paper(group, w, h, dx, 0, -0.35, draw); },
-    keeper(look, dx = 0.95) {
-      const { root, update } = buildPerson(look);
+    keeper({ root, update }, dx = 0.95) {
       root.position.set(dx, 0, -0.8);
+      root.scale.setScalar(0.94); // room for the bubble over their head
       group.add(root);
       person.position.set(dx, COUNTER_TOP + 0.5, -0.3);
       group.add(person);
       onTick((dt, elapsed) => { if (mall.parent) update(dt, elapsed, false); });
       return root;
     },
-    station({ dx = -0.75, bubbleX = 0.95, bubble, badgeY = 2.2, ...more }) {
+    station({ dx = -0.75, bubbleX = 0.95, bubble, badgeY = 2.36, ...more }) {
       const badge = makeBadge(bubble);
       badge.position.set(bubbleX, badgeY, 0.2);
       group.add(badge);

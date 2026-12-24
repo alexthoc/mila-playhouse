@@ -15,7 +15,7 @@ A cosy low-poly 3D game for a 7-year-old on iPad. three.js, bundled with esbuild
 src/main.js              start-up only: imports the parts, builds the room, starts the loop
 src/core/                shared engine. Change it only in its own small PR (see rules)
   engine.js              renderer, scene, camera, lights, `world` group, camera framing
-  loop.js                main loop. Animate with onTick((dt, elapsed) => ...), never edit the loop
+  loop.js                main loop. Animate with onTick((dt, elapsed) => ...), never edit the loop (onLateTick: after all of those, her pose)
   tween.js               tween(seconds, k => ...), wait(), angleLerp()
   helpers.js             mat(), rbox(), mesh(), canvasTex(), heartPath(), starPath()
   sparkles.js            burst(position, count)
@@ -26,18 +26,28 @@ src/core/                shared engine. Change it only in its own small PR (see 
   coins.js               reward coins: counter top right, coins(), buy(key, price). Earned total comes from /coins-earned.js
   mood.js                her mood face + bar top left: cheerUp() / lowerMood(); floatSmiley() cheers her up, it drifts down slowly
 src/nav/nav.js           walking grid + pathfinding. Furniture calls addObstacle() / addFootprint()
-src/girl/girl.js         her body, face, walk/idle/blink animation, walkTo, turnTo, hop, twirl
+src/girl/girl.js         walkTo, turnTo, hop, twirl, sitting, blinking. Moves her like a doll: turn arms[i].pivot, legs[i].pivot, head;
+                         arms[i].reach brings a hand to a place on her body (her mouth)
+src/girl/mila.glb        her chibi 3D model (made with Meshy, cut into pieces: hair, shirt, shorts, trousers, sneakers...), packed into game.js
+src/girl/glb.js          reads our .glb character files (Mila's, Mom's)
+src/girl/model.js        reads mila.glb: pieces, bones; tint() / fabric() recolour a piece, wear() puts things made in code on her skeleton
+src/girl/child.js        other children, sitting (the class): girls are Mila's body with other hair, eyes and clothes, boys have boy.glb
+src/girl/pose.js         turns the doll's joints into a real pose each frame: Meshy's walk, bent knees and elbows
 src/customize/           everything about how she looks
   catalog/               data: clothes.js, hair.js (add new items at the END of a list; `price: n` locks an item behind n coins;
                          priced clothes are sold in the mall's clothes shop and only show in the closet once bought)
   shop.js                locked items in the panels: padlock, price, tap twice to buy
   look.js                the saved look (one object, one save key)
   clothes.js, hair.js    the 3D pieces, applyOutfit(), applyHair()
+  shoes.js               the shoes made in code (all but the sneakers) and her bare feet
   icons.js               the SVG pictures on panel buttons
   panels/                one panel per kind: closet.js, hair.js
   index.js               one import line per customisation kind
 src/objects/             things she can use, one file each: closet.js, vanity.js, props.js (bubble + smiley)
   carry.js               the toy in her right hand (picked at toy-box.js): new carry toys go in its TOYS list
+src/family/              Mom and Dad: index.js (who they are), family.js (their day), chibi.js + mom.glb, dad.glb (their 3D models, same style as Mila;
+                         a new grown-up like that is one more .glb), dress-up.js (other grown-ups made from those two models with
+                         other hair and clothes colours: likeMom(), likeDad(); the teacher and the shopkeepers)
 src/pets/                the dogs: dog.js (model + poses), pets.js (what they do all day), index.js (the two dogs)
 src/rooms/<room>/        one folder per room: index.js places everything, shell.js (walls/floor), furniture.js
 src/mall/                the shopping mall, seen flat from the side: view.js (camera, taps), paper.js (flat look), layout.js, elevator.js, parking.js...
@@ -91,7 +101,7 @@ Rules:
 
 ## Adding things: quick recipes
 
-**A new piece of clothing:** add an entry at the end of the right list in `customize/catalog/clothes.js`. If it uses a new `style` or `pattern`, draw it in `customize/clothes.js` (3D) and `customize/icons.js` (button picture).
+**A new piece of clothing:** add an entry at the end of the right list in `customize/catalog/clothes.js`. Tops, shorts and trousers are pieces of her model with a fabric laid on them. If it uses a new `style` or `pattern`, draw it in `customize/clothes.js` or `customize/shoes.js` (3D; a new shape goes on her skeleton with `wear()`) and `customize/icons.js` (button picture).
 
 **A new object she can use:** copy `objects/vanity.js` as a model. Build the mesh, give it a `FOOTPRINT`, a bubble icon, and export `placeX(parent, x, z)` that adds it, its footprint and bubble, and calls `registerStation({ id, spot, face, panel, ... })`. If it has a panel, register it with `registerPanel(id, { title, render })`. Then add the `placeX` line to the room.
 

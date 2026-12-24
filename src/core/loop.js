@@ -5,6 +5,9 @@ import { updateTweens } from './tween.js';
 
 const callbacks = [];
 export function onTick(fn) { callbacks.push(fn); }
+const late = [];
+/** Like onTick, but after all of those: for what follows from everything else (her skeleton). */
+export function onLateTick(fn) { late.push(fn); }
 
 let lastT = performance.now();
 let elapsed = 0;
@@ -13,6 +16,7 @@ function tick() {
   elapsed += dt;
   updateTweens(dt);
   for (const fn of callbacks) fn(dt, elapsed);
+  for (const fn of late) fn(dt, elapsed);
   if (controls.enabled) controls.update();
   else camera.lookAt(controls.target);
   renderer.render(scene, camera);

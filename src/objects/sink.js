@@ -93,6 +93,8 @@ const ARM_UP_X = -2.05, ARM_UP_Z = -brushArm.side * 0.5;
 onTick((dt) => {
   if (brushAmt <= 0) return;
   scrubT += dt;
+  brushArm.reach.amount = brushAmt;
+  brushArm.reach.at.set(-0.13 + Math.sin(scrubT * 22) * 0.02 * scrub, 0.9, 0.22);
   const p = brushArm.pivot.rotation;
   p.x += (ARM_UP_X - p.x) * brushAmt;
   p.z += (ARM_UP_Z + Math.sin(scrubT * 22) * 0.12 * scrub - p.z) * brushAmt;
@@ -112,7 +114,7 @@ onTick((dt, elapsed) => {
     f.visible = foamOn > 0.01;
     if (!f.visible) return;
     const a = i * 0.9 + elapsed * 0.6;
-    const local = new THREE.Vector3(Math.cos(a) * 0.09, 1.02 + Math.sin(a * 1.7) * 0.03, 0.29 + Math.sin(a) * 0.02);
+    const local = new THREE.Vector3(Math.cos(a) * 0.055, 0.935 + Math.sin(a * 1.7) * 0.02, 0.215 + Math.sin(a) * 0.02);
     f.position.copy(girl.localToWorld(local));
     f.scale.setScalar((0.018 + (i % 3) * 0.008) * foamOn * (1 + Math.sin(elapsed * 6 + i) * 0.15));
   });
@@ -160,7 +162,7 @@ export function placeSink(parent, x, z) {
       scrubT = 0;
       await Promise.all([turning, tween(0.5, (k) => { brushAmt = k; })]);
       // scrub scrub scrub
-      const brushing = loopSound(0.143, brushStroke); // two strokes per scrub, in time with her arm
+      const strokes = loopSound(0.143, brushStroke); // two strokes per scrub, in time with her arm
       await tween(0.3, (k) => { scrub = k; foamOn = k; });
       const mouth = () => girl.localToWorld(new THREE.Vector3(0, 1.05, 0.32));
       for (let i = 0; i < 4; i++) {
@@ -168,10 +170,10 @@ export function placeSink(parent, x, z) {
         burst(mouth(), 5);
       }
       myBrush.userData.paste.visible = false;
-      brushing();
+      strokes();
       await tween(0.3, (k) => { scrub = 1 - k; });
       await tween(0.45, (k) => { brushAmt = 1 - k; foamOn = 1 - k; });
-      brushAmt = 0; scrub = 0; foamOn = 0;
+      brushAmt = brushArm.reach.amount = 0; scrub = 0; foamOn = 0;
       head.rotation.z = 0;
       brushArm.pivot.remove(myBrush);
       myBrush.position.copy(brushHome.pos);

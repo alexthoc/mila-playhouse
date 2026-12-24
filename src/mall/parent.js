@@ -8,9 +8,8 @@ import { tween, angleLerp } from '../core/tween.js';
 import { currentRoom } from '../core/rooms.js';
 import { stations } from '../core/stations.js';
 import { girl, isWalking } from '../girl/girl.js';
-import { FAMILY } from '../family/index.js';
+import { FAMILY, buildParent } from '../family/index.js';
 import { takeParent, parentBack } from '../family/family.js';
-import { buildPerson } from '../family/person.js';
 import { HALF, LANE, LIFT, RIGHT, UP, isUpstairs } from './layout.js';
 
 const Z = LANE - 0.2;           // they walk a little behind her line, so she's always in front
@@ -27,7 +26,7 @@ let lastX = 0;      // where she was last frame
 
 export function buildParents(mall) {
   FAMILY.forEach((look) => {
-    const person = buildPerson(look);
+    const person = buildParent(look);
     person.root.traverse((o) => { if (o.isMesh) o.raycast = () => {}; });
     person.root.visible = false;
     mall.add(person.root);

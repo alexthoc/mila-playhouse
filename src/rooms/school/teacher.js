@@ -1,11 +1,7 @@
-// The teacher: stands at the front next to the blackboard in a long red skirt, a yellow top and
-// long black hair (built with family/person.js, like Mom and Dad). Now and then she turns and
-// points at the board, then back to the class.
-import * as THREE from 'three';
+// The teacher: Mom's 3D model with a blond ponytail and a blue dress with white flowers. She stands at the front next to the
+// blackboard. Now and then she turns and points at the board, then back to the class.
 import { onTick } from '../../core/loop.js';
-import { buildPerson } from '../../family/person.js';
-
-const LOOK = { skin: '#f2c09c', hair: '#1d1a1c', hairStyle: 'long', top: '#ffd23f', skirt: '#d9333f', dress: true, long: true, shoes: '#8a2430', lashes: true, scale: 1.08 };
+import { likeMom } from '../../family/dress-up.js';
 
 let teacher = null;
 let room = null;
@@ -14,9 +10,9 @@ let pointIn = 3;
 let pointing = 0; // 0..1 how far she's turned to the board
 let pointFor = 0;
 
-/** Stand the teacher at (x, z), facing the class (rotY), with the board on her right-hand side. */
+/** Stand the teacher at (x, z), facing the class (rotY), with the board on her left-hand side. */
 export function placeTeacher(parent, x, z, rotY) {
-  teacher = buildPerson(LOOK);
+  teacher = likeMom({ name: 'teacher', hair: '#f2c463', style: 'ponytail', tie: '#4f86d9', dress: '#4f86d9', flowers: '#ffffff' });
   teacher.root.position.set(x, 0, z);
   teacher.root.rotation.y = rotY;
   baseRot = rotY;
@@ -26,7 +22,6 @@ export function placeTeacher(parent, x, z, rotY) {
 
 onTick((dt, elapsed) => {
   if (!teacher || !room.parent) return;
-  teacher.update(dt, elapsed, false);
   pointIn -= dt;
   if (pointIn < 0 && pointFor <= 0) pointFor = 2.5;
   if (pointFor > 0) {
@@ -36,10 +31,7 @@ onTick((dt, elapsed) => {
   const goal = pointFor > 0 ? 1 : 0;
   pointing += (goal - pointing) * Math.min(1, dt * 4);
   teacher.root.rotation.y = baseRot + pointing * 0.7;
-  // her right arm (the board side) comes up to point
-  const arm = teacher.arms[0];
-  arm.pivot.rotation.x = -1.5 * pointing + arm.pivot.rotation.x * (1 - pointing);
-  arm.pivot.rotation.z = -0.12 - 0.5 * pointing;
+  teacher.update(dt, elapsed, false, pointing > 0.01 ? pointing : 0); // her arm on the board's side comes up to point
 });
 
 window.__milasTeacher = { get here() { return !!teacher; }, point() { pointIn = 0; } };

@@ -9,6 +9,7 @@ import { NACHOS, nachosModel } from '../../../objects/nachos.js';
 import { isLocked } from '../../../customize/shop.js';
 import { box, dot, line, poly } from '../../paper.js';
 import { shopPanel } from '../../shop.js';
+import { likeDad } from '../../../family/dress-up.js';
 
 const FOODS = [
   {
@@ -108,16 +109,15 @@ export default {
       dot(g, '#c23f2d', w / 2, top + 50, 31); dot(g, '#fff6e2', w / 2, top + 50, 26); pizzaSlice(g, w / 2, top + 51, 0.5);
       line(g, '#c23f2d', 5, 8, h - 4, w - 8, h - 4);
     }, 2.3, 1.52);
-    const cook = shop.keeper({ skin: '#f6c9a6', hair: '#1d1a1c', hairStyle: 'short', top: '#ffffff', pants: '#e0533d', shoes: '#1c1b20', scale: 1.02 });
     // a cook's hat
     const hat = new THREE.Group();
-    const band = mesh(new THREE.CylinderGeometry(0.17, 0.16, 0.12, 20), '#ffffff'); band.position.y = 0.06;
+    const band = mesh(new THREE.CylinderGeometry(0.098, 0.1, 0.06, 24), '#ffffff');
     hat.add(band);
-    [[-0.09, 0], [0.09, 0], [0, 0.07], [0, -0.07], [0, 0]].forEach(([x, z], i) => { const p = mesh(new THREE.SphereGeometry(0.12, 14, 10), '#ffffff'); p.position.set(x, i === 4 ? 0.2 : 0.16, z); hat.add(p); });
-    hat.position.y = 1.76;
-    cook.add(hat);
+    [[-0.05, 0], [0.05, 0], [0, 0.045], [0, -0.045], [0, 0]].forEach(([x, z], i) => { const p = mesh(new THREE.SphereGeometry(0.068, 14, 10), '#ffffff'); p.position.set(x, i === 4 ? 0.075 : 0.055, z); hat.add(p); });
+    hat.scale.set(1, 0.8, 1);
+    shop.keeper(likeDad({ name: 'cook', hair: '#4a3024', shirt: '#ffffff', apron: '#cf2e2e', trousers: '#5b5f6b', hat }));
     shop.station({
-      panel: 'mall-food', badgeY: 2.38,
+      panel: 'mall-food', badgeY: 2.44,
       bubble(g) { pizzaSlice(g, 0, 4, 1.55); },
     });
   },
