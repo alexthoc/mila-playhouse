@@ -16,7 +16,6 @@ import { burst } from '../core/sparkles.js';
 import { findPath, cellOf, cellCenter, isFree, NAV } from '../nav/nav.js';
 import { girl, isWalking } from '../girl/girl.js';
 import { frontDoorWay } from '../objects/front-door.js';
-import { buildPerson } from './person.js';
 
 const DECIDE_EVERY = 5 * 60;   // seconds between deciding who's home
 const REST = [45, 120];        // seconds standing in one spot
@@ -49,10 +48,10 @@ const toLocal = (p, v) => roomOf(p).worldToLocal(v.clone());
 const freeAt = (v) => isFree(...cellOf(v)) && Math.abs(v.x) < NAV.half && Math.abs(v.z) < NAV.half;
 
 /** Let Mom and Dad into a room. The first call creates them (whoever's home starts in one of their rooms). */
-export function placeFamily(room, id, looks) {
+export function placeFamily(room, id, looks, build) {
   rooms.set(id, room);
   if (!people.length) {
-    looks.forEach(makePerson);
+    looks.forEach((look) => makePerson(look, build(look)));
     decide();
     people.forEach((p) => { if (p.wantHome) { p.where = pick(p.rooms); attach(p); p.needsSpot = true; } });
   }
@@ -60,8 +59,7 @@ export function placeFamily(room, id, looks) {
   people.filter((p) => p.where === id && p.root.parent !== room).forEach((p) => { room.add(p.root); p.needsSpot = true; });
 }
 
-function makePerson(look) {
-  const { root, update } = buildPerson(look);
+function makePerson(look, { root, update }) {
   root.traverse((o) => { if (o.isMesh) o.raycast = () => {}; }); // taps go through them
   root.visible = false;
   const p = {

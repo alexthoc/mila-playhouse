@@ -3,39 +3,15 @@
 // The file is packed into game.js, because the game is also opened straight from a folder.
 import * as THREE from 'three';
 import file from './mila.glb';
+import { readGlb } from './glb.js';
 
-// --- read the file (only what this one file needs) ---
-const view = new DataView(file.buffer, file.byteOffset, file.byteLength);
-const jsonLength = view.getUint32(12, true);
-const gltf = JSON.parse(new TextDecoder().decode(file.subarray(20, 20 + jsonLength)));
-const bin = file.slice(28 + jsonLength); // a copy, so it starts on a whole number
-const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
-const SIZES = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
-function accessor(index) {
-  const a = gltf.accessors[index], v = gltf.bufferViews[a.bufferView];
-  const size = SIZES[a.type], Type = TYPES[a.componentType], bytes = Type.BYTES_PER_ELEMENT;
-  const start = (v.byteOffset || 0) + (a.byteOffset || 0), stride = v.byteStride || size * bytes;
-  const out = new Type(a.count * size);
-  for (let i = 0; i < a.count; i++) out.set(new Type(bin.buffer, start + i * stride, size), i * size);
-  return new THREE.BufferAttribute(out, size, !!a.normalized);
-}
-
+const { gltf, accessor, shapeOf, walk, picture: herPicture } = readGlb(file, () => { model.visible = true; });
 // the picture with all her colours
-export const picture = new THREE.Texture();
-picture.flipY = false;
-picture.colorSpace = THREE.SRGBColorSpace;
-picture.anisotropy = 8;
+export const picture = herPicture;
 
 /** Her model. Hidden for the moment it takes to unpack the picture. */
 export const model = new THREE.Group();
 model.visible = false;
-{
-  const v = gltf.bufferViews[gltf.images[0].bufferView];
-  const url = URL.createObjectURL(new Blob([bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)], { type: gltf.images[0].mimeType }));
-  const img = new Image();
-  img.onload = () => { picture.image = img; picture.needsUpdate = true; model.visible = true; URL.revokeObjectURL(url); };
-  img.src = url;
-}
 
 // --- skeleton ---
 const skin = gltf.skins[0];
@@ -62,17 +38,9 @@ boneList.forEach((b, i) => {
 });
 
 /** Meshy's walk: { times, tracks: [{ bone, path, values }] }, one full step cycle. */
-const anim = gltf.animations[0];
-export const walkClip = new THREE.AnimationClip('walk', -1, anim.channels.map((c) => {
-  const s = anim.samplers[c.sampler], name = nodes[c.target.node].name;
-  const times = accessor(s.input).array, values = accessor(s.output).array;
-  return c.target.path === 'rotation'
-    ? new THREE.QuaternionKeyframeTrack(`${name}.quaternion`, times, values)
-    : new THREE.VectorKeyframeTrack(`${name}.position`, times, values);
-}));
+export const walkClip = walk((i) => nodes[i].name);
 
 // --- the pieces ---
-const NAMES = { POSITION: 'position', NORMAL: 'normal', TEXCOORD_0: 'uv', TEXCOORD_1: 'uv1', JOINTS_0: 'skinIndex', WEIGHTS_0: 'skinWeight' };
 /** Put a shape on her skeleton. It needs skinIndex and skinWeight, in body units. */
 function onSkeleton(geometry, material) {
   const m = new THREE.SkinnedMesh(geometry, material);
@@ -133,10 +101,7 @@ const plain = pictureMat();
 export const pieces = {};
 gltf.nodes.forEach((n) => {
   if (n.mesh === undefined) return;
-  const p = gltf.meshes[n.mesh].primitives[0], g = new THREE.BufferGeometry();
-  for (const [k, i] of Object.entries(p.attributes)) g.setAttribute(NAMES[k], accessor(i));
-  g.setIndex(accessor(p.indices));
-  pieces[n.name] = onSkeleton(g, plain);
+  pieces[n.name] = onSkeleton(shapeOf(n.mesh), plain);
 });
 
 /** Just her left pigtail or its bow, as a loose shape around the point where it's tied, to use somewhere else. */
