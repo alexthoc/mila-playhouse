@@ -120,7 +120,7 @@ function clock(room) {
   dial.position.z = 0.03;
   const c = new THREE.Group();
   c.add(rim, dial);
-  c.position.set(1.05, 2.5, -ROOM + 0.04);
+  c.position.set(1.24, 2.5, -ROOM + 0.04);
   room.add(c);
 }
 
@@ -161,15 +161,15 @@ function plant(room, x, z) {
   addObstacle([x - 0.2, x + 0.2, z - 0.2, z + 0.2]);
 }
 
-// gold stars for good work, pinned on the back wall
+// gold stars for good work, pinned on the back wall between the window and the door
 function stars(room) {
   const tex = canvasTex([256, 128], (g, w, h) => {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#ffb020'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
     ['#ffd23f', '#ff9ec4', '#9fd8ff', '#ffd23f', '#8fdcb0'].forEach((c, i) => { g.fillStyle = c; starPath(g, 34 + i * 47, h / 2, 20); });
   });
-  const chart = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.45), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));
-  chart.position.set(1.05, 1.75, -ROOM + 0.015);
+  const chart = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.3), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));
+  chart.position.set(1.24, 1.75, -ROOM + 0.015);
   room.add(chart);
 }
 
