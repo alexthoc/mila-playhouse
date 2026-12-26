@@ -236,6 +236,53 @@
     display: grid; place-items: center; background: #fff; border: 3px solid var(--pink);
   }
   .item .art .needs svg { width: 44px; height: 44px; filter: none; }
+  /* math test at school: a big sheet of paper with sums, number keys beside it (below it in portrait). 1em = the size of everything */
+  #mathtest {
+    position: fixed; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; gap: 3em;
+    font-size: min(1vw, 1.55vh); font-size: min(1vw, 1.55dvh);
+    background: rgba(74,53,96,0); transition: background .4s; touch-action: none;
+  }
+  #mathtest.open { background: rgba(74,53,96,0.45); }
+  #mathtest .paper, #mathtest .keys { transform: translateY(110vh); transition: transform .45s cubic-bezier(.2,.9,.3,1); }
+  #mathtest.open .paper, #mathtest.open .keys { transform: none; }
+  #mathtest .paper {
+    width: 61em; height: 58em; padding: 2em 1.5em 2em 7.5em; border-radius: 1.2em; display: flex; flex-direction: column;
+    background: linear-gradient(90deg, transparent 5.6em, #ffb3c4 5.6em, #ffb3c4 5.9em, transparent 5.9em),
+      repeating-linear-gradient(#fffdf6 0 4.6em, #d5e6f7 4.6em 4.8em);
+    box-shadow: 0 1.2em 4em rgba(50,30,80,0.4);
+  }
+  #mathtest .name { width: 21em; height: 10.5em; flex: none; margin-left: -1em; transform: rotate(-4deg); fill: none; stroke: #4d5a78; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+  #mathtest .sum { flex: 1; display: flex; align-items: center; gap: 1.6em; }
+  #mathtest .sum > span:not(.mark) { flex: none; font-size: 7em; line-height: 1; min-width: 0.62em; text-align: center; }
+  #mathtest .sum > span.x:not(.mark) { width: 1.25em; text-align: right; }
+  #mathtest button { border: 0; padding: 0; margin: 0; font: inherit; color: inherit; touch-action: manipulation; outline: none; }
+  #mathtest .box {
+    width: 13.5em; height: 12em; flex: none; border-radius: 1.6em; background: #fff; box-shadow: inset 0 0 0 0.5em #b9a9d0;
+    display: grid; place-items: center;
+  }
+  #mathtest .box span { font-family: "Chalkboard SE", "Comic Sans MS", "Segoe Print", var(--font); color: #4d5a78; }
+  #mathtest .box span { font-size: 7.8em; line-height: 1; }
+  #mathtest .box.on { box-shadow: inset 0 0 0 0.7em var(--pink), 0 0 0 0.6em var(--pink-soft); }
+  #mathtest .mark { width: 8.8em; height: 8.8em; flex: none; }
+  #mathtest .mark svg { width: 100%; height: 100%; fill: none; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+  #mathtest .mark path { stroke-dasharray: 1; animation: mathtest-draw .4s ease-out both; }
+  #mathtest .mark path + path { animation-delay: .2s; }
+  #mathtest .right svg { stroke: #35b558; }
+  #mathtest .wrong svg { stroke: #ee4055; }
+  #mathtest .keys { display: grid; grid-template-columns: repeat(3, 9.6em); grid-auto-rows: 11em; gap: 1.4em; transition: transform .45s cubic-bezier(.2,.9,.3,1), opacity .3s; }
+  #mathtest .keys button { border-radius: 2em; background: #fff; color: var(--purple); box-shadow: 0 0.6em 0 #cdbbe4; display: grid; place-items: center; }
+  #mathtest .keys span { font-size: 6em; line-height: 1; }
+  #mathtest .keys button:active { transform: translateY(0.4em); box-shadow: 0 0.2em 0 #cdbbe4; }
+  #mathtest .keys svg { width: 6em; height: 6em; fill: none; stroke: currentColor; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+  #mathtest .keys .next { background: linear-gradient(180deg, #ff8fbb, #ff5f98); color: #fff; box-shadow: 0 0.6em 0 #e04a83; }
+  #mathtest .keys .next.ready { animation: mathtest-ready 1s ease-in-out infinite; }
+  #mathtest.marked .keys { opacity: 0; pointer-events: none; }
+  @keyframes mathtest-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes mathtest-ready { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+  @media (max-aspect-ratio: 105/100) {
+    #mathtest { flex-direction: column; gap: 2.5em; font-size: min(1.55vw, 1.05vh); font-size: min(1.55vw, 1.05dvh); }
+    #mathtest .keys { grid-template-columns: repeat(6, 8.8em); grid-auto-rows: 10em; }
+  }
 </style>
 </head>
 <body>

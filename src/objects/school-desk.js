@@ -2,15 +2,18 @@
 // makeDesk() builds one for the classmates; placeSchoolDesk() puts Mila's empty desk in the room:
 // tap it and she walks over, the chair slides out, she sits down and it slides back in.
 // She stays at her desk until the next tap, then the chair slides out again and she gets up.
+// After a few seconds at her desk she gets a math test (math-test.js); when that's done she gets up by herself.
 import * as THREE from 'three';
 import { mat, mesh, rbox, heartPath } from '../core/helpers.js';
 import { tween, wait } from '../core/tween.js';
 import { burst } from '../core/sparkles.js';
-import { registerStation } from '../core/stations.js';
+import { registerStation, leaveStay } from '../core/stations.js';
 import { addObstacle } from '../nav/nav.js';
 import { girl, sitDown, standUp } from '../girl/girl.js';
 import { makeBadge, floatSmiley, tapArea } from './props.js';
 import { sfx, noise } from '../core/sound.js';
+import { game } from '../core/state.js';
+import { mathTest } from './math-test.js';
 
 // a desk unit is built facing +z: the chair at the origin, the desk in front of it (+z)
 export const SEAT_Y = 0.34;    // top of the chair seat
@@ -106,7 +109,17 @@ function scrape(ctx, out, t) {
   noise(ctx, out, t, { gain: 0.12, attack: 0.05, decay: 0.25, filter: { type: 'bandpass', freq: 700, q: 2 }, to: 1100 });
 }
 
+const TEST_AFTER = 3; // seconds at her desk before the math test
 let sitting = false;
+let sat = 0; // counts the times she sat down, so a test never comes after she got up again
+async function testSoon() {
+  const mine = ++sat;
+  await wait(TEST_AFTER);
+  if (!sitting || mine !== sat || game.state !== 'idle') return;
+  await mathTest();
+  await leaveStay();
+  floatSmiley(); // well done, whatever the marks
+}
 /** Put her own (empty) desk in the room at (x, z), turned by rotY (0 = she faces +z sitting there). */
 export function placeSchoolDesk(parent, x, z, rotY) {
   const { group, chair } = makeDesk(3);
@@ -141,6 +154,7 @@ export function placeSchoolDesk(parent, x, z, rotY) {
       const to = from.clone().add(at(0, 0).sub(at(0, -OUT)));
       await tween(0.35, (k) => { chair.position.z = -OUT * (1 - k); girl.position.lerpVectors(from, to, k); });
       sitting = true;
+      testSoon();
       burst(at(0, DESK_Z, DESK_TOP + 0.2), 20);
       await wait(0.3);
       floatSmiley();
