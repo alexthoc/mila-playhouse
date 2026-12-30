@@ -107,12 +107,15 @@ const skirtProfiles = {
   popstar: [[0.16, 0.6], [0.2, 0.52], [0.24, 0.42], [0.272, 0.33]],
   ice: [[0.16, 0.6], [0.185, 0.5], [0.23, 0.36], [0.3, 0.2], [0.37, 0.05]],
   iceCape: [[0.13, 0.87], [0.2, 0.76], [0.27, 0.56], [0.36, 0.3], [0.45, 0.06], [0.44, 0.03]],
+  balletTop: [[0.15, 0.605], [0.215, 0.585], [0.285, 0.545], [0.325, 0.505]],
+  balletMiddle: [[0.15, 0.59], [0.22, 0.56], [0.285, 0.515], [0.32, 0.47]],
+  balletBottom: [[0.15, 0.575], [0.215, 0.535], [0.27, 0.485], [0.3, 0.435]],
   tutuTop: [[0.16, 0.6], [0.215, 0.53], [0.255, 0.45]],
   tutuBottom: [[0.18, 0.54], [0.235, 0.46], [0.275, 0.38]],
 };
 const FOLDS = {
   gown: [11, 0.014], dots: [9, 0.017], elf: [9, 0.013], gingham: [16, 0.012, 1], nightie: [10, 0.012], tieredTop: [12, 0.014], tieredBottom: [13, 0.018],
-  rainbow: [9, 0.018], popstar: [11, 0.02], ice: [11, 0.008], tutuTop: [15, 0.018], tutuBottom: [17, 0.02],
+  rainbow: [9, 0.018], popstar: [11, 0.02], ice: [11, 0.008], balletTop: [19, 0.034], balletMiddle: [21, 0.036], balletBottom: [17, 0.034], tutuTop: [15, 0.018], tutuBottom: [17, 0.02],
 };
 // how often a print goes round, so dots are round and checks are square
 const PRINT = { gown: [3, 1], dots: [3, 1], gingham: [2, 0.5], nightie: [3, 1], popstar: [3, 1], ice: [3, 1] };
@@ -323,6 +326,9 @@ OUTFITS.dresses.forEach((it, i) => {
   if (it.style === 'tiered') {
     grp.add(skirtOf('tieredTop', dressMats[i]));
     grp.add(skirtOf('tieredBottom', dressTrimMats[i]));
+  } else if (it.style === 'ballet') {
+    // three layers of tulle that stand out around her
+    grp.add(skirtOf('balletBottom', dressMats[i]), skirtOf('balletMiddle', dressTrimMats[i]), skirtOf('balletTop', dressMats[i]));
   } else {
     grp.add(skirtOf(it.style, dressMats[i]));
   }
@@ -362,7 +368,7 @@ OUTFITS.dresses.forEach((it, i) => {
     grp.add(frill);
   }
   // waist sash
-  const sashMat = it.style === 'gown' || it.style === 'popstar' ? mat('#ffd23f', { metalness: 0.3, roughness: 0.4 }) : it.style === 'ice' ? mat('#dff4ff', { metalness: 0.4, roughness: 0.25 }) : it.style === 'elf' ? mat('#2f2f3a') : mat('#ffffff');
+  const sashMat = it.style === 'gown' || it.style === 'popstar' ? mat('#ffd23f', { metalness: 0.3, roughness: 0.4 }) : it.style === 'ice' ? mat('#dff4ff', { metalness: 0.4, roughness: 0.25 }) : it.style === 'elf' ? mat('#2f2f3a') : it.style === 'ballet' ? mat('#ff74a6', { roughness: 0.4 }) : mat('#ffffff');
   const sash = mesh(new THREE.TorusGeometry(0.166, 0.015, 10, 48), sashMat);
   sash.rotation.x = Math.PI / 2;
   sash.position.y = 0.58;
@@ -430,6 +436,17 @@ export function dressParts(id) {
   return { top: bodice(OUTFITS.dresses[i], i), skirt: skirts[i].userData.sync.pairs.map(([o, m]) => ({ geometry: m.geometry, material: o.material })) };
 }
 
+// stockings: her own legs and feet in another colour
+const ownLegs = pieces.legs.material;
+const tightsMats = OUTFITS.tights.map((it) => new THREE.MeshLambertMaterial({ color: it.color, emissive: it.color, emissiveIntensity: 0.3 }));
+/** Put stockings on. If long trousers or a gown would hide them, she gets a tutu with them. */
+export function putOnTights(i) {
+  look.tights = i;
+  const { dresses, pants } = OUTFITS;
+  const hidden = look.dress >= 0 ? ['gown', 'ice'].includes(dresses[look.dress].style) : ['long', 'slim'].includes(pants[look.pants].style);
+  if (hidden) { look.dress = -1; look.pants = pants.findIndex((it) => it.id === 'tutu'); }
+}
+
 export function applyOutfit() {
   const d = look.dress;
   const wearingDress = d >= 0;
@@ -460,5 +477,7 @@ export function applyOutfit() {
   pieces.shoes.visible = sh.style === 'sneaker';
   tint(sneakerMat, look.shoes === 0 ? null : sh.color); // the first pair is the pink one in her picture
   trouserEnd.value = BOOT_TOP[sh.style] ?? 0;
-  showShoes(sh.style, sh.color);
+  const tights = tightsMats[look.tights] || null;
+  pieces.legs.material = tights || ownLegs;
+  showShoes(sh.style, sh.color, tights);
 }

@@ -6,7 +6,7 @@ import { girl, hop } from '../../girl/girl.js';
 import { ui, registerPanel } from '../../ui/panel.js';
 import { OUTFITS } from '../catalog/clothes.js';
 import { look, saveLook } from '../look.js';
-import { applyOutfit } from '../clothes.js';
+import { applyOutfit, putOnTights } from '../clothes.js';
 import { svgFor } from '../icons.js';
 import { isLocked } from '../shop.js';
 
@@ -22,6 +22,7 @@ function isSelected(tab, i) {
   if (tab === 'dresses') return look.dress === i;
   if (tab === 'shirts') return look.dress < 0 && look.shirt === i;
   if (tab === 'pants') return look.dress < 0 && look.pants === i;
+  if (tab === 'tights') return look.tights === i;
   return look.shoes === i;
 }
 function renderTabs() {
@@ -35,16 +36,18 @@ function renderTabs() {
   });
 }
 function renderItems() {
-  const kind = TABS.find((t) => t.key === activeTab).icon;
   ui.grid.innerHTML = '';
-  OUTFITS[activeTab].forEach((item, i) => {
-    if (isLocked(activeTab, item)) return;
+  addItems(activeTab, TABS.find((t) => t.key === activeTab).icon);
+  if (activeTab === 'shoes') addItems('tights', 'tights'); // stockings go with the shoes
+}
+function addItems(tab, kind) {
+  OUTFITS[tab].forEach((item, i) => {
+    if (isLocked(tab, item)) return;
     const b = document.createElement('button');
-    b.className = 'item' + (isSelected(activeTab, i) ? ' selected' : '');
+    b.className = 'item' + (isSelected(tab, i) ? ' selected' : '');
     b.style.setProperty('--c', item.color);
     b.setAttribute('aria-label', item.name);
     b.innerHTML = `<div class="art">${svgFor(kind, item)}</div><div class="tick">✓</div>`;
-    const tab = activeTab;
     b.addEventListener('click', () => choose(tab, i));
     ui.grid.appendChild(b);
   });
@@ -54,6 +57,7 @@ export function choose(tab, i) {
   if (tab === 'shirts') { look.shirt = i; look.dress = -1; }
   if (tab === 'pants') { look.pants = i; look.dress = -1; }
   if (tab === 'shoes') look.shoes = i;
+  if (tab === 'tights') { if (look.tights === i) look.tights = -1; else putOnTights(i); } // tap again to take them off
   applyOutfit();
   saveLook();
   renderItems();
