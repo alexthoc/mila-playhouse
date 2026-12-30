@@ -16,6 +16,7 @@ import { model, bones, rest } from '../girl/model.js';
 import { ui, registerPanel, closePanel } from '../ui/panel.js';
 import { makeBadge, tapArea, floatSmiley } from './props.js';
 import { carry, carried, myToys } from './carry.js';
+import { DOLLS } from './dolls.js';
 import { RUMI_SWORD, rumiSwordModel } from './rumi-sword.js';
 
 const box = new THREE.Group();
@@ -35,6 +36,8 @@ sword.position.set(-0.06, 0.56, -0.02);
 sword.rotation.z = Math.PI - 0.6;
 sword.visible = false;
 box.add(sword);
+// so do her dolls, standing at the back
+const dolls = {}, DOLL_AT = [[-0.22, 0.44, -0.12], [0.04, 0.44, -0.14]];
 
 // ---------------------------------------------------------------------------
 // The pink ball: free, always in the box
@@ -147,8 +150,21 @@ async function playBall() {
 }
 
 let open = 0;
-function setLid(k) { open = k; lid.rotation.x = -1.6 * k; showSword(); ball.visible = playing || open > 0.3; }
-function showSword() { sword.visible = open > 0.3 && carried() !== RUMI_SWORD.id && myToys().some((t) => t.id === RUMI_SWORD.id); }
+function setLid(k) { open = k; lid.rotation.x = -1.6 * k; showToys(); ball.visible = playing || open > 0.3; }
+const inBox = (id) => open > 0.3 && carried() !== id && myToys().some((t) => t.id === id);
+function showToys() {
+  sword.visible = inBox(RUMI_SWORD.id);
+  DOLLS.forEach(({ id, model: make }, i) => {
+    const here = inBox(id);
+    if (here && !dolls[id]) { // made the first time she sees it there
+      const d = dolls[id] = make();
+      d.position.set(...DOLL_AT[i]);
+      d.rotation.set(-0.15, 0, [0.12, -0.06][i]);
+      box.add(d);
+    }
+    if (dolls[id]) dolls[id].visible = here;
+  });
+}
 
 // an open, empty hand with a red no-entry sign: carry nothing
 const EMPTY_HAND = `<svg viewBox="0 0 100 100"><g fill="#f6c9a6" stroke="#dda27c" stroke-width="2.5" stroke-linejoin="round"><path d="M24 50 L10 36 Q5 30 10 26 Q15 22 20 27 L32 39 V16 Q32 9 38 9 Q44 9 44 16 V10 Q44 3 50 3 Q56 3 56 10 V16 Q56 10 62 10 Q68 10 68 17 V25 Q68 19 73.5 19 Q79 19 79 26 V56 Q79 86 52 86 Q36 86 30 68 Z"/><path d="M44 16 V38 M56 14 V38 M68 24 V40" fill="none" stroke-linecap="round"/></g>
@@ -173,7 +189,7 @@ function render() {
       if (t.play) { t.play(); return; }
       if (carried() === t.id) return;
       carry(t.id);
-      showSword();
+      showToys();
       render();
       hop();
     });

@@ -1,5 +1,5 @@
 // The toy shop: pick a teddy, a ball, a robot or a windmill and she plays with it right there.
-// The Rumi Sword costs coins: she buys it here once. From then on it is gone from the shop and waits
+// The Rumi Sword and the dolls Autumn and Melody (0 coins) she buys here once. From then on they are gone from the shop and wait
 // in the toy box in her bedroom (objects/toy-box.js).
 import * as THREE from 'three';
 import { mat, mesh, rbox, starPath } from '../../../core/helpers.js';
@@ -12,7 +12,7 @@ import { girl, body, arms, hop } from '../../../girl/girl.js';
 import { closePanel } from '../../../ui/panel.js';
 import { floatSmiley } from '../../../objects/props.js';
 import { frameHer } from '../../../objects/eating.js';
-import { RUMI_SWORD, rumiSwordModel } from '../../../objects/rumi-sword.js';
+import { TOYS as TO_KEEP } from '../../../objects/carry.js';
 import { isLocked } from '../../../customize/shop.js';
 import { sfx, tone, noise } from '../../../core/sound.js';
 import { box, dot, poly } from '../../paper.js';
@@ -47,7 +47,7 @@ const TOYS = [
     play(toy, k) { toy.userData.spin.rotation.z = -k * Math.PI * 6; },
     svg: `<svg viewBox="0 0 100 100"><rect x="47" y="40" width="6" height="58" rx="3" fill="#a8643c"/><path d="M50 40 L50 6 Q74 10 50 40Z" fill="#ff74a6"/><path d="M50 40 L84 40 Q80 64 50 40Z" fill="#ffd23f"/><path d="M50 40 L50 74 Q26 70 50 40Z" fill="#4fb8d8"/><path d="M50 40 L16 40 Q20 16 50 40Z" fill="#9b7bff"/><circle cx="50" cy="40" r="6" fill="#fff"/></svg>`,
   },
-  RUMI_SWORD,
+  ...TO_KEEP,
 ];
 
 const HOLD_Y = 0.68;
@@ -132,9 +132,10 @@ async function sendHome(t) {
   playing = true;
   closePanel();
   frameHer();
-  const toy = rumiSwordModel();
-  toy.position.set(-0.15, HOLD_Y, 0.4);
-  toy.rotation.z = -Math.PI / 2 + 0.35;
+  const toy = t.model();
+  const { position, rotation } = t.hold?.show || { position: [-0.15, HOLD_Y, 0.4], rotation: [0, 0, -Math.PI / 2 + 0.35] };
+  toy.position.set(...position);
+  toy.rotation.set(...rotation);
   toy.scale.setScalar(0.01);
   body.add(toy);
   await tween(0.5, (k) => { hold = k; toy.scale.setScalar(0.01 + k * 0.99); });
@@ -151,8 +152,8 @@ async function sendHome(t) {
 }
 shopPanel('mall-toys', {
   title: 'Play time!',
-  items: () => TOYS.filter((t) => !t.price || isLocked(t.list, t)), // bought: it's at home now
-  onPick: (t) => (t.price ? sendHome(t) : playWith(t)),
+  items: () => TOYS.filter((t) => t.price == null || isLocked(t.list, t)), // bought: it's at home now
+  onPick: (t) => (t.price != null ? sendHome(t) : playWith(t)),
 });
 
 function bear(g, x, y, s, c = '#c98a4e') {

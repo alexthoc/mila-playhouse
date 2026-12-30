@@ -32,7 +32,7 @@ const hairColour = (id) => (id === 'black' ? '#2b2226' : HAIR.colors.find((c) =>
 // There is a whole class of them, so what is mostly under a desk gets fewer triangles: every third column and second
 // row of a shape that was made as a grid (skirts and shoes are), without its flat underside.
 const thinned = new Map();
-function thin(g) {
+export function thin(g) {
   if (thinned.has(g)) return thinned.get(g);
   const uv = g.attributes.uv, ix = [];
   let n = 1;
