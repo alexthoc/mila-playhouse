@@ -1,4 +1,5 @@
 // Locked clothes and hairstyles: a catalogue entry with a `price` (in coins) starts locked.
+// A price of 0 works the same: she still buys it, it just costs nothing.
 // Locked clothes are sold in the mall's clothes shop (mall/shops/clothes/); the closet leaves them out until then.
 // In a panel, a locked item shows a padlock and its price. The first tap makes the price a big green "buy"
 // button on the item; tapping it again spends the coins, unlocks it for good and puts it on. Without enough
@@ -10,7 +11,7 @@ const LOCK_SVG = '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height=
 let asking = null; // the key of the locked item showing its big buy button, if any
 
 export const shopKey = (list, item) => `${list}:${item.id}`;
-export const isLocked = (list, item) => !!item.price && !isUnlocked(shopKey(list, item));
+export const isLocked = (list, item) => item.price != null && !isUnlocked(shopKey(list, item));
 
 /**
  * Dress up a panel button `b` for a catalogue item. Returns true if the item is locked.

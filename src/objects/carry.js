@@ -7,10 +7,12 @@ import { stayingStation } from '../core/stations.js';
 import { sfx, tone } from '../core/sound.js';
 import { arms, isActing } from '../girl/girl.js';
 import { isLocked } from '../customize/shop.js';
+import { DOLLS } from './dolls.js';
 import { RUMI_SWORD, rumiSwordModel } from './rumi-sword.js';
 
 // toys she can own and carry: { list, id, name, color, svg, price } plus its 3D model (hand at 0,0,0, up is +y)
-const TOYS = [{ ...RUMI_SWORD, model: rumiSwordModel }];
+// and, if it isn't held like the sword, hold: { carry, show }, each a { position, rotation } (see dolls.js)
+export const TOYS = [{ ...RUMI_SWORD, model: rumiSwordModel }, ...DOLLS];
 
 const saved = load('milas-room-carry-v1', { toy: null });
 /** The toys that are hers (bought at the mall). */
@@ -39,9 +41,10 @@ onTick((dt) => {
   free = r.x < BUSY || stayingStation() || isActing() ? 0 : free + dt;
   const id = carried();
   if (id && !models[id]) {
-    const m = models[id] = TOYS.find((t) => t.id === id).model();
-    m.position.set(0, -0.345, 0.015);
-    m.rotation.set(TILT, 0, -hand.side * 0.34);
+    const toy = TOYS.find((t) => t.id === id), m = models[id] = toy.model();
+    const { position, rotation } = toy.hold?.carry || { position: [0, -0.345, 0.015], rotation: [TILT, 0, -hand.side * 0.34] };
+    m.position.set(...position);
+    m.rotation.set(...rotation);
     hand.pivot.add(m);
   }
   out = Math.max(0, Math.min(1, out + (id && free > 0.25 ? dt * 5 : -dt * 7)));

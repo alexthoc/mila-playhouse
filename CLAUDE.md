@@ -35,7 +35,7 @@ src/girl/child.js        other children, sitting (the class): girls are Mila's b
 src/girl/upset.js        her stomp when her mood gets orange and her tantrum at the bottom (Meshy motions, played with act() in girl.js)
 src/girl/pose.js         turns the doll's joints into a real pose each frame: Meshy's walk, bent knees and elbows
 src/customize/           everything about how she looks
-  catalog/               data: clothes.js, hair.js (add new items at the END of a list; `price: n` locks an item behind n coins;
+  catalog/               data: clothes.js, hair.js (add new items at the END of a list; `price: n` locks an item behind n coins, 0 is allowed;
                          priced clothes are sold in the mall's clothes shop and only show in the closet once bought)
   shop.js                locked items in the panels: padlock, price, tap twice to buy
   look.js                the saved look (one object, one save key)
@@ -46,6 +46,7 @@ src/customize/           everything about how she looks
   index.js               one import line per customisation kind
 src/objects/             things she can use, one file each: closet.js, vanity.js, props.js (bubble + smiley)
   carry.js               the toy in her right hand (picked at toy-box.js): new carry toys go in its TOYS list
+  dolls.js               Autumn and Melody, the dolls from the toy shop: Mila's body, small, with other hair and clothes
 src/family/              Mom and Dad: index.js (who they are), family.js (their day), chibi.js + mom.glb, dad.glb (their 3D models, same style as Mila;
                          a new grown-up like that is one more .glb), dress-up.js (other grown-ups made from those two models with
                          other hair and clothes colours: likeMom(), likeDad(); the teacher and the shopkeepers), every-minute.js (when Dad dances and Mom waves)
