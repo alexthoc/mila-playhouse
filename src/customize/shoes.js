@@ -1,4 +1,4 @@
-// The shoes made in code: party shoes, rain boots, elf shoes, school shoes, knee boots, and her bare feet.
+// The shoes made in code: party shoes, rain boots, elf shoes, school shoes, knee boots, ballet shoes, and her bare feet.
 // (The sneakers are part of her 3D model.) Each one is a stack of foot-shaped rings, so it is rounded like the sneakers.
 // Everything is in body units, for her left foot; the right one is its mirror image.
 import * as THREE from 'three';
@@ -10,6 +10,7 @@ const CX = 0.09; // the middle of her foot
 const FOOT = [[0.004, -0.024, 0.14, 0.034], [0.014, -0.032, 0.152, 0.042], [0.03, -0.034, 0.15, 0.043], [0.046, -0.032, 0.13, 0.041], [0.064, -0.029, 0.1, 0.038], [0.09, -0.026, 0.072, 0.036], [0.125, -0.024, 0.052, 0.0345], [0.178, -0.022, 0.047, 0.0335]];
 const LOW = [[0.012, -0.044, 0.168, 0.05], [0.026, -0.05, 0.178, 0.0565], [0.044, -0.049, 0.172, 0.056], [0.058, -0.046, 0.15, 0.052], [0.067, -0.043, 0.122, 0.0475], [0.07, -0.04, 0.104, 0.044]];
 const BOOT = [[0.012, -0.05, 0.172, 0.054], [0.028, -0.056, 0.184, 0.061], [0.05, -0.056, 0.18, 0.062], [0.075, -0.053, 0.156, 0.06], [0.1, -0.05, 0.112, 0.057], [0.125, -0.049, 0.085, 0.056], [0.16, -0.05, 0.079, 0.058], [0.2, -0.054, 0.083, 0.063], [0.225, -0.057, 0.087, 0.067]];
+const SLIPPER = [[0.004, -0.034, 0.15, 0.04], [0.012, -0.042, 0.163, 0.049], [0.026, -0.044, 0.165, 0.0505], [0.04, -0.041, 0.155, 0.048], [0.05, -0.038, 0.138, 0.0455], [0.056, -0.036, 0.122, 0.043]];
 const KNEE = [[0.02, -0.046, 0.168, 0.05], [0.034, -0.052, 0.178, 0.0565], [0.052, -0.052, 0.172, 0.057], [0.074, -0.049, 0.144, 0.054], [0.1, -0.046, 0.1, 0.051], [0.13, -0.045, 0.076, 0.05], [0.18, -0.05, 0.076, 0.055], [0.23, -0.053, 0.084, 0.0585], [0.27, -0.05, 0.092, 0.0585]];
 
 /** A point on such a stack: k 0..1 from the lowest ring to the highest, a: angle, 0 = toe. grow: that much bigger. */
@@ -77,6 +78,8 @@ const WHITE = shoeMat('#ffffff', 0.8);
 // geometry, made once and mirrored for her right foot
 const LIFT = 0.016;
 const ankleBand = (y, dip, grow) => Array.from({ length: 13 }, (_, i) => { const a = (i / 12 - 0.5) * 3.5; return at(FOOT, heightK(FOOT, y - dip * (1 - Math.cos(a)) / 1.2), a, grow); });
+// a ballet ribbon: a flat band around her ankle. path(t), t 0..1, gives [height, angle]
+const ribbon = (path, w = 0.0065) => surface([-1, -0.5, 0.5, 1].map((e) => Array.from({ length: 33 }, (_, i) => { const [y, a] = path(i / 32); return at(FOOT, heightK(FOOT, y + e * w), a, 0.0045 + 0.0015 * (1 - e * e)); })));
 const heart = (() => { const s = new THREE.Shape(), r = 0.017; s.moveTo(0, -r); s.bezierCurveTo(-r * 1.9, r * 0.2, -r * 0.9, r * 1.5, 0, r * 0.55); s.bezierCurveTo(r * 0.9, r * 1.5, r * 1.9, r * 0.2, 0, -r); return new THREE.ExtrudeGeometry(s, { depth: 0.004, bevelEnabled: true, bevelSize: 0.002, bevelThickness: 0.002, bevelSegments: 2, curveSegments: 10 }); })();
 const G = {
   foot: shell(FOOT, { rows: 24 }),
@@ -102,6 +105,12 @@ const G = {
   kneeRim: cord(edge(KNEE, 1, 0.0005), 0.0055, true),
   kneeStraps: [0.105, 0.215].map((y) => cord(edge(KNEE, heightK(KNEE, y), 0.0015), 0.006, true)),
   buckle: new THREE.TorusGeometry(0.0095, 0.0028, 8, 16),
+  slipper: shell(SLIPPER, { lift: 0.022 }),
+  slipperEdge: cord(edge(SLIPPER, 1, 0.001, 0.022), 0.0028, true),
+  ribbons: [ // they cross over her foot and again behind her ankle, and end in a band with a bow
+    ...[-1, 1].map((s) => ribbon((t) => [0.062 + t * 0.098, s * (1.75 - t * 4.9)])),
+    ribbon((t) => [0.163, t * Math.PI * 2]),
+  ],
   elf: shell(LOW.slice(0, 5).concat([[0.078, -0.041, 0.092, 0.045]]), { lift: 0.008 }),
   elfToe: (() => { // the toe runs on into a curl
     const path = new THREE.CatmullRomCurve3([[0.12, 0.034], [0.165, 0.032], [0.2, 0.04], [0.222, 0.066], [0.214, 0.094], [0.196, 0.098]].map(([z, y]) => new THREE.Vector3(CX, y, z)));
@@ -163,6 +172,14 @@ const feet = [-1, 1].map((s) => {
   part('kneeboot', G.knee, patent); part('kneeboot', G.kneeSole, grey); part('kneeboot', G.kneeHeel, grey); part('kneeboot', G.kneeToe, grey); part('kneeboot', G.kneeRim, grey);
   G.kneeStraps.forEach((g, i) => { part('kneeboot', g, grey); part('kneeboot', G.buckle, silver, to(at(KNEE, heightK(KNEE, [0.105, 0.215][i]), 0.75, 0.008), 0, 0.75)); });
 
+  // ballet shoes: satin slippers with ribbons crossed around her ankles and a little bow in front
+  const satin = (c) => shoeMat(c, 0.3, 0.05);
+  part('ballet', G.slipper, satin); part('ballet', G.slipperEdge, deep);
+  G.ribbons.forEach((g) => part('ballet', g, satin));
+  const knot = at(FOOT, heightK(FOOT, 0.163), 0, 0.007);
+  [-1, 1].forEach((x) => part('ballet', G.bowLoop, satin, to(knot.clone().add(new THREE.Vector3(x * 0.0165, 0.001, 0)), 0, 0, x * 0.3)));
+  part('ballet', G.bowKnot, deep, to(knot));
+
   Object.values(styles).forEach((g) => all.add(g));
   // the shaft of a boot goes with her lower leg, the toes bend, the rest goes with her foot
   const { smoothstep } = THREE.MathUtils;
@@ -180,11 +197,13 @@ export function shoeParts(style, colour) {
   });
 }
 
-export function showShoes(style, colour) {
+/** tights: the material of the stockings she has on, if any. They cover her feet too. */
+export function showShoes(style, colour, tights = null) {
   feet.forEach(({ styles, coloured, sync }) => {
     Object.entries(styles).forEach(([k, g]) => { g.visible = k === style; });
-    styles.skin.visible = style === 'barefoot' || style === 'flat' || style === 'elf';
-    styles.toes.visible = style === 'barefoot';
+    styles.skin.visible = style === 'barefoot' || style === 'flat' || style === 'elf' || style === 'ballet';
+    styles.skin.children.forEach((m) => { m.material = tights || pieces.feet.material; });
+    styles.toes.visible = style === 'barefoot' && !tights;
     coloured.forEach(([k, m, paint]) => { if (k === style) m.material = paint(colour); });
     sync();
   });

@@ -37,6 +37,7 @@ export const OUTFITS = {
     { id: 'school', name: 'School Dress', color: '#1f3a7a', color2: '#ffffff', style: 'gingham' },
     { id: 'popstardress', name: 'Pop Star Dress', color: '#a35cff', color2: '#ffd23f', style: 'popstar', price: 3 },
     { id: 'icequeen', name: 'Ice Princess Dress', color: '#6cc8f5', color2: '#e8f8ff', style: 'ice', price: 4 },
+    { id: 'ballerina', name: 'Ballerina Tutu', color: '#ff9cc6', color2: '#ffd9ea', style: 'ballet', price: 1 },
   ],
   shoes: [
     { id: 'sneakers', name: 'Pink Sneakers', color: '#ff74a6', style: 'sneaker' },
@@ -48,5 +49,10 @@ export const OUTFITS = {
     { id: 'elfshoes', name: 'Elf Shoes', color: '#2f9e5b', style: 'elf' },
     { id: 'schoolshoes', name: 'School Shoes', color: '#1c1c22', style: 'school' },
     { id: 'rumiboots', name: 'Rumi Boots', color: '#1c1c22', style: 'kneeboot', price: 2, rumi: true },
+    { id: 'balletshoes', name: 'Ballet Shoes', color: '#ff8fbd', style: 'ballet', price: 1 },
+  ],
+  // worn under a dress, skirt or shorts, whatever shoes she has on; look.tights is -1 for none
+  tights: [
+    { id: 'pinktights', name: 'Pink Stockings', color: '#ffb9d6', price: 1 },
   ],
 };

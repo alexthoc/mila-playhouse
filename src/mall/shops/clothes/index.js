@@ -2,7 +2,7 @@
 // bought they are gone from the shop and in her closet at home.
 import * as THREE from 'three';
 import { OUTFITS } from '../../../customize/catalog/clothes.js';
-import { applyOutfit } from '../../../customize/clothes.js';
+import { applyOutfit, putOnTights } from '../../../customize/clothes.js';
 import { look } from '../../../customize/look.js';
 import { isLocked } from '../../../customize/shop.js';
 import { svgFor } from '../../../customize/icons.js';
@@ -13,19 +13,19 @@ import { box, dot, line, poly } from '../../paper.js';
 import { shopPanel } from '../../shop.js';
 import { likeMom } from '../../../family/dress-up.js';
 
-const KINDS = { dresses: ['dress', 'dress'], shirts: ['shirt', 'shirt'], pants: ['pants', 'pants'], shoes: ['shoe', 'shoes'] }; // list: [picture, field in look]
+const KINDS = { dresses: ['dress', 'dress'], shirts: ['shirt', 'shirt'], pants: ['pants', 'pants'], shoes: ['shoe', 'shoes'], tights: ['tights', 'tights'] }; // list: [picture, field in look]
 const items = () => Object.entries(KINDS).flatMap(([list, [kind]]) => OUTFITS[list]
   .map((item, i) => ({ ...item, list, index: i, svg: svgFor(kind, { ...item, rumi: false }) }))
   .filter((item) => isLocked(item.list, item)));
-const isWorn = ({ list, index }) => look[KINDS[list][1]] === index && (look.dress < 0 || list === 'dresses' || list === 'shoes');
+const isWorn = ({ list, index }) => look[KINDS[list][1]] === index && (look.dress < 0 || list === 'dresses' || list === 'shoes' || list === 'tights');
 
 // Trying on: she wears it only while the shop is open. It is never saved, and when she's done she is back in
 // her own clothes. What she buys waits for her in the closet at home.
-const WEAR = ['shirt', 'pants', 'dress', 'shoes'];
+const WEAR = ['shirt', 'pants', 'dress', 'shoes', 'tights'];
 let own = null; // what she came in wearing
 function tryOn({ list, index }) {
   if (!own) own = Object.fromEntries(WEAR.map((k) => [k, look[k]]));
-  look[KINDS[list][1]] = index;
+  if (list === 'tights') putOnTights(index); else look[KINDS[list][1]] = index;
   if (list === 'shirts' || list === 'pants') look.dress = -1;
   applyOutfit();
   burst(girl.position.clone().add(new THREE.Vector3(0, 0.05, 0)), 16);
