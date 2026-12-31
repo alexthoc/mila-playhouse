@@ -1,8 +1,8 @@
 // The front door: a brown door with a little window, out of the house. Tap it and a panel shows
 // the places she can go (pictures only). Like the other doors it has no bubble or glow.
 // A place with a `room` is a real room: she walks out of the door and the game fades to it
-// (school: its playground, rooms/playground/, the mall: mall/). When she comes home from there she appears back at the front door.
-// A place with a `dress` (school) only lets her go in that dress: without it the button is grey, with a picture of
+// (school: its playground, rooms/playground/, the mall: mall/, ballet: rooms/ballet/). When she comes home from there she appears back at the front door.
+// A place with a `dress` (school, ballet) only lets her go in that dress: without it the button is grey, with a picture of
 // the dress on it, and just gives a little shake.
 // A place without a `room` just sends her away for a while (a bubble of it floats over the door),
 // then she comes home again.
@@ -19,6 +19,7 @@ import { addFootprint } from '../nav/nav.js';
 import { girl, walkTo, turnTo, hop } from '../girl/girl.js';
 import { ui, registerPanel } from '../ui/panel.js';
 import { makeBadge, floatSmiley } from './props.js';
+import { drawBalletShoes } from './ballet-lesson.js';
 import { sfx, tone, noise } from '../core/sound.js';
 import { OUTFITS } from '../customize/catalog/clothes.js';
 import { svgFor } from '../customize/icons.js';
@@ -67,10 +68,18 @@ function drawMall(g) {
   g.strokeStyle = '#ff74a6'; g.lineWidth = 5; g.beginPath(); g.arc(0, -62, 11, Math.PI, 0); g.stroke();
 }
 
+const BALLET_SVG = `<svg viewBox="0 0 100 100">
+  <path d="M35 46 C26 22 66 28 50 8 M65 46 C74 22 34 28 50 8" stroke="#ff8fbd" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <ellipse cx="34" cy="66" rx="13" ry="27" transform="rotate(7 34 66)" fill="#ff8fbd"/><ellipse cx="66" cy="66" rx="13" ry="27" transform="rotate(-7 66 66)" fill="#ff8fbd"/>
+  <ellipse cx="35" cy="56" rx="7.5" ry="13" transform="rotate(7 35 56)" fill="#ffd9e8"/><ellipse cx="65" cy="56" rx="7.5" ry="13" transform="rotate(-7 65 56)" fill="#ffd9e8"/>
+  <path d="M28 80 q2 7 6 8 M60 82 q2 6 6 6" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/>
+</svg>`;
+
 // a place to go: its panel button, and what happens there
 const PLACES = [
   { id: 'school', name: 'School', color: '#ffe1c9', svg: SCHOOL_SVG, draw: drawSchool, seconds: AWAY_SECONDS, room: 'playground', dress: 'school' },
   { id: 'mall', name: 'Mall', color: '#c9f0ec', svg: MALL_SVG, draw: drawMall, seconds: AWAY_SECONDS, room: 'mall' },
+  { id: 'ballet', name: 'Ballet', color: '#ffe3ef', svg: BALLET_SVG, draw: drawBalletShoes, seconds: AWAY_SECONDS, room: 'ballet', dress: 'ballerina' },
 ];
 
 // ---------------------------------------------------------------------------

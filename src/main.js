@@ -28,6 +28,7 @@ import { buildKitchen } from './rooms/kitchen/index.js';
 import { buildHall } from './rooms/hall/index.js';
 import { buildSchool } from './rooms/school/index.js';
 import { buildPlayground, playgroundView } from './rooms/playground/index.js';
+import { buildBallet } from './rooms/ballet/index.js';
 import { buildMall, mallView } from './mall/index.js';
 
 // rooms (one line each; the first one is where she starts)
@@ -38,6 +39,7 @@ registerRoom('kitchen', buildKitchen);
 registerRoom('hall', buildHall);
 registerRoom('school', buildSchool);
 registerRoom('playground', buildPlayground, playgroundView);
+registerRoom('ballet', buildBallet);
 registerRoom('mall', buildMall, mallView);
 
 startRoom('bedroom');
