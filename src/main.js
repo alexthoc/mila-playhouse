@@ -29,6 +29,7 @@ import { buildHall } from './rooms/hall/index.js';
 import { buildSchool } from './rooms/school/index.js';
 import { buildPlayground, playgroundView } from './rooms/playground/index.js';
 import { buildMall, mallView } from './mall/index.js';
+import { buildBallet } from './rooms/ballet/index.js';
 
 // rooms (one line each; the first one is where she starts)
 registerRoom('bedroom', buildBedroom);
@@ -39,8 +40,9 @@ registerRoom('hall', buildHall);
 registerRoom('school', buildSchool);
 registerRoom('playground', buildPlayground, playgroundView);
 registerRoom('mall', buildMall, mallView);
+registerRoom('ballet', buildBallet);
 
-startRoom('bedroom');
+startRoom('ballet');
 renderPanel('closet');
 document.getElementById('loading').classList.add('gone');
 startLoop();
