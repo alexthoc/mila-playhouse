@@ -54,6 +54,8 @@ src/pets/                the dogs: dog.js (model + poses), pets.js (what they do
 src/rooms/<room>/        one folder per room: index.js places everything, shell.js (walls/floor), furniture.js
 src/rooms/playground/    the school playground, between the car and the classroom: seen flat from the side with its own view.js, painted with the
                          mall's paper.js; the things to play on are in src/objects/ (slide, seesaw, bench, school-gate)
+src/rooms/ballet/        ballet class: steps.js (the poses and dances), dancers.js (the other girls, Mila's body in other tutus), furniture.js (with the mirror).
+                         Tapping the teacher (src/objects/ballet-lesson.js) makes Mila do the next dance
 src/mall/                the shopping mall, seen flat from the side: view.js (camera, taps), paper.js (flat look), layout.js, elevator.js, parking.js...
   parent.js              Mom or Dad, who always comes along: walks behind her, rides the elevator, drives home
   stand.js               the "coming soon" stand: the free place downstairs for the next shop
