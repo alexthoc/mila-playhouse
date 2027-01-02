@@ -10,6 +10,7 @@ export const HAIR = {
     { id: 'long', name: 'Long' },
     { id: 'braid', name: 'Long Braid', price: 4, twirl: true }, // twirl: she spins round to show it off
     { id: 'bun', name: 'Bun' },
+    { id: 'shortbraid', name: 'Short Braid', twirl: true },
   ],
   colors: [
     { id: 'blond', name: 'Blond', color: '#f2c463' },
