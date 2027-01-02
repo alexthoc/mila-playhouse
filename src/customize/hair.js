@@ -14,7 +14,7 @@ const hairMat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, emissive
 // fringe and add their own bits here, measured from the middle of her head.
 const drawnHair = pieces.hair.material = pieces.tails.material = tintMat(0.057, { side: THREE.DoubleSide });
 const drawnBows = pieces.bows.material = tintMat(0.345, { side: THREE.DoubleSide });
-const hairStyles = { pigtails: new THREE.Group(), ponytail: new THREE.Group(), short: new THREE.Group(), long: new THREE.Group(), braid: new THREE.Group(), bun: new THREE.Group() };
+const hairStyles = { pigtails: new THREE.Group(), ponytail: new THREE.Group(), short: new THREE.Group(), long: new THREE.Group(), braid: new THREE.Group(), bun: new THREE.Group(), shortbraid: new THREE.Group() };
 Object.values(hairStyles).forEach((g) => head.add(g));
 // own material (not from the cache) so the ribbon colour can change
 const bowMat = new THREE.MeshLambertMaterial({ emissiveIntensity: 0.42 });
@@ -41,6 +41,7 @@ const swingers = [];
 const tailShape = loose('tails');
 let scrunchie;
 let braidTie;
+const shortBraidTies = [];
 let bunTie;
 let topBun;
 // ponytail: tied high on the crown and flipping out to one side, so you can see it from the front
@@ -146,6 +147,44 @@ let topBun;
   hairStyles.bun.add(bun);
   topBun = bun;
 }
+// short braid: starts high on the back of her head and ends at her upper back, with a band at the top and a bow at the end
+{
+  const braid = new THREE.Group();
+  braid.position.set(0, 0.12, -0.235);
+  const knot = mesh(new THREE.SphereGeometry(0.07, 18, 14), hairMat); // where the hair gathers
+  knot.scale.z = 0.8;
+  const band = mesh(new THREE.TorusGeometry(0.064, 0.02, 10, 24), bowMat);
+  band.position.set(0, -0.005, -0.045);
+  band.rotation.x = 0.75;
+  braid.add(knot, band);
+  // out over the curve of her head, then down and a little in towards her back
+  const path = new THREE.CatmullRomCurve3([[-0.055, -0.085], [-0.16, -0.105], [-0.28, -0.085], [-0.395, -0.045]].map(([y, z]) => new THREE.Vector3(0, y, z)));
+  const N = 10;
+  for (let k = 0; k < N; k++) {
+    const r = 0.064 - k * 0.0024; // tapers a little towards the end
+    const side = k % 2 ? 1 : -1;
+    const lobe = mesh(new THREE.SphereGeometry(r, 12, 10), hairMat);
+    lobe.scale.set(1.15, 0.72, 0.85);
+    lobe.position.copy(path.getPointAt(k / (N - 1)));
+    lobe.position.x = side * r * 0.5;
+    lobe.rotation.z = side * 0.65;
+    braid.add(lobe);
+  }
+  const end = new THREE.Group();
+  end.position.set(0, -0.43, -0.035);
+  const tie = mesh(new THREE.TorusGeometry(0.028, 0.014, 8, 16), bowMat);
+  tie.rotation.x = Math.PI / 2;
+  const tuft = mesh(new THREE.SphereGeometry(0.04, 12, 10), hairMat);
+  tuft.scale.set(0.9, 1.4, 0.8);
+  tuft.position.y = -0.045;
+  const endBow = hairBow(0, 0, -0.035, 0.75);
+  endBow.rotation.y = Math.PI;
+  end.add(tie, tuft, endBow);
+  braid.add(end);
+  hairStyles.shortbraid.add(braid);
+  shortBraidTies.push(band, tie);
+  swingers.push({ obj: braid, axis: 'z', base: 0, amp: 0.1, phase: 0.5 });
+}
 // each colour: for the strands of her picture (null: as in the picture), and for the plain bits
 const shades = (colour) => [colour.id === 'brown' ? null : colour.id === 'black' ? '#453a44' : colour.color, new THREE.Color({ brown: '#5c3c2a', black: '#3b323a' }[colour.id] || colour.color).multiplyScalar(0.92)];
 /**
@@ -184,6 +223,7 @@ export function applyHair() {
   scrunchie.material = ribbon ? bowMat : hairMat; // no ribbon: a hair tie the colour of her hair
   braidTie.material = ribbon ? bowMat : hairMat;
   bunTie.material = ribbon ? bowMat : hairMat;
+  shortBraidTies.forEach((t) => { t.material = ribbon ? bowMat : hairMat; });
   if (ribbon) { bowMat.color.set(ribbon); bowMat.emissive.set(ribbon); }
 }
 

@@ -118,6 +118,15 @@ export function hairSvg(styleId, color, ribbon = '#ff74a6') {
     const plaits = [0, 1, 2, 3, 4, 5, 6].map((k) => `<ellipse cx="${72 + (k % 2 ? 3 : -3) + k * 0.6}" cy="${62 + k * 5.2}" rx="${6.5 - k * 0.45}" ry="4.4" transform="rotate(${k % 2 ? 25 : -25} ${72 + (k % 2 ? 3 : -3) + k * 0.6} ${62 + k * 5.2})" fill="${color}" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>`).join('');
     extra = plaits + (ribbon ? `<g fill="${pink}"><ellipse cx="70" cy="96" rx="5" ry="3.5"/><ellipse cx="80" cy="96" rx="5" ry="3.5"/><circle cx="75" cy="96" r="2.6"/></g>` : `<rect x="71" y="94" width="8" height="4" rx="2" fill="${color}" stroke="rgba(0,0,0,0.25)"/>`) + `<path d="M73 98 L71 100 M75 98 L75 100 M77 98 L79 100" stroke="${color}" stroke-width="2"/>`;
   }
+  if (styleId === 'shortbraid') {
+    // starts high on the side of her head, and stops at her shoulder
+    back = `<path d="M24 50 Q24 20 50 20 Q76 20 76 50 L74 60 L26 60 Z" fill="${color}"/>`;
+    const plaits = [0, 1, 2, 3, 4, 5].map((k) => {
+      const x = 82 + (k % 2 ? 3.5 : -3.5), y = 37 + k * 6.4;
+      return `<ellipse cx="${x}" cy="${y}" rx="${8 - k * 0.45}" ry="5.4" transform="rotate(${k % 2 ? -28 : 28} ${x} ${y})" fill="${color}" stroke="rgba(0,0,0,0.18)" stroke-width="1"/>`;
+    }).join('');
+    extra = `<path d="M78 76 L77 87 Q82 91 87 87 L86 76 Z" fill="${color}"/>${plaits}${bow(82, 76)}${bow(77, 29)}`;
+  }
   if (styleId === 'bun') {
     back = `<circle cx="50" cy="16" r="13" fill="${color}"/><path d="M39 19 Q50 27 61 17 M40 11 Q51 19 59 9 M46 6 Q51 10 55 6" stroke="rgba(0,0,0,0.2)" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
     extra = bow(50, 28);
